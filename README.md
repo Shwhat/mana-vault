@@ -50,6 +50,8 @@ Manual tables leave Magic rules to the players, keep opponents' hands and librar
 
 Manual battlefield cards support adding and removing +1/+1, -1/-1, loyalty, charge and custom counters. Multiplayer boards show these counters to players and spectators, and players can correct commander damage they recorded on an opponent's board.
 
+Manual solo and multiplayer players can adjust their energy counter total between 0 and 999. Multiplayer energy totals are visible to players and spectators.
+
 Manual multiplayer players can roll a d6 or d20 or flip a coin; the server generates the result and displays the latest result to players and spectators.
 
 New manual Commander tables offer private opening-hand mulligans, with the first mulligan free and later bottom-of-library choices made by the player.
