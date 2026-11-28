@@ -1,9 +1,14 @@
 # Mana Vault handoff
 
+## 0.53.0 (2026-11-28): Resume engine games
+
+- Active games and their latest state and unanswered prompt are kept in the server session. Signed-in players can select their own game to resume after a browser reload; no selected deck is required. Recovery does not survive a server process restart.
+- Focused synthetic server and browser tests and `PW_CHANNEL=chrome npm run test:all` passed locally: 431 server tests and 131 browser tests passed; four server tests and two real-engine browser tests were skipped. The real-engine reload scenario and delivery remain pending.
+
 ## 0.52.1 (2026-11-28): Engine UI retry test
 
 - Extend the real-engine native UI scenario to interrupt browser-to-server event requests, check the retry notice and connection recovery, and continue the game. This does not test an engine transport outage, browser reload, production deployment or engine restart recovery.
-- `PW_CHANNEL=chrome npm run test:all` passed locally: 430 server tests and 130 browser tests passed; four server and two real-engine browser tests were skipped. The new real-engine scenario and delivery remain pending isolated CI.
+- `PW_CHANNEL=chrome npm run test:all` passed locally: 430 server tests and 130 browser tests passed; four server and two real-engine browser tests were skipped. The real-engine UI retry scenario passed isolated CI. Version 0.52.1 merged as `8e6b67f03d3872b7298c9c01cb1104c666c4ad2a`; its exact-merge server and Android workflows passed, with the versioned debug artifact and pre-release APK published.
 
 ## 0.52.0 (2026-11-28): Manual game duration
 

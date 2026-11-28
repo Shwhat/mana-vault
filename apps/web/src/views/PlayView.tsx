@@ -14,7 +14,8 @@ type EngineEvent = {
 };
 type GameType = { name: string };
 type EngineOptions = { gameTypes: unknown[]; deckTypes: unknown[] };
-type EngineResponse = { tableId: string; gameId: string };
+type EngineResponse = { gameId: string };
+type ActiveEngineGames = { games: { gameId: string; events: EngineEvent[] }[]; cursor: number };
 type SharedPlayer = {
   seat: number;
   name: string;
@@ -723,6 +724,9 @@ function ManualTable({ deckId }: { deckId: string }) {
 
 function AutomatedGame({ deckId, options, engineError }: { deckId: string; options: EngineOptions | null; engineError: string }) {
   const [game, setGame] = useState<EngineResponse | null>(null);
+  const [activeGames, setActiveGames] = useState<ActiveEngineGames["games"] | null>(null);
+  const [recoveryError, setRecoveryError] = useState("");
+  const [recoveryAttempt, setRecoveryAttempt] = useState(0);
   const [events, setEvents] = useState<EngineEvent[]>([]);
   const [cursor, setCursor] = useState(0);
   const [gameType, setGameType] = useState("");
@@ -776,6 +780,19 @@ function AutomatedGame({ deckId, options, engineError }: { deckId: string; optio
     ?? record(record(view?.canPlayObjects)?.objects);
 
   useEffect(() => {
+    if (!options) return;
+    let active = true;
+    setActiveGames(null);
+    setRecoveryError("");
+    void request<ActiveEngineGames>("/api/play/games/active")
+      .then((result) => { if (active) setActiveGames(result.games); })
+      .catch((reason) => {
+        if (active) setRecoveryError(reason instanceof Error ? reason.message : "Could not load active games.");
+      });
+    return () => { active = false; };
+  }, [options, recoveryAttempt]);
+
+  useEffect(() => {
     if (!game) return;
     let active = true;
     let timer: number | undefined;
@@ -821,6 +838,29 @@ function AutomatedGame({ deckId, options, engineError }: { deckId: string; optio
     } catch (reason) {
       setBusy(false);
       setError(reason instanceof Error ? reason.message : "Could not start the engine game.");
+    }
+  };
+
+  const resume = async (gameId: string) => {
+    setRecoveryError("");
+    setBusy(true);
+    try {
+      const result = await request<ActiveEngineGames>("/api/play/games/active");
+      const selected = result.games.find((item) => item.gameId === gameId);
+      if (!selected) {
+        setActiveGames(result.games);
+        setRecoveryError("That engine game is no longer active.");
+        return;
+      }
+      setEvents(selected.events);
+      setCursor(result.cursor);
+      setHasPolled(false);
+      setPollError("");
+      setGame({ gameId });
+    } catch (reason) {
+      setRecoveryError(reason instanceof Error ? reason.message : "Could not resume the engine game.");
+    } finally {
+      setBusy(false);
     }
   };
 
@@ -899,6 +939,9 @@ function AutomatedGame({ deckId, options, engineError }: { deckId: string; optio
       <h2>Automated game</h2>
       {!game && <>
         {engineError && <p className="note warn">Engine not ready: {engineError}. Manual solo play remains available.</p>}
+        {recoveryError && <p className="note warn" role="alert">{recoveryError} <button type="button" className="btn small" onClick={() => setRecoveryAttempt((value) => value + 1)}>Retry active games</button></p>}
+        {activeGames?.map(({ gameId }) => <button key={gameId} type="button" className="btn" disabled={busy}
+          onClick={() => void resume(gameId)}>Resume engine game {gameId}</button>)}
         <div className="play-toolbar">
           <label>Game type <select value={gameType} onChange={(event) => setGameType(event.target.value)}>
             {gameTypes.map(({ name }) => <option key={name} value={name}>{name}</option>)}
@@ -906,7 +949,7 @@ function AutomatedGame({ deckId, options, engineError }: { deckId: string; optio
           <label>Deck format <select value={deckType} onChange={(event) => setDeckType(event.target.value)}>
             {deckTypes.map(({ name }) => <option key={name} value={name}>{name}</option>)}
           </select></label>
-          <button type="button" className="btn primary" disabled={!deckId || !gameType || !deckType || busy || !!engineError} onClick={() => void start()}>
+          <button type="button" className="btn primary" disabled={!deckId || !gameType || !deckType || busy || !!engineError || activeGames === null} onClick={() => void start()}>
             {busy ? "Starting..." : "Start against AI"}
           </button>
         </div>
@@ -1102,7 +1145,7 @@ export function PlayView() {
       {!deck && <div className="empty"><Icon name="deck" /><b>Choose a saved deck to play</b>
         <button type="button" className="btn" onClick={() => store.setView("deck")}>Open Decks</button>
       </div>}
-      {deck && mode === "automated" && <AutomatedGame deckId={deck.id} options={options} engineError={engineError} />}
+      {mode === "automated" && <AutomatedGame deckId={deck?.id ?? ""} options={options} engineError={engineError} />}
       {deck && mode === "solo" && <ManualSolo cards={deck.cards} />}
       {mode === "table" && <ManualTable deckId={selectedDeckId} />}
     </div>

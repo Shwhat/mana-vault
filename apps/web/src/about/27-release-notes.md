@@ -2,6 +2,10 @@
 
 The installed version is shown at the top of the in-app guide.
 
+## 0.53.0 (2026-11-28): Resume engine games
+
+- Resume an active Engine AI game after a page reload while the server process retains your session.
+
 ## 0.52.1 (2026-11-28): Engine UI retry test
 
 - Extend the isolated real-engine UI test to cover a temporary browser-to-server update outage and retry.
