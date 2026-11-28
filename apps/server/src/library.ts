@@ -811,6 +811,15 @@ export function registerLibraryRoutes(app: FastifyInstance, database: DatabaseSy
           .run(kind, itemId, me, name === String(share.item_name) ? null : name);
       } else if (kind === "collection") {
         if (mergeInto) {
+          if (mode === "transfer" && database.prepare(`
+            SELECT 1 FROM physical_library_settings WHERE collection_id = ?
+            UNION ALL SELECT 1 FROM physical_library_classifications
+              WHERE collection_id = ? AND (roles IS NOT NULL OR primary_mode != 'auto' OR primary_id IS NOT NULL OR staple != 0)
+            UNION ALL SELECT 1 FROM physical_library_locations WHERE collection_id = ?
+            LIMIT 1
+          `).get(itemId, itemId, itemId)) {
+            throw new Error("Physical Library conflict: transfer this collection without merging to preserve its Library settings, classifications, and physical locations");
+          }
           copyCollectionCards(database, itemId, mergeInto);
           touch(database, "collection", mergeInto);
           resultId = mergeInto;

@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { appRequest } from "./offline";
 import { idbGet, idbSet } from "./idb";
+import { appFetch } from "./net";
 
 vi.mock("./idb", () => {
   const data = new Map<string, unknown>();
@@ -31,6 +32,23 @@ describe("phone deck profiles", () => {
     const deck = { id: "deck", name: "Deck", format: "casual", mode: "theme", color_identity: "", themes: [] };
     await idbSet("cache", "/api/decks", [deck]);
     await idbSet("cache", "/api/decks/deck", { ...deck, cards: [] });
+  });
+
+  describe("physical Library connection requirements", () => {
+    it("never caches private Library responses or falls back to an old cached response", async () => {
+      vi.mocked(appFetch).mockResolvedValue(new Response("{}"));
+      await appRequest("/api/physical-library");
+      expect(await idbGet("cache", "/api/physical-library")).toBeUndefined();
+      await idbSet("cache", "/api/physical-library", { privateLocation: "Old drawer" });
+      vi.mocked(appFetch).mockRejectedValueOnce(new Error("Connection unavailable"));
+      await expect(appRequest("/api/physical-library")).rejects.toThrow("Connection unavailable");
+    });
+
+    it("does not queue a success-shaped Library edit when the server cannot be reached", async () => {
+      vi.mocked(appFetch).mockRejectedValueOnce(new Error("Connection unavailable"));
+      await expect(appRequest("/api/collections/one/library/locations", { method: "PUT", body: JSON.stringify({ locations: [] }) }))
+        .rejects.toThrow("Connection unavailable");
+    });
   });
 
   it("updates cached deck colors and themes when cards are added or removed", async () => {

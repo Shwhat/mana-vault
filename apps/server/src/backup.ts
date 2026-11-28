@@ -6,6 +6,7 @@ import { readFileSync } from "node:fs";
 import type { DatabaseSync } from "node:sqlite";
 import { cardInsertStatement } from "./database.js";
 import { readCondition, readLanguage } from "./copies.js";
+import { defaultTaxonomy, suggestRoles, validateTaxonomy, type TaxonomyNode } from "./physical-library-model.js";
 
 const cardFields = [
   "id", "oracle_id", "name", "mana_cost", "mana_value", "type_line", "oracle_text", "colors",
@@ -25,6 +26,17 @@ type BackupCopy = {
 type BackupLink = {
   deck_id: string; printing_id: string; zone: string; collection_id: string; card_id: string; foil: number; condition: string; language: string;
   proxy: number; quantity: number; deck_finish?: number;
+};
+type BackupPhysicalLibrary = {
+  settings: Array<{ collection_id: string; shared: boolean; revision: number; taxonomy: TaxonomyNode[] }>;
+  classifications: Array<{
+    collection_id: string; oracle_id: string; roles: string[] | null; primary_mode: "auto" | "manual";
+    primary_id: string | null; staple: boolean; revision: number;
+  }>;
+  locations: Array<{
+    collection_id: string; card_id: string; foil: number; condition: string; language: string; proxy: boolean;
+    revision: number; locations: Array<{ label: string; quantity: number }>;
+  }>;
 };
 
 /** A custom set (0.9.0), with its symbol as base64. */
@@ -80,6 +92,8 @@ export interface ManaVaultBackup {
   purchases: unknown[];
   /** 0.22.0: notes pages, their versions and pictures, pins and templates. */
   notes?: NotesBackup;
+  /** Physical Library data, stored only for the backup owner's collections. */
+  physicalLibrary?: BackupPhysicalLibrary;
 }
 
 export type BackupArt = { name: string; type: string; bytes: string; created_at: string };
@@ -106,12 +120,14 @@ export function createBackup(database: DatabaseSync, userId: number): ManaVaultB
     `SELECT ${cardFields.join(", ")} FROM cards
      WHERE id IN (SELECT card_id FROM collection_cards WHERE collection_id IN (SELECT id FROM collections WHERE owner_id = ?))
         OR oracle_id IN (SELECT oracle_id FROM deck_cards WHERE deck_id IN (SELECT id FROM decks WHERE owner_id = ?))
+        OR (custom = 0 AND oracle_id IN (SELECT x.oracle_id FROM physical_library_classifications x
+          JOIN collections c ON c.id = x.collection_id WHERE c.owner_id = ?))
         OR id IN (SELECT id FROM custom_cards WHERE owner_id = ?)
         OR id IN (SELECT card_id FROM purchase_ties WHERE user_id = ?)
         OR id IN (SELECT s.card_id FROM purchase_sales s JOIN purchase_entries e ON e.id = s.entry_id WHERE e.user_id = ?)
         OR id IN (SELECT l.card_id FROM purchase_lines l JOIN purchase_entries e ON e.id = l.entry_id WHERE e.user_id = ?)
      ORDER BY id`,
-  ).all(userId, userId, userId, userId, userId, userId) as BackupCard[];
+  ).all(userId, userId, userId, userId, userId, userId, userId) as BackupCard[];
   const base64 = (value: unknown) => (value ? Buffer.from(value as Uint8Array).toString("base64") : null);
   const customIds = new Set(database.prepare("SELECT id FROM cards WHERE custom = 1").all().map((row) => String(row.id)));
   const customCards = cards.filter((card) => customIds.has(String(card.id))).map((card) => {
@@ -141,6 +157,44 @@ export function createBackup(database: DatabaseSync, userId: number): ManaVaultB
     }] : [];
   });
   const back = database.prepare("SELECT bytes, type FROM card_backs WHERE id = ?").get(`user:${userId}`);
+  const physicalLibrary: BackupPhysicalLibrary = {
+    settings: database.prepare(
+      `SELECT s.collection_id, s.shared, s.revision, s.taxonomy FROM physical_library_settings s
+       JOIN collections c ON c.id = s.collection_id WHERE c.owner_id = ? ORDER BY s.collection_id`,
+    ).all(userId).map((row) => ({
+      collection_id: String(row.collection_id), shared: Number(row.shared) === 1, revision: Number(row.revision),
+      taxonomy: JSON.parse(String(row.taxonomy)) as TaxonomyNode[],
+    })),
+    classifications: database.prepare(
+      `SELECT x.collection_id, x.oracle_id, x.roles, x.primary_mode, x.primary_id, x.staple, x.revision
+       FROM physical_library_classifications x JOIN collections c ON c.id = x.collection_id
+       WHERE c.owner_id = ? ORDER BY x.collection_id, x.oracle_id`,
+    ).all(userId).map((row) => ({
+      collection_id: String(row.collection_id), oracle_id: String(row.oracle_id),
+      roles: row.roles === null ? null : JSON.parse(String(row.roles)) as string[],
+      primary_mode: String(row.primary_mode) as "auto" | "manual",
+      primary_id: typeof row.primary_id === "string" ? row.primary_id : null,
+      staple: Number(row.staple) === 1, revision: Number(row.revision),
+    })),
+    locations: database.prepare(
+      `SELECT r.collection_id, r.card_id, r.foil, r.condition, r.language, r.proxy, r.revision
+       FROM physical_library_location_revisions r JOIN collections c ON c.id = r.collection_id
+       WHERE c.owner_id = ? ORDER BY r.collection_id, r.card_id, r.foil, r.condition, r.language, r.proxy`,
+    ).all(userId).map((row) => ({
+      collection_id: String(row.collection_id), card_id: String(row.card_id), foil: Number(row.foil),
+      condition: String(row.condition), language: String(row.language), proxy: Number(row.proxy) === 1,
+      revision: Number(row.revision),
+      locations: database.prepare(
+        `SELECT label, quantity FROM physical_library_locations WHERE collection_id = ? AND card_id = ? AND foil = ?
+         AND condition = ? AND language = ? AND proxy = ? ORDER BY label COLLATE NOCASE`,
+      ).all(String(row.collection_id), String(row.card_id), Number(row.foil), String(row.condition),
+        String(row.language), Number(row.proxy)).map((item) => ({ label: String(item.label), quantity: Number(item.quantity) })),
+    })),
+  };
+  const availableOracleIds = new Set(cards.map((card) => String(card.oracle_id)));
+  if (physicalLibrary.classifications.some((item) => !availableOracleIds.has(item.oracle_id))) {
+    throw new Error("Cannot back up Physical Library classifications without an accessible card record. Restore the missing printing to its collection before backing up.");
+  }
   return {
     format: "mana-vault-backup",
     version: APP_VERSION,
@@ -170,6 +224,7 @@ export function createBackup(database: DatabaseSync, userId: number): ManaVaultB
        FROM deck_links l JOIN deck_cards dc ON dc.id = l.deck_card_id JOIN decks d ON d.id = dc.deck_id JOIN collections col ON col.id = l.collection_id
        WHERE d.owner_id = ? AND col.owner_id = ? AND dc.printing_id IS NOT NULL ORDER BY l.id`,
     ).all(userId, userId) as BackupLink[],
+    physicalLibrary,
   };
 }
 
@@ -275,6 +330,39 @@ export function restoreBackup(database: DatabaseSync, source: string, userId: nu
     for (const item of backup.collectionCards) {
       insertCollectionCard.run(collectionIds.get(item.collection_id)!, item.card_id, Math.min(10_000, item.quantity), item.foil, item.condition, item.language,
         Math.min(10_000, item.trade), item.proxy, item.purchase_price, item.price_currency, item.added_at, item.misprint, item.altered, item.signed);
+    }
+    const physical = backup.physicalLibrary ?? { settings: [], classifications: [], locations: [] };
+    const insertLibrarySettings = database.prepare(
+      "INSERT INTO physical_library_settings (collection_id, shared, revision, taxonomy) VALUES (?, ?, ?, ?)",
+    );
+    for (const item of physical.settings) {
+      const collectionId = collectionIds.get(item.collection_id);
+      if (collectionId) insertLibrarySettings.run(collectionId, item.shared ? 1 : 0, item.revision, JSON.stringify(item.taxonomy));
+    }
+    const insertClassification = database.prepare(
+      `INSERT INTO physical_library_classifications
+        (collection_id, oracle_id, roles, primary_mode, primary_id, staple, revision) VALUES (?, ?, ?, ?, ?, ?, ?)`,
+    );
+    for (const item of physical.classifications) {
+      const collectionId = collectionIds.get(item.collection_id);
+      if (collectionId) insertClassification.run(collectionId, item.oracle_id,
+        item.roles === null ? null : JSON.stringify(item.roles), item.primary_mode, item.primary_id, item.staple ? 1 : 0, item.revision);
+    }
+    const insertLocationRevision = database.prepare(
+      `INSERT INTO physical_library_location_revisions
+        (collection_id, card_id, foil, condition, language, proxy, revision) VALUES (?, ?, ?, ?, ?, ?, ?)`,
+    );
+    const insertLocation = database.prepare(
+      `INSERT INTO physical_library_locations
+        (collection_id, card_id, foil, condition, language, proxy, label, quantity) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+    );
+    for (const item of physical.locations) {
+      const collectionId = collectionIds.get(item.collection_id);
+      if (!collectionId) continue;
+      insertLocationRevision.run(collectionId, item.card_id, item.foil, item.condition, item.language, item.proxy ? 1 : 0, item.revision);
+      for (const location of item.locations) {
+        insertLocation.run(collectionId, item.card_id, item.foil, item.condition, item.language, item.proxy ? 1 : 0, location.label, location.quantity);
+      }
     }
     const deckIds = new Map<string, string>();
     const insertDeck = database.prepare(
@@ -450,6 +538,7 @@ function validateBackup(value: unknown): ManaVaultBackup {
       price_currency: text("price_currency"), added_at: text("added_at"), misprint: flag("misprint"), altered: flag("altered"), signed: flag("signed"),
     };
   });
+  const physicalLibrary = validatePhysicalLibrary(value.physicalLibrary, collections, collectionCards, cards);
   const decks = value.decks.map((entry, index) => {
     if (!isRecord(entry) || typeof entry.id !== "string" || !entry.id ||
       typeof entry.name !== "string" || typeof entry.format !== "string" ||
@@ -552,7 +641,108 @@ function validateBackup(value: unknown): ManaVaultBackup {
     decks,
     deckCards,
     deckLinks,
+    physicalLibrary,
   };
+}
+
+function validatePhysicalLibrary(
+  value: unknown,
+  collections: BackupCollection[],
+  copies: BackupCopy[],
+  cards: BackupCard[],
+): BackupPhysicalLibrary {
+  const empty: BackupPhysicalLibrary = { settings: [], classifications: [], locations: [] };
+  if (value === undefined) return empty;
+  if (!isRecord(value) || !Array.isArray(value.settings) || !Array.isArray(value.classifications) ||
+    !Array.isArray(value.locations) || value.settings.length > 1_000 || value.classifications.length > 100_000 ||
+    value.locations.length > 100_000) {
+    throw new Error("Backup Physical Library data is invalid");
+  }
+  const collectionById = new Map(collections.map((item) => [item.id, item]));
+  const oracleIds = new Set(cards.map((card) => card.oracle_id));
+  const copyByKey = new Map(copies.map((item) => [copyKey(item.collection_id, item.card_id, item.foil, item.condition, item.language, item.proxy), item]));
+  const settingsSeen = new Set<string>();
+  const settings = value.settings.map((item: unknown, index: number) => {
+    if (!isRecord(item) || typeof item.collection_id !== "string" ||
+      collectionById.get(item.collection_id)?.kind !== "collection" ||
+      typeof item.shared !== "boolean" || !validRevision(item.revision) || !validateTaxonomy(item.taxonomy) ||
+      settingsSeen.has(item.collection_id)) {
+      throw new Error(`Backup Physical Library settings ${index + 1} are invalid`);
+    }
+    settingsSeen.add(item.collection_id);
+    return {
+      collection_id: item.collection_id, shared: item.shared, revision: item.revision, taxonomy: item.taxonomy,
+    };
+  });
+  const roleIds = new Set(defaultTaxonomy().filter((node) => node.parentId !== null).map((node) => node.id));
+  const classificationSeen = new Set<string>();
+  const classifications = value.classifications.map((item: unknown, index: number) => {
+    const rolesValid = isRecord(item) && (item.roles === null || (Array.isArray(item.roles) &&
+      item.roles.length <= roleIds.size && item.roles.every((role) => typeof role === "string" && roleIds.has(role)) &&
+      new Set(item.roles).size === item.roles.length));
+    if (!isRecord(item) || !rolesValid || typeof item.collection_id !== "string" ||
+      collectionById.get(item.collection_id)?.kind !== "collection" || typeof item.oracle_id !== "string" || !item.oracle_id ||
+      !["auto", "manual"].includes(String(item.primary_mode)) ||
+      (item.primary_id !== null && typeof item.primary_id !== "string") ||
+      typeof item.staple !== "boolean" || !validRevision(item.revision) ||
+      (item.primary_mode === "auto" && item.primary_id !== null) ||
+      (item.primary_id !== null && item.roles !== null && (!Array.isArray(item.roles) || !item.roles.includes(item.primary_id))) ||
+      !oracleIds.has(item.oracle_id) ||
+      classificationSeen.has(`${item.collection_id}\0${item.oracle_id}`)) {
+      throw new Error(`Backup Physical Library classification ${index + 1} is invalid`);
+    }
+    if (item.roles === null && typeof item.primary_id === "string") {
+      const candidates = cards.filter((card) => card.oracle_id === item.oracle_id);
+      if (!candidates.some((card) => suggestRoles({
+        type_line: String(card.type_line), oracle_text: card.oracle_text === null ? null : String(card.oracle_text),
+      }).includes(item.primary_id as string))) {
+        throw new Error(`Backup Physical Library classification ${index + 1} has an invalid suggested primary role`);
+      }
+    }
+    classificationSeen.add(`${item.collection_id}\0${item.oracle_id}`);
+    return {
+      collection_id: item.collection_id, oracle_id: item.oracle_id, roles: item.roles as string[] | null,
+      primary_mode: item.primary_mode as "auto" | "manual", primary_id: item.primary_id as string | null,
+      staple: item.staple, revision: item.revision,
+    };
+  });
+  const locationSeen = new Set<string>();
+  const locations = value.locations.map((item: unknown, index: number) => {
+    if (!isRecord(item) || typeof item.collection_id !== "string" ||
+      collectionById.get(item.collection_id)?.kind !== "collection" || typeof item.card_id !== "string" ||
+      ![0, 1, 2].includes(Number(item.foil)) || ![0, 1, 2].includes(item.foil as number) ||
+      !readCondition(item.condition) || !readLanguage(item.language) || typeof item.proxy !== "boolean" ||
+      !validRevision(item.revision) || !Array.isArray(item.locations) || item.locations.length > 100) {
+      throw new Error(`Backup Physical Library locations ${index + 1} are invalid`);
+    }
+    const key = copyKey(item.collection_id, item.card_id, item.foil as number, String(item.condition), String(item.language), item.proxy ? 1 : 0);
+    const copy = copyByKey.get(key);
+    if (!copy || locationSeen.has(key)) throw new Error(`Backup Physical Library locations ${index + 1} refer to a missing or duplicate inventory row`);
+    locationSeen.add(key);
+    const seenLabels = new Set<string>();
+    let total = 0;
+    const savedLocations = item.locations.map((location: unknown) => {
+      if (!isRecord(location) || typeof location.label !== "string" || !location.label.trim() ||
+        location.label !== location.label.trim() || location.label.length > 120 || /[\u0000-\u001f\u007f]/.test(location.label) ||
+        !validPositiveInteger(location.quantity) || location.quantity > 10_000 ||
+        seenLabels.has(location.label.toLocaleLowerCase())) {
+        throw new Error(`Backup Physical Library locations ${index + 1} contain an invalid location`);
+      }
+      seenLabels.add(location.label.toLocaleLowerCase());
+      total += location.quantity;
+      return { label: location.label, quantity: location.quantity };
+    });
+    if (total > copy.quantity) throw new Error(`Backup Physical Library locations ${index + 1} exceed the inventory quantity`);
+    return {
+      collection_id: item.collection_id, card_id: item.card_id, foil: item.foil as number, condition: String(item.condition),
+      language: String(item.language), proxy: item.proxy, revision: item.revision, locations: savedLocations,
+    };
+  });
+  return { settings, classifications, locations };
+}
+
+function copyKey(collectionId: string, cardId: string, foil: number, condition: string, language: string, proxy: number): string {
+  return JSON.stringify([collectionId, cardId, foil, condition, language, proxy]);
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -561,4 +751,8 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 function validPositiveInteger(value: unknown): value is number {
   return typeof value === "number" && Number.isInteger(value) && value > 0;
+}
+
+function validRevision(value: unknown): value is number {
+  return typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
 }

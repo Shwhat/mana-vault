@@ -30,6 +30,7 @@ Under the title bar, the mode tabs switch the program between its parts. The tab
 | Home | The Home view (Home) | |
 | Search | Card search (Card search) | 1 |
 | Collection | The open collection (Collection view) | 2 |
+| Library | Physical Library catalog and Library settings; see [Collections](/about/collections) | |
 | Decks | The open deck (Deck view) | 3 |
 | Play | Engine AI, manual solo and multiplayer tables; see [Play table](/about/play-table) | |
 | Trade | Trades (Trade view), with a count when trades wait for your answer | 4 |

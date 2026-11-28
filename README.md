@@ -34,6 +34,7 @@ The server maintains a local card catalog, collection and deck data in SQLite, w
 | Feature | What you can do |
 | --- | --- |
 | **Collection management** | Organize binders, boxes and wishlists; track exact printings, finishes, conditions, languages, proxies and set completion. |
+| **Physical Library** | Browse all owned collections with Decimal, CCNC or Hybrid filing suggestions, editable roles, custom taxonomy order/codes and optional actual copy locations with owner-controlled sharing. Library reads and edits require a server connection on Android. |
 | **Advanced card search** | Search with Scryfall-style syntax, art and Oracle tags, prices, card text and ownership filters. Browse grid, binder or list layouts. |
 | **Deck builder** | Build decks, link owned copies, identify missing cards, check format rules, view statistics and playtest opening hands. |
 | **Play table** | Test saved decks against an optional Playmat AI, choose engine-approved cards, abilities and combatants, pay mana with approved sources and pass priority, play official or original custom cards offline solo, host private two- or four-player Commander tables, or watch as an invited spectator. Solo and seated multiplayer players can search and shuffle their libraries and play face-down cards. |

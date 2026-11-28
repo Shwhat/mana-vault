@@ -2,6 +2,13 @@
 
 The installed version is shown at the top of the in-app guide.
 
+## 0.57.0 (2026-11-28): Physical Library
+
+- Browse owned collections in a card-catalog Library with Decimal, CCNC or Hybrid organization, editable role suggestions and automatic or manual decimal home dividers.
+- Customize category and role display order independently of filing codes, with atomic validation, stable role identities and code-change previews.
+- Optionally allocate copies to actual places and share Library data with collection collaborators under the owner's control. Recorded places never change just because a suggestion changes.
+- Clear or reconcile recorded allocations before changing their physical copies. Library data is backed up with owned collections; Android Library reads and edits require a server connection.
+
 ## 0.56.0 (2026-11-28): Engine player totals
 
 - Show engine-provided mana pools and player counters on player boards.

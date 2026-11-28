@@ -26,6 +26,7 @@ import { deviceUser, handleCrossOrigin, registerMobileRoutes, Revision } from ".
 import { areasOf, CLIENT_HEADER, Events, type OpeningNote, registerEventRoutes } from "./events.js";
 import { registerAppUpdateRoutes } from "./app-updates.js";
 import { access, createCollection, forgetItem, itemSharing, registerLibraryRoutes } from "./library.js";
+import { registerPhysicalLibraryRoutes } from "./physical-library.js";
 import { isAdmin, logActivity, registerAdminRoutes, startBackupSchedule, useInvite } from "./admin.js";
 import { type Locks, type ServerSettings, Settings } from "./settings.js";
 import { type PictureController, registerPictureRoutes } from "./pictures.js";
@@ -123,6 +124,13 @@ export async function buildApp(
   initializeDatabase(database);
   initializeEngineIdentityTable(database);
   const app = Fastify({ logger: process.env.NODE_ENV !== "test" });
+  const defaultErrorHandler = app.errorHandler;
+  app.setErrorHandler((error, request, reply) => {
+    if (error instanceof Error && error.message.startsWith("Physical Library conflict:")) {
+      return reply.code(409).send({ error: error.message });
+    }
+    return defaultErrorHandler(error as Parameters<typeof defaultErrorHandler>[0], request, reply);
+  });
   const promoTypeExists = database.prepare("SELECT 1 FROM cards WHERE instr(',' || lower(promo_types) || ',', ?) > 0 LIMIT 1");
   const searchScryfall = createScryfallSearch(options.scryfallSearchFetcher);
   const searchOnlineFor = async (query: string, reply: FastifyReply, variations = false, rollup?: "cards" | "art") => {
@@ -263,6 +271,7 @@ export async function buildApp(
   });
 
   registerLibraryRoutes(app, database);
+  registerPhysicalLibraryRoutes(app, database);
   registerDeckRoutes(app, database);
   registerDeckBuilderRoutes(app, database);
   registerNoteRoutes(app, database);

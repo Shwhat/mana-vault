@@ -7,6 +7,10 @@ Preferences are saved for your account on the server and follow you to every bro
 | Setting | Choices | Default | Where to change it |
 |---|---|---|---|
 | Theme | Light, Dark, System | Light | View menu, phone Menu |
+| Library organization | Decimal, CCNC, Hybrid | Hybrid | Library settings |
+| Track actual physical locations | On, Off | Off | Library settings; turning off retains allocations |
+| Decimal taxonomy order and codes | Category/role display order and independently editable filing codes | Initial 50-node taxonomy | Library settings, Taxonomy collection; changes are saved per collection |
+| Library sharing | On, Off | Off | Library settings; only the collection owner can change sharing |
 | Main price source | TCGplayer, Card Kingdom, CardSphere, Scryfall | TCGplayer | Main price source... in the View menu (short name Price source) |
 | Buylist prices in lists | On, Off | Off | View menu (short name Buylist) |
 | Add as foil (the finish the printing chooser starts on) | On, Off | Off | FOIL in the status bar, F |

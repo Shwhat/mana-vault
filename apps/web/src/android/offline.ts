@@ -449,6 +449,11 @@ const pending = () => status.pending > 0;
 export async function appRequest<T>(url: string, init: RequestInit = {}): Promise<T> {
   const method = (init.method ?? "GET").toUpperCase();
   checkBack();
+  if (url.split("?")[0] === "/api/physical-library" || /^\/api\/collections\/[^/]+\/library\//.test(url)) {
+    if (pending()) await syncNow();
+    if (offline() || pending()) throw new OfflineError("Physical Library needs a server connection and completed inventory sync. Private Library data is not cached.");
+    return network<T>(url, init);
+  }
   if (method === "GET") {
     if (!offline()) {
       if (pending()) await syncNow();

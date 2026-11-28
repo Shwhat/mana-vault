@@ -197,6 +197,128 @@ function initializeLibrary(database: DatabaseSync): void {
     }
   }
   assignUnowned(database);
+  initializePhysicalLibraryTables(database);
+}
+
+function initializePhysicalLibraryTables(database: DatabaseSync): void {
+  database.exec(`
+    CREATE TABLE IF NOT EXISTS physical_library_settings (
+      collection_id TEXT PRIMARY KEY REFERENCES collections(id) ON DELETE CASCADE,
+      shared INTEGER NOT NULL DEFAULT 0 CHECK(shared IN (0, 1)),
+      revision INTEGER NOT NULL DEFAULT 0 CHECK(revision >= 0),
+      taxonomy TEXT NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS physical_library_classifications (
+      collection_id TEXT NOT NULL REFERENCES collections(id) ON DELETE CASCADE,
+      oracle_id TEXT NOT NULL,
+      roles TEXT,
+      primary_mode TEXT NOT NULL CHECK(primary_mode IN ('auto', 'manual')),
+      primary_id TEXT,
+      staple INTEGER NOT NULL DEFAULT 0 CHECK(staple IN (0, 1)),
+      revision INTEGER NOT NULL DEFAULT 0 CHECK(revision >= 0),
+      PRIMARY KEY (collection_id, oracle_id)
+    );
+    CREATE TABLE IF NOT EXISTS physical_library_location_revisions (
+      collection_id TEXT NOT NULL,
+      card_id TEXT NOT NULL,
+      foil INTEGER NOT NULL,
+      condition TEXT NOT NULL,
+      language TEXT NOT NULL,
+      proxy INTEGER NOT NULL,
+      revision INTEGER NOT NULL DEFAULT 0 CHECK(revision >= 0),
+      PRIMARY KEY (collection_id, card_id, foil, condition, language, proxy),
+      FOREIGN KEY (collection_id, card_id, foil, condition, language, proxy)
+        REFERENCES collection_cards(collection_id, card_id, foil, condition, language, proxy) ON DELETE CASCADE
+    );
+    CREATE TABLE IF NOT EXISTS physical_library_locations (
+      collection_id TEXT NOT NULL,
+      card_id TEXT NOT NULL,
+      foil INTEGER NOT NULL,
+      condition TEXT NOT NULL,
+      language TEXT NOT NULL,
+      proxy INTEGER NOT NULL,
+      label TEXT NOT NULL,
+      quantity INTEGER NOT NULL CHECK(quantity > 0),
+      PRIMARY KEY (collection_id, card_id, foil, condition, language, proxy, label),
+      FOREIGN KEY (collection_id, card_id, foil, condition, language, proxy)
+        REFERENCES collection_cards(collection_id, card_id, foil, condition, language, proxy) ON DELETE CASCADE
+    );
+    CREATE UNIQUE INDEX IF NOT EXISTS physical_library_location_label_idx
+      ON physical_library_locations(collection_id, card_id, foil, condition, language, proxy, label COLLATE NOCASE);
+    CREATE TRIGGER IF NOT EXISTS physical_library_location_insert
+      BEFORE INSERT ON physical_library_locations
+      WHEN NEW.quantity + COALESCE((
+        SELECT SUM(l.quantity) FROM physical_library_locations l
+        WHERE l.collection_id = NEW.collection_id AND l.card_id = NEW.card_id AND l.foil = NEW.foil
+          AND l.condition = NEW.condition AND l.language = NEW.language AND l.proxy = NEW.proxy
+      ), 0) > COALESCE((
+        SELECT i.quantity FROM collection_cards i
+        WHERE i.collection_id = NEW.collection_id AND i.card_id = NEW.card_id AND i.foil = NEW.foil
+          AND i.condition = NEW.condition AND i.language = NEW.language AND i.proxy = NEW.proxy
+      ), 0)
+      BEGIN
+        SELECT RAISE(ABORT, 'Physical Library conflict: allocated locations exceed the inventory row quantity');
+      END;
+    CREATE TRIGGER IF NOT EXISTS physical_library_location_update
+      BEFORE UPDATE OF quantity ON physical_library_locations
+      WHEN NEW.quantity + COALESCE((
+        SELECT SUM(l.quantity) FROM physical_library_locations l
+        WHERE l.collection_id = OLD.collection_id AND l.card_id = OLD.card_id AND l.foil = OLD.foil
+          AND l.condition = OLD.condition AND l.language = OLD.language AND l.proxy = OLD.proxy AND l.label != OLD.label
+      ), 0) > COALESCE((
+        SELECT i.quantity FROM collection_cards i
+        WHERE i.collection_id = NEW.collection_id AND i.card_id = NEW.card_id AND i.foil = NEW.foil
+          AND i.condition = NEW.condition AND i.language = NEW.language AND i.proxy = NEW.proxy
+      ), 0)
+      BEGIN
+        SELECT RAISE(ABORT, 'Physical Library conflict: allocated locations exceed the inventory row quantity');
+      END;
+    CREATE TRIGGER IF NOT EXISTS physical_library_collection_delete
+      BEFORE DELETE ON collections
+      BEGIN
+        DELETE FROM physical_library_locations WHERE collection_id = OLD.id;
+        DELETE FROM physical_library_location_revisions WHERE collection_id = OLD.id;
+      END;
+    CREATE TRIGGER IF NOT EXISTS physical_library_oracle_delete
+      AFTER DELETE ON cards
+      WHEN NOT EXISTS (SELECT 1 FROM cards WHERE oracle_id = OLD.oracle_id)
+      BEGIN
+        DELETE FROM physical_library_classifications WHERE oracle_id = OLD.oracle_id;
+      END;
+    CREATE TRIGGER IF NOT EXISTS physical_library_oracle_change
+      AFTER UPDATE OF oracle_id ON cards
+      WHEN OLD.oracle_id != NEW.oracle_id AND NOT EXISTS (SELECT 1 FROM cards WHERE oracle_id = OLD.oracle_id)
+      BEGIN
+        DELETE FROM physical_library_classifications WHERE oracle_id = OLD.oracle_id;
+      END;
+    CREATE TRIGGER IF NOT EXISTS physical_library_copy_delete
+      BEFORE DELETE ON collection_cards
+      WHEN EXISTS (
+        SELECT 1 FROM physical_library_locations l
+        WHERE l.collection_id = OLD.collection_id AND l.card_id = OLD.card_id AND l.foil = OLD.foil
+          AND l.condition = OLD.condition AND l.language = OLD.language AND l.proxy = OLD.proxy
+      )
+      BEGIN
+        SELECT RAISE(ABORT, 'Physical Library conflict: clear or reconcile recorded locations before deleting these copies');
+      END;
+    CREATE TRIGGER IF NOT EXISTS physical_library_copy_update
+      BEFORE UPDATE OF collection_id, card_id, foil, condition, language, proxy, quantity ON collection_cards
+      BEGIN
+        SELECT CASE WHEN (
+          NEW.collection_id != OLD.collection_id OR NEW.card_id != OLD.card_id OR NEW.foil != OLD.foil OR
+          NEW.condition != OLD.condition OR NEW.language != OLD.language OR NEW.proxy != OLD.proxy
+        ) AND EXISTS (
+          SELECT 1 FROM physical_library_locations l
+          WHERE l.collection_id = OLD.collection_id AND l.card_id = OLD.card_id AND l.foil = OLD.foil
+            AND l.condition = OLD.condition AND l.language = OLD.language AND l.proxy = OLD.proxy
+        ) THEN RAISE(ABORT, 'Physical Library conflict: clear or reconcile recorded locations before moving or changing this copy row') END;
+        SELECT CASE WHEN NEW.quantity < OLD.quantity AND EXISTS (
+          SELECT 1 FROM physical_library_locations l
+          WHERE l.collection_id = OLD.collection_id AND l.card_id = OLD.card_id AND l.foil = OLD.foil
+            AND l.condition = OLD.condition AND l.language = OLD.language AND l.proxy = OLD.proxy
+        ) THEN RAISE(ABORT, 'Physical Library conflict: clear or reconcile recorded locations before lowering copy quantity') END;
+      END;
+  `);
 }
 
 /**
