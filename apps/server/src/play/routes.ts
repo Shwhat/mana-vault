@@ -76,6 +76,19 @@ export function registerPlayRoutes(
     return { enabled: true };
   });
 
+  app.get("/api/play/games/active", async (request, reply) => {
+    if (!sessions) return unavailable(reply);
+    const userId = request.user?.id;
+    if (!userId) return reply.code(401).send({ error: "Sign in to use the play engine." });
+    reply.header("Cache-Control", "no-store");
+    try {
+      if (sessions.activeGames(userId).length) await sessions.connectionFor(userId);
+      return { games: sessions.activeGames(userId), cursor: sessions.latestEventId(userId) };
+    } catch (error) {
+      return fail(reply, request, error);
+    }
+  });
+
   app.get<{ Querystring: { after?: string } }>("/api/play/events", async (request, reply) => {
     if (!sessions) return unavailable(reply);
     const userId = request.user?.id;
@@ -282,12 +295,13 @@ export function registerPlayRoutes(
     }
     const response = playerResponse(type, data);
     if (!response) return reply.code(400).send({ error: "Choose a valid supported game response." });
-    if (!sessions.claimGameMessage(userId, gameId, expectedMessageId)) {
-      return reply.code(409).send({ error: "The game state changed. Refresh the game before responding." });
-    }
-
+    let claimed = false;
     try {
       const connection = await sessions.connectionFor(userId);
+      if (!sessions.ownsGame(userId, gameId) || !sessions.claimGameMessage(userId, gameId, expectedMessageId)) {
+        return reply.code(409).send({ error: "The game state changed. Refresh the game before responding." });
+      }
+      claimed = true;
       let result: unknown;
       switch (response.type) {
         case "sendPlayerUUID":
@@ -314,7 +328,7 @@ export function registerPlayRoutes(
       if (response.type === "sendPlayerAction" && response.data === "CONCEDE") sessions.unregisterGame(userId, gameId);
       return { accepted: true };
     } catch (error) {
-      sessions.finishGameMessage(userId, gameId, expectedMessageId, false);
+      if (claimed) sessions.finishGameMessage(userId, gameId, expectedMessageId, false);
       return fail(reply, request, error);
     }
   });

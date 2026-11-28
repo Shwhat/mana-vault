@@ -23,6 +23,9 @@ const PLAYER_PROMPT_EVENTS = new Set([
   "GAME_TARGET", "GAME_CHOOSE_ABILITY", "GAME_CHOOSE_PILE", "GAME_CHOOSE_CHOICE", "GAME_ASK", "GAME_SELECT",
   "GAME_PLAY_MANA", "GAME_PLAY_XMANA", "GAME_GET_AMOUNT", "GAME_GET_MULTI_AMOUNT",
 ]);
+const GAME_STATE_EVENTS = new Set(["GAME_INIT", "GAME_UPDATE", "GAME_UPDATE_AND_INFORM", "GAME_INFORM_PERSONAL"]);
+
+type GameSnapshot = { state?: PlayerEvent; prompt?: PlayerEvent };
 
 class PlaySessionEndedError extends Error {}
 
@@ -30,6 +33,7 @@ export class PlaySessionManager {
   readonly #connections = new Map<number, Promise<PlaymatConnection>>();
   readonly #events = new Map<number, PlayerEvent[]>();
   readonly #games = new Map<number, Set<string>>();
+  readonly #gameSnapshots = new Map<number, Map<string, GameSnapshot>>();
   readonly #gamesToRestore = new Map<number, Set<string>>();
   readonly #gameMessageIds = new Map<number, Map<string, number>>();
   readonly #claimedGameMessages = new Map<number, Set<string>>();
@@ -58,6 +62,7 @@ export class PlaySessionManager {
         this.#takenOver.add(userId);
         throw new Error("Playmat session was signed in elsewhere");
       }
+      if (connection.isClosed) this.#gameMessageIds.delete(userId);
 
       let restored: PlaymatConnection | undefined;
       let reconnecting: Promise<PlaymatConnection>;
@@ -166,10 +171,24 @@ export class PlaySessionManager {
     this.#games.set(userId, games);
   }
 
+  activeGames(userId: number): { gameId: string; events: PlayerEvent[] }[] {
+    return [...(this.#games.get(userId) ?? [])].map((gameId) => {
+      const snapshot = this.#gameSnapshots.get(userId)?.get(gameId);
+      const prompt = snapshot?.prompt;
+      const currentPrompt = prompt && this.#gameMessageIds.get(userId)?.get(gameId) === prompt.event.messageId
+        ? prompt : undefined;
+      const events = [snapshot?.state, currentPrompt].filter((event): event is PlayerEvent => event !== undefined);
+      return { gameId, events: events.sort((a, b) => a.id - b.id) };
+    });
+  }
+
   unregisterGame(userId: number, gameId: string): void {
     const games = this.#games.get(userId);
     games?.delete(gameId);
     if (!games?.size) this.#games.delete(userId);
+    const snapshots = this.#gameSnapshots.get(userId);
+    snapshots?.delete(gameId);
+    if (!snapshots?.size) this.#gameSnapshots.delete(userId);
     const messageIds = this.#gameMessageIds.get(userId);
     messageIds?.delete(gameId);
     if (!messageIds?.size) this.#gameMessageIds.delete(userId);
@@ -206,6 +225,7 @@ export class PlaySessionManager {
     this.#takenOver.delete(userId);
     this.#events.delete(userId);
     this.#games.delete(userId);
+    this.#gameSnapshots.delete(userId);
     this.#gamesToRestore.delete(userId);
     this.#gameMessageIds.delete(userId);
     this.#claimedGameMessages.delete(userId);
@@ -251,6 +271,15 @@ export class PlaySessionManager {
     queue.push(playerEvent);
     if (queue.length > MAX_EVENTS_PER_USER) queue.splice(0, queue.length - MAX_EVENTS_PER_USER);
     this.#events.set(userId, queue);
+    if (event.objectId && this.ownsGame(userId, event.objectId)
+      && (GAME_STATE_EVENTS.has(event.method) || PLAYER_PROMPT_EVENTS.has(event.method))) {
+      const snapshots = this.#gameSnapshots.get(userId) ?? new Map<string, GameSnapshot>();
+      const snapshot = snapshots.get(event.objectId) ?? {};
+      if (GAME_STATE_EVENTS.has(event.method)) snapshot.state = playerEvent;
+      if (PLAYER_PROMPT_EVENTS.has(event.method)) snapshot.prompt = playerEvent;
+      snapshots.set(event.objectId, snapshot);
+      this.#gameSnapshots.set(userId, snapshots);
+    }
     if (event.objectId && PLAYER_PROMPT_EVENTS.has(event.method)) {
       const messageIds = this.#gameMessageIds.get(userId) ?? new Map<string, number>();
       messageIds.set(event.objectId, event.messageId);

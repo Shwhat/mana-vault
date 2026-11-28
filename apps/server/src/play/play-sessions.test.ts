@@ -906,6 +906,31 @@ describe("authenticated Playmat sessions", () => {
     expect(logins[2]?.params[3]).toBe("test-restore-token-00000001");
   });
 
+  it("does not restore an old prompt while the engine game is rejoining", async () => {
+    let joins = 0;
+    let finishJoin: ((value: boolean) => void) | undefined;
+    const engineServer = await engine(false, 0, () => false, () => {
+      joins += 1;
+      return joins === 1 ? Promise.resolve(true) : new Promise<boolean>((resolve) => { finishJoin = resolve; });
+    });
+    const { database } = await signedInApp(engineServer.url);
+    const userId = Number(database.prepare("SELECT id FROM users WHERE name = 'player-one'").get()?.id);
+    const sessions = new PlaySessionManager(database, { url: engineServer.url, timeoutMs: 1000 });
+    cleanup.unshift(() => sessions.disconnectAll((_id, error) => { throw error; }));
+    const original = await sessions.connectionFor(userId);
+    sessions.registerGame(userId, "game-test");
+    await original.call("gameJoin", "game-test", original.sessionId);
+    await vi.waitFor(() => expect(sessions.activeGames(userId)[0]?.events.some(({ event }) => event.method === "GAME_ASK")).toBe(true));
+    engineServer.identities.values().next().value?.terminate();
+    await vi.waitFor(() => expect(original.isClosed).toBe(true));
+    const reconnect = sessions.connectionFor(userId);
+    await vi.waitFor(() => expect(finishJoin).toBeDefined());
+    expect(sessions.activeGames(userId)[0]?.events.some(({ event }) => event.method === "GAME_ASK")).toBe(false);
+    finishJoin?.(true);
+    await reconnect;
+    await vi.waitFor(() => expect(sessions.activeGames(userId)[0]?.events.some(({ event }) => event.method === "GAME_ASK")).toBe(true));
+  });
+
   it("retries failed game rejoining without repeating successful joins", async () => {
     let rejectSecond = true;
     const engineServer = await engine(false, 0, () => false, async (gameId) => gameId !== "game-two" || !rejectSecond);
@@ -1107,6 +1132,30 @@ describe("authenticated Playmat sessions", () => {
     expect(eventMethods).toContain("GAME_UPDATE");
     expect(eventMethods).not.toContain("CHATMESSAGE");
     expect(eventMethods).not.toContain("UNRECOGNIZED_EVENT");
+    const active = await app.inject({ method: "GET", url: "/api/play/games/active", headers: { cookie } });
+    expect(active.statusCode).toBe(200);
+    expect(active.headers["cache-control"]).toBe("no-store");
+    expect(active.json().games).toHaveLength(1);
+    expect(active.json().games[0]).toMatchObject({
+      gameId: "game-test",
+      events: [
+        { event: { method: "GAME_ASK", messageId: 3 } },
+        { event: { method: "GAME_UPDATE", messageId: 4 } },
+      ],
+    });
+    expect(active.json().cursor).toBeGreaterThanOrEqual(active.json().games[0].events[1].id);
+    const activeSocket = [...engineServer.identities.values()][0];
+    if (!activeSocket) throw new Error("Missing engine connection");
+    for (let index = 0; index < 1001; index += 1) {
+      activeSocket.send(JSON.stringify({ method: "GAME_ERROR", objectId: "game-test", messageId: 10 + index, data: {} }));
+    }
+    await expect.poll(async () => {
+      const current = await app.inject({ method: "GET", url: "/api/play/games/active", headers: { cookie } });
+      return current.json().cursor;
+    }).toBeGreaterThanOrEqual(active.json().cursor + 1001);
+    const retained = await app.inject({ method: "GET", url: "/api/play/games/active", headers: { cookie } });
+    expect(retained.json().games[0].events.map(({ event }: { event: { method: string } }) => event.method))
+      .toEqual(["GAME_ASK", "GAME_UPDATE"]);
     const nonPromptUpdate = await app.inject({
       method: "POST",
       url: "/api/play/games/game-test/actions",
@@ -1122,6 +1171,9 @@ describe("authenticated Playmat sessions", () => {
     });
     expect(response.statusCode).toBe(200);
     expect(response.json()).toEqual({ accepted: true });
+    const afterResponse = await app.inject({ method: "GET", url: "/api/play/games/active", headers: { cookie } });
+    expect(afterResponse.json().games[0].events.map(({ event }: { event: { method: string } }) => event.method))
+      .toEqual(["GAME_UPDATE"]);
     const stale = await app.inject({
       method: "POST",
       url: "/api/play/games/game-test/actions",
@@ -1136,7 +1188,7 @@ describe("authenticated Playmat sessions", () => {
       data: { choice: { required: false, choices: ["A"] } },
     }));
     await expect.poll(async () => {
-      const currentEvents = await app.inject({ method: "GET", url: "/api/play/events", headers: { cookie } });
+      const currentEvents = await app.inject({ method: "GET", url: `/api/play/events?after=${retained.json().cursor}`, headers: { cookie } });
       return currentEvents.json().events.some(({ event }: { event: { messageId: number } }) => event.messageId === 7);
     }).toBe(true);
     const invalidChoice = await app.inject({
@@ -1163,6 +1215,9 @@ describe("authenticated Playmat sessions", () => {
       payload: { name: "another-user", password: "correct horse" },
     });
     const otherCookie = String(otherSignup.headers["set-cookie"]).split(";")[0] ?? "";
+    const otherActive = await app.inject({ method: "GET", url: "/api/play/games/active", headers: { cookie: otherCookie } });
+    expect(otherActive.json().games).toEqual([]);
+    expect((await app.inject({ method: "GET", url: "/api/play/games/active" })).statusCode).toBe(401);
     const denied = await app.inject({
       method: "POST",
       url: "/api/play/games",
@@ -1177,6 +1232,11 @@ describe("authenticated Playmat sessions", () => {
       payload: { expectedMessageId: 3, type: "sendPlayerBoolean", data: false },
     });
     expect(privateGame.statusCode).toBe(404);
+    engineSocket.send(JSON.stringify({ method: "GAME_OVER", objectId: "game-test", messageId: 2000, data: {} }));
+    await expect.poll(async () => {
+      const current = await app.inject({ method: "GET", url: "/api/play/games/active", headers: { cookie } });
+      return current.json().games.length;
+    }).toBe(0);
   });
 
   it.skipIf(!process.env.MANAVAULT_PLAYMAT_URL || process.env.MANAVAULT_PLAYMAT_RECONNECT_TEST !== "1")(

@@ -239,6 +239,8 @@ test("offers engine-approved actions, combat choices and named targets", async (
           gameTypes: [{ name: "Two Player Duel" }],
           deckTypes: [{ name: "Constructed - Modern" }],
         } });
+      } else if (url.pathname === "/api/play/games/active") {
+        await route.fulfill({ json: { games: [], cursor: 0 } });
       } else if (url.pathname === "/api/play/games" && request.method() === "POST") {
         await route.fulfill({ json: { tableId: "test-engine-table", gameId } });
       } else if (url.pathname === "/api/play/events" && request.method() === "GET") {
@@ -439,6 +441,8 @@ test("reports engine update failures and preserves action errors until retried",
         await route.fulfill({ json: { enabled: true } });
       } else if (url.pathname === "/api/play/options") {
         await route.fulfill({ json: { gameTypes: ["Two Player Duel"], deckTypes: ["Constructed - Modern"] } });
+      } else if (url.pathname === "/api/play/games/active") {
+        await route.fulfill({ json: { games: [], cursor: 0 } });
       } else if (url.pathname === "/api/play/games" && request.method() === "POST") {
         await route.fulfill({ json: { tableId: "outage-table", gameId: "outage-game" } });
       } else if (url.pathname === "/api/play/events") {
@@ -489,6 +493,44 @@ test("reports engine update failures and preserves action errors until retried",
     const deleted = await page.request.delete(`/api/decks/${deckId}`, { headers: { "x-mana-vault": "1" } });
     expect(deleted.status()).toBe(200);
   }
+});
+
+test("resumes a fresh authorized engine prompt without a selected deck", async ({ page }) => {
+  await signUp(page, "playengineresume");
+  let activeRequests = 0;
+  const submitted: number[] = [];
+  await page.route("**/api/play/**", async (route) => {
+    const request = route.request();
+    const url = new URL(request.url());
+    if (url.pathname === "/api/play/status") {
+      await route.fulfill({ json: { enabled: true } });
+    } else if (url.pathname === "/api/play/options") {
+      await route.fulfill({ json: { gameTypes: [], deckTypes: [] } });
+    } else if (url.pathname === "/api/play/games/active") {
+      activeRequests += 1;
+      const messageId = activeRequests === 1 ? 1 : 2;
+      await route.fulfill({ json: {
+        games: [{ gameId: "resume-game", events: [{ id: messageId, event: {
+          method: "GAME_ASK", objectId: "resume-game", messageId, data: { message: `Prompt ${messageId}` },
+        } }] }],
+        cursor: messageId,
+      } });
+    } else if (url.pathname === "/api/play/events") {
+      await route.fulfill({ json: { events: [] } });
+    } else if (url.pathname.endsWith("/actions")) {
+      submitted.push((JSON.parse(request.postData() ?? "{}") as { expectedMessageId: number }).expectedMessageId);
+      await route.fulfill({ json: { accepted: true } });
+    } else {
+      await route.continue();
+    }
+  });
+  await page.reload();
+  await page.locator("#modetabs .mtab", { hasText: "Play" }).click();
+  await page.getByLabel("Saved deck").selectOption("");
+  await page.getByRole("button", { name: "Resume engine game resume-game" }).click();
+  await expect(page.locator(".play-prompt")).toContainText("Prompt 2");
+  await page.getByRole("button", { name: "Yes", exact: true }).click();
+  await expect.poll(() => submitted).toEqual([2]);
 });
 
 test("plays a saved-deck engine game through the native Play UI", async ({ page }) => {
@@ -570,6 +612,14 @@ test("plays a saved-deck engine game through the native Play UI", async ({ page 
     await page.unroute(eventRequests);
     await expect(page.getByText("Connected", { exact: true })).toBeVisible({ timeout: 15_000 });
     await expect(page.getByText("Retrying game updates.", { exact: false })).toHaveCount(0);
+    const gameId = await page.locator("#view-play .play-toolbar b").first().textContent();
+    if (!gameId) throw new Error("The engine game did not have an ID.");
+    await page.reload();
+    await page.locator("#modetabs .mtab", { hasText: "Play" }).click();
+    await page.getByRole("button", { name: `Resume engine game ${gameId}` }).click();
+    await expect(page.locator(".play-player-row .engine-card").filter({ hasText: "Mountain" }).first())
+      .toBeVisible({ timeout: 30_000 });
+    await expect(page.getByRole("button", { name: "Concede" })).toBeVisible({ timeout: 30_000 });
     const previousPromptId = await prompt.getAttribute("data-message-id");
     if (!previousPromptId) throw new Error("The card-play prompt did not have a message ID.");
     const passPriority = page.getByRole("button", { name: "Pass priority until next main phase" });
