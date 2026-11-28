@@ -2,6 +2,10 @@
 
 The installed version is shown at the top of the in-app guide.
 
+## 0.52.1 (2026-11-28): Engine UI retry test
+
+- Extend the isolated real-engine UI test to cover a temporary browser-to-server update outage and retry.
+
 ## 0.52.0 (2026-11-28): Manual game duration
 
 - Show elapsed manual game duration when both valid start and closure times are available.

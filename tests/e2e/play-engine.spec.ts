@@ -563,6 +563,13 @@ test("plays a saved-deck engine game through the native Play UI", async ({ page 
     await expect(page.locator(".play-player-row .engine-card").filter({ hasText: "Mountain" }).first())
       .toBeVisible({ timeout: 30_000 });
     await expect(page.getByRole("button", { name: "Concede" })).toBeVisible();
+    const eventRequests = (url: URL) => url.pathname === "/api/play/events";
+    await page.route(eventRequests, (route) => route.abort());
+    await expect(page.getByText("Connection unavailable", { exact: true })).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByText("Retrying game updates.", { exact: false })).toBeVisible();
+    await page.unroute(eventRequests);
+    await expect(page.getByText("Connected", { exact: true })).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByText("Retrying game updates.", { exact: false })).toHaveCount(0);
     const previousPromptId = await prompt.getAttribute("data-message-id");
     if (!previousPromptId) throw new Error("The card-play prompt did not have a message ID.");
     const passPriority = page.getByRole("button", { name: "Pass priority until next main phase" });
