@@ -7,7 +7,7 @@ The **Play** mode is a workspace for testing saved decks. Open it from the deskt
 | Mode | What it does |
 |---|---|
 | Engine AI | Starts an optional Playmat game from a saved deck after checking exact card printings. The workspace shows the engine-provided turn, phase, step, active player and priority when available. Cards marked playable by the engine can be chosen from hand or the battlefield, offered abilities and combatants can be selected, mana can be paid with approved battlefield sources, and priority can be passed. Supported prompts are answered in the native workspace, including concession. The server must have a Playmat engine configured. |
-| Manual solo | Starts an offline game in this browser with a shuffled main deck, a seven-card hand, mulligans, draws, library search and shuffle, zones, taps, face-down cards, counters, tokens, life, poison, dice and coin flips. |
+| Manual solo | Starts an offline game in this browser with a shuffled main deck, a seven-card hand, mulligans, draws, library search and shuffle, zones, taps, face-down cards, counters, tokens, life, poison, energy, dice and coin flips. |
 | Multiplayer table | Hosts a private manual Commander table for two or four signed-in players, joins a waiting table, or watches with an invitation code. |
 
 Engine AI shows when game updates are unavailable and retries them. Action errors remain visible until another action is attempted. After a reload, open Play and choose **Resume engine game** for a game belonging to the signed-in account. The server keeps active engine sessions in memory, so a server process restart cannot restore them. A restored engine connection must rejoin its tracked games before it can serve updates.
@@ -17,6 +17,8 @@ Manual play is a tabletop helper, not a rules engine. Players resolve spells, pr
 In manual solo and multiplayer games, use the **Drag** area on your own cards to drag them between zones, or use each card's **Move to** selector, including on touch devices. The selector offers the top or bottom of the library; the Library drop target places cards on the bottom. Open library search to move cards out of your library. Changing zones clears counters, and leaving the battlefield clears attachments. During a solo mulligan, choose the required cards to put on the bottom before moving other cards from hand.
 
 On your battlefield cards, choose +1/+1, -1/-1, loyalty, charge or custom counters and add or remove them. Multiplayer boards show counters to players and spectators, including on face-down cards without revealing their identities. Counter totals can range from 0 to 999.
+
+Players can add or remove their own energy counters, from 0 to 999. Multiplayer energy totals are visible to players and spectators and persist when a player reloads. Existing active tables start at zero; players must adjust totals themselves.
 
 ## Manual solo
 

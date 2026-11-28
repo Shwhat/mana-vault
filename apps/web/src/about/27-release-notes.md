@@ -2,6 +2,10 @@
 
 The installed version is shown at the top of the in-app guide.
 
+## 0.54.0 (2026-11-28): Manual energy counters
+
+- Track energy counters in manual solo and multiplayer games. Multiplayer players and spectators can see each player's total.
+
 ## 0.53.0 (2026-11-28): Resume engine games
 
 - Resume an active Engine AI game after a page reload while the server process retains your session.

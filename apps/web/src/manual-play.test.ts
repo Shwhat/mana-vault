@@ -19,6 +19,17 @@ describe("offline manual play", () => {
     expect(cards[0]?.quantity).toBe(8);
   });
 
+  it("tracks energy within the supported bounds", () => {
+    const game = startManualGame(cards, 0, () => 0.5);
+    expect(game.energy).toBe(0);
+    expect(changeManualTotal(game, "energy", -1).energy).toBe(0);
+    const gained = changeManualTotal(game, "energy", 2);
+    expect(gained.energy).toBe(2);
+    expect(changeManualTotal(gained, "energy", -1).energy).toBe(1);
+    expect(changeManualTotal(gained, "energy", 1000).energy).toBe(999);
+    expect(game.energy).toBe(0);
+  });
+
   it("returns mulligan selections to the library bottom before allowing play", () => {
     const opening = startManualGame(cards, 1, () => 0.5);
     const chosen = opening.hand[0];

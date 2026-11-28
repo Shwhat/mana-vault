@@ -216,6 +216,19 @@ test("private manual Commander table plays shared cards without exposing opponen
     await expect(spectatorPage.locator("#view-play")).not.toContainText("Sol Ring");
     await expect(spectatorPage.locator("#view-play")).not.toContainText("Llanowar Elves");
 
+    const removeEnergy = page.getByRole("button", { name: "Remove one energy counter" });
+    await expect(removeEnergy).toBeDisabled();
+    await page.getByRole("button", { name: "Add one energy counter" }).click();
+    await expect(spectatorPage.locator(".play-player-row .play-player").first()).toContainText("Energy 1");
+    await expect(otherPage.locator(".play-player-row .play-player").first()).toContainText("Energy 1");
+    await page.reload();
+    await page.locator("#modetabs .mtab", { hasText: "Play" }).click();
+    await page.getByRole("tab", { name: "Multiplayer table" }).click();
+    await expect(page.locator(".play-totals").getByText("Energy", { exact: false })).toContainText("1");
+    await removeEnergy.click();
+    await expect(spectatorPage.locator(".play-player-row .play-player").first()).toContainText("Energy 0");
+    await expect(spectatorPage.getByRole("button", { name: "Add one energy counter" })).toHaveCount(0);
+
     await page.getByRole("button", { name: "Search library" }).click();
     await page.getByLabel("Filter library").fill("no matching card");
     await expect(page.getByRole("button", { name: "Put Sol Ring into hand" })).toHaveCount(0);
@@ -449,6 +462,12 @@ test("plays an original custom card offline and in a completed manual game", asy
     await page.context().setOffline(true);
     await expect.poll(() => page.evaluate(() => navigator.onLine)).toBe(false);
     await page.getByRole("button", { name: "New manual game" }).click();
+    const removeEnergy = page.getByRole("button", { name: "Remove one energy counter" });
+    await expect(removeEnergy).toBeDisabled();
+    await page.getByRole("button", { name: "Add one energy counter" }).click();
+    await expect(page.locator(".play-totals").getByText("Energy", { exact: false })).toContainText("1");
+    await removeEnergy.click();
+    await expect(removeEnergy).toBeDisabled();
 
     const hand = page.locator(".play-zone").filter({ has: page.locator("h3", { hasText: "Hand" }) });
     await expect(hand.locator(".play-card")).toHaveCount(7);

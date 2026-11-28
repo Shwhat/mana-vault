@@ -28,6 +28,7 @@ type PlayerState = {
   command: GameCard[];
   life: number;
   poison: number;
+  energy?: number;
   commanderDamage: Record<string, number>;
   conceded: boolean;
   lost?: boolean;
@@ -168,7 +169,8 @@ function parseState(value: unknown): GameState {
       && Number.isSafeInteger(player.userId) && Number.isSafeInteger(player.seat)
       && Array.isArray(player.library) && Array.isArray(player.hand)
       && Array.isArray(player.battlefield) && Array.isArray(player.graveyard)
-      && Array.isArray(player.exile) && Array.isArray(player.command))) {
+      && Array.isArray(player.exile) && Array.isArray(player.command)
+      && (player.energy === undefined || (Number.isSafeInteger(player.energy) && Number(player.energy) >= 0 && Number(player.energy) <= 999)))) {
     throw new Error("Manual table state is invalid");
   }
   return state as GameState;
@@ -190,6 +192,7 @@ function projectTable(database: DatabaseSync, table: Record<string, unknown>, us
       ready: true,
       life: gamePlayer?.life ?? 40,
       poison: gamePlayer?.poison ?? 0,
+      energy: gamePlayer?.energy ?? 0,
       libraryCount: gamePlayer?.library.length ?? null,
       handCount: gamePlayer?.hand.length ?? null,
       hand: own ? gamePlayer?.hand ?? [] : undefined,
@@ -371,6 +374,12 @@ function applyAction(state: GameState, actorId: number, action: unknown): string
     const max = type === "life" ? 100_000 : 99;
     if (next < 0 || next > max) return "Total is outside the supported range.";
     player[key] = next;
+  } else if (type === "energy") {
+    const delta = action.delta;
+    if (delta !== 1 && delta !== -1) return "Choose a valid total change.";
+    const next = (player.energy ?? 0) + delta;
+    if (next < 0 || next > 999) return "Energy total must be between 0 and 999.";
+    player.energy = next;
   } else if (type === "token") {
     const name = typeof action.name === "string" ? action.name.trim().slice(0, 100) : "";
     if (!name) return "Enter a token name.";
@@ -667,7 +676,7 @@ export function registerManualPlayRoutes(app: FastifyInstance, database: Databas
       return {
         userId: Number(member.user_id), name: String(member.player_name), seat: Number(member.seat),
         library, hand: library.splice(0, 7), battlefield: [], graveyard: [], exile: [], command,
-        life: 40, poison: 0, commanderDamage: {}, conceded: false, opening: { mulligans: 0, bottom: 0 },
+        life: 40, poison: 0, energy: 0, commanderDamage: {}, conceded: false, opening: { mulligans: 0, bottom: 0 },
       };
     });
     const state: GameState = { turn: 1, activeSeat: 0, players };

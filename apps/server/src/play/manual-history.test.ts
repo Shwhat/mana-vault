@@ -71,9 +71,43 @@ it("retains a participant's manual result and original deck snapshot after datab
     expect(started.statusCode).toBe(200);
     const startTime = database.prepare("SELECT started_at FROM play_manual_tables WHERE id = ?").get(table.id)?.started_at;
     expect(startTime).toMatch(/^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d$/);
+    const stateRow = database.prepare("SELECT state_json FROM play_manual_tables WHERE id = ?").get(table.id);
+    const legacy = JSON.parse(String(stateRow?.state_json)) as { players: { energy?: number }[] };
+    delete legacy.players[0]?.energy;
+    database.prepare("UPDATE play_manual_tables SET state_json = ? WHERE id = ?").run(JSON.stringify(legacy), table.id);
+    const tableUrl = `/api/play/manual/tables/${table.id}`;
+    const legacyView = await app.inject({ method: "GET", url: tableUrl, headers: { cookie: host } });
+    expect(legacyView.json().table.players[0].energy).toBe(0);
+    const energyAction = (revision: number, delta: number) => app.inject({
+      method: "POST", url: `${tableUrl}/actions`, headers: { ...guard, cookie: host },
+      payload: { revision, action: { type: "energy", delta } },
+    });
+    expect((await energyAction(started.json().table.revision, -1)).statusCode).toBe(400);
+    expect((await energyAction(started.json().table.revision, 2)).statusCode).toBe(400);
+    const gained = await energyAction(started.json().table.revision, 1);
+    expect(gained.statusCode).toBe(200);
+    expect(gained.json().table.players[0].energy).toBe(1);
+    expect((await app.inject({ method: "GET", url: tableUrl, headers: { cookie: guest } })).json().table.players[0].energy).toBe(1);
+    const spectator = await app.inject({
+      method: "POST", url: "/api/play/manual/tables/watch", headers: { ...guard, cookie: outsider }, payload: { inviteCode },
+    });
+    expect(spectator.statusCode).toBe(200);
+    expect(spectator.json().table.players[0].energy).toBe(1);
+    expect((await app.inject({
+      method: "POST", url: `${tableUrl}/actions`, headers: { ...guard, cookie: outsider },
+      payload: { revision: gained.json().table.revision, action: { type: "energy", delta: 1 } },
+    })).statusCode).toBe(404);
+    const spent = await energyAction(gained.json().table.revision, -1);
+    expect(spent.statusCode).toBe(200);
+    expect(spent.json().table.players[0].energy).toBe(0);
+    const atLimit = JSON.parse(String(database.prepare("SELECT state_json FROM play_manual_tables WHERE id = ?").get(table.id)?.state_json)) as { players: { energy?: number }[] };
+    if (!atLimit.players[0]) throw new Error("Missing first player");
+    atLimit.players[0].energy = 999;
+    database.prepare("UPDATE play_manual_tables SET state_json = ? WHERE id = ?").run(JSON.stringify(atLimit), table.id);
+    expect((await energyAction(spent.json().table.revision, 1)).statusCode).toBe(400);
     expect((await app.inject({
       method: "POST", url: `/api/play/manual/tables/${table.id}/actions`, headers: { ...guard, cookie: guest },
-      payload: { revision: started.json().table.revision, action: { type: "loss" } },
+      payload: { revision: spent.json().table.revision, action: { type: "loss" } },
     })).statusCode).toBe(200);
     const endTime = database.prepare("SELECT ended_at FROM play_manual_tables WHERE id = ?").get(table.id)?.ended_at;
     expect(endTime).toMatch(/^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d$/);

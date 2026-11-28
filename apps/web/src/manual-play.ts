@@ -25,6 +25,7 @@ export type ManualGame = Readonly<{
   turn: number;
   life: number;
   poison: number;
+  energy: number;
   mulligans: number;
   bottom: number;
   nextTokenId: number;
@@ -73,6 +74,7 @@ export function startManualGame(
     turn: 1,
     life: 20,
     poison: 0,
+    energy: 0,
     mulligans,
     bottom: Math.min(7, mulligans),
     nextTokenId: 1,
@@ -205,9 +207,9 @@ export function copyManualCard(game: ManualGame, id: string): ManualGame {
   return { ...game, battlefield: [...game.battlefield, copy], nextTokenId: game.nextTokenId + 1 };
 }
 
-export function changeManualTotal(game: ManualGame, key: "life" | "poison", delta: number): ManualGame {
+export function changeManualTotal(game: ManualGame, key: "life" | "poison" | "energy", delta: number): ManualGame {
   if (!Number.isSafeInteger(delta) || Math.abs(delta) > 1000) return game;
-  return { ...game, [key]: Math.max(0, Math.min(100_000, game[key] + delta)) };
+  return { ...game, [key]: Math.max(0, Math.min(key === "energy" ? 999 : 100_000, game[key] + delta)) };
 }
 
 export function nextManualTurn(game: ManualGame): ManualGame {

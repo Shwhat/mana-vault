@@ -22,6 +22,7 @@ type SharedPlayer = {
   deckName?: string;
   life: number;
   poison: number;
+  energy: number;
   libraryCount: number | null;
   handCount: number | null;
   hand?: ManualCard[];
@@ -246,6 +247,7 @@ function ManualSolo({ cards }: { cards: readonly DeckCard[] }) {
       <div className="play-totals">
         <span>Life <button type="button" className="btn small" aria-label="Lose one life" onClick={() => setGame((current) => current ? changeManualTotal(current, "life", -1) : current)}>-</button> <b>{game.life}</b> <button type="button" className="btn small" aria-label="Gain one life" onClick={() => setGame((current) => current ? changeManualTotal(current, "life", 1) : current)}>+</button></span>
         <span>Poison <button type="button" className="btn small" aria-label="Remove one poison counter" onClick={() => setGame((current) => current ? changeManualTotal(current, "poison", -1) : current)}>-</button> <b>{game.poison}</b> <button type="button" className="btn small" aria-label="Add one poison counter" onClick={() => setGame((current) => current ? changeManualTotal(current, "poison", 1) : current)}>+</button></span>
+        <span>Energy <button type="button" className="btn small" aria-label="Remove one energy counter" disabled={game.energy <= 0} onClick={() => setGame((current) => current ? changeManualTotal(current, "energy", -1) : current)}>-</button> <b>{game.energy}</b> <button type="button" className="btn small" aria-label="Add one energy counter" disabled={game.energy >= 999} onClick={() => setGame((current) => current ? changeManualTotal(current, "energy", 1) : current)}>+</button></span>
         <form className="play-token" onSubmit={(event) => {
           event.preventDefault();
           setGame((current) => current ? addManualToken(current, tokenName) : current);
@@ -627,7 +629,7 @@ function ManualTable({ deckId }: { deckId: string }) {
           <div className="play-player-row">
             {table.players.map((player) => <section className="play-player" key={player.seat}>
               <b>{player.name}{player.seat === table.activeSeat ? " · Active" : ""}{player.conceded ? " · Conceded" : player.lost ? " · Reported loss" : ""}</b>
-              <span>Life {player.life} · Poison {player.poison} · Hand {player.handCount} · Library {player.libraryCount}</span>
+              <span>Life {player.life} · Poison {player.poison} · Energy {player.energy} · Hand {player.handCount} · Library {player.libraryCount}</span>
               {Object.entries(player.commanderDamage).map(([from, amount]) => <span key={from}>Commander damage from seat {Number(from) + 1}: {amount}</span>)}
               {own && !own.conceded && !own.lost && player.seat !== own.seat && <div className="play-toolbar">
                 <button type="button" className="btn small" disabled={pendingBottom || (player.commanderDamage[String(own.seat)] ?? 0) >= 999}
@@ -666,6 +668,7 @@ function ManualTable({ deckId }: { deckId: string }) {
           <div className="play-totals">
             <span>Life <button type="button" className="btn small" disabled={pendingBottom} onClick={() => void act({ type: "life", delta: -1 })}>-</button> <b>{own.life}</b> <button type="button" className="btn small" disabled={pendingBottom} onClick={() => void act({ type: "life", delta: 1 })}>+</button></span>
             <span>Poison <button type="button" className="btn small" disabled={pendingBottom} onClick={() => void act({ type: "poison", delta: -1 })}>-</button> <b>{own.poison}</b> <button type="button" className="btn small" disabled={pendingBottom} onClick={() => void act({ type: "poison", delta: 1 })}>+</button></span>
+            <span>Energy <button type="button" className="btn small" aria-label="Remove one energy counter" disabled={pendingBottom || own.energy <= 0} onClick={() => void act({ type: "energy", delta: -1 })}>-</button> <b>{own.energy}</b> <button type="button" className="btn small" aria-label="Add one energy counter" disabled={pendingBottom || own.energy >= 999} onClick={() => void act({ type: "energy", delta: 1 })}>+</button></span>
             <form className="play-token" onSubmit={(event) => {
               event.preventDefault();
               void act({ type: "token", name: tokenName });
