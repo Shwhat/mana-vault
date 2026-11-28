@@ -1,9 +1,14 @@
 # Mana Vault handoff
 
+## 0.52.1 (2026-11-28): Engine UI retry test
+
+- Extend the real-engine native UI scenario to interrupt browser-to-server event requests, check the retry notice and connection recovery, and continue the game. This does not test an engine transport outage, browser reload, production deployment or engine restart recovery.
+- `PW_CHANNEL=chrome npm run test:all` passed locally: 430 server tests and 130 browser tests passed; four server and two real-engine browser tests were skipped. The new real-engine scenario and delivery remain pending isolated CI.
+
 ## 0.52.0 (2026-11-28): Manual game duration
 
 - Manual history shows elapsed time from start to closure, including breaks, when both recorded timestamps are valid and ordered. Older or inconsistent timestamps do not produce a duration.
-- Focused history tests and `PW_CHANNEL=chrome npm run test:all` passed locally: 430 server tests and 130 browser tests passed; four server tests and two real-engine browser tests were skipped. Delivery is pending.
+- Focused history tests and `PW_CHANNEL=chrome npm run test:all` passed locally: 430 server tests and 130 browser tests passed; four server tests and two real-engine browser tests were skipped. Version 0.52.0 merged as `35353c7df3ec17154e872df4cb1b181c97ac24af`; its exact-merge server and Android workflows passed, with the versioned debug artifact and pre-release APK published.
 - Version 0.51.1 merged as `b2e6329a10ccf61cc1e66ef2a3eba1779a3f9b26`; its exact-merge server image and Android debug APK were published.
 
 ## 0.51.1 (2026-11-28): Engine reconnect test
