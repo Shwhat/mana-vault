@@ -926,7 +926,8 @@ function AutomatedGame({ deckId, options, engineError }: { deckId: string; optio
   const targetName = (id: string): string => {
     const player = players.find((item) => item.playerId === id);
     if (player) return playerName(player);
-    const cards = [...cardsIn(promptData?.cardsView1), ...hand, ...stack, ...players.flatMap(playerZones)];
+    const cards = [...cardsIn(promptData?.cardsView1), ...hand, ...stack,
+      ...players.flatMap((player) => [...playerZones(player), ...cardsIn(player.graveyard), ...cardsIn(player.exile)])];
     const card = cards.find((item) => cardObjectId(item) === id);
     return card ? cardName(card) : id;
   };
@@ -989,6 +990,22 @@ function AutomatedGame({ deckId, options, engineError }: { deckId: string; optio
                     onClick={() => void respond("sendPlayerUUID", id)}>Select</button>}
                 </div>;
               })}</div>
+              {(["graveyard", "exile"] as const).map((zone) => {
+                if (!record(player[zone])) return null;
+                const cards = cardsIn(player[zone]);
+                return <details key={zone}>
+                  <summary>{zone === "graveyard" ? "Graveyard" : "Exile"} ({cards.length})</summary>
+                  <div className="play-card-row">{cards.map((card, cardIndex) => {
+                    const id = cardObjectId(card);
+                    const name = cardName(card);
+                    return <div className="engine-card" key={id ?? cardIndex}>
+                      {name}
+                      {canChooseObject(id) && <button type="button" className="btn small"
+                        aria-label={`Choose ${name} from ${zone}`} onClick={() => void respond("sendPlayerUUID", id)}>Choose</button>}
+                    </div>;
+                  })}</div>
+                </details>;
+              })}
             </section>)}
           </div>
           <section className="play-zone"><h3>Your hand <span className="cnt">{hand.length}</span></h3>

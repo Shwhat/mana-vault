@@ -52,6 +52,8 @@ Manual battlefield cards support adding and removing +1/+1, -1/-1, loyalty, char
 
 Manual solo and multiplayer players can adjust their energy counter total between 0 and 999. Multiplayer energy totals are visible to players and spectators.
 
+Engine AI can show player graveyards and exile when provided by the engine, and offers choices there only when the engine permits them.
+
 Manual multiplayer players can roll a d6 or d20 or flip a coin; the server generates the result and displays the latest result to players and spectators.
 
 New manual Commander tables offer private opening-hand mulligans, with the first mulligan free and later bottom-of-library choices made by the player.

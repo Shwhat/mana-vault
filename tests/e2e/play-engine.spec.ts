@@ -422,6 +422,79 @@ test("offers engine-approved actions, combat choices and named targets", async (
   }
 });
 
+test("shows engine player graveyards and exile with approved choices", async ({ page }) => {
+  await signUp(page, "playenginezones");
+  const created = await page.request.post("/api/decks", {
+    headers: { "x-mana-vault": "1" },
+    data: { name: "Engine zone test deck", format: "modern" },
+  });
+  expect(created.status()).toBe(201);
+  const deckId = String((await created.json()).id);
+  const gameId = "zone-engine-game";
+  const graveId = "11111111-1111-4111-8111-111111111111";
+  const exileId = "22222222-2222-4222-8222-222222222222";
+  const actions: { expectedMessageId?: number; type?: string; data?: string }[] = [];
+  try {
+    await page.route("**/api/play/**", async (route) => {
+      const request = route.request();
+      const url = new URL(request.url());
+      if (url.pathname === "/api/play/status") {
+        await route.fulfill({ json: { enabled: true } });
+      } else if (url.pathname === "/api/play/options") {
+        await route.fulfill({ json: { gameTypes: [{ name: "Two Player Duel" }], deckTypes: [{ name: "Constructed - Modern" }] } });
+      } else if (url.pathname === "/api/play/games/active") {
+        await route.fulfill({ json: { games: [], cursor: 0 } });
+      } else if (url.pathname === "/api/play/games" && request.method() === "POST") {
+        await route.fulfill({ json: { tableId: "zone-table", gameId } });
+      } else if (url.pathname === "/api/play/events") {
+        const after = Number(url.searchParams.get("after"));
+        const events = after === 0 ? [
+          { id: 1, event: { method: "GAME_UPDATE", objectId: gameId, messageId: 1, data: { gameView: {
+            players: [
+              { playerId: "me", name: "You", battlefield: {}, graveyard: { [graveId]: { id: graveId, name: "Grave Card" } }, exile: {} },
+              { playerId: "opponent", name: "Opponent", battlefield: {}, exile: { [exileId]: { id: exileId, name: "Exiled Card" } } },
+            ],
+            myHand: {}, canPlayObjects: { objects: { [graveId]: {} } },
+          } } } },
+          { id: 2, event: { method: "GAME_SELECT", objectId: gameId, messageId: 2, data: { message: "Choose an object" } } },
+        ] : after === 2 && actions.length ? [
+          { id: 3, event: { method: "GAME_TARGET", objectId: gameId, messageId: 3, data: { message: "Choose a target", targets: [exileId] } } },
+        ] : [];
+        await route.fulfill({ json: { events } });
+      } else if (url.pathname.endsWith("/actions") && request.method() === "POST") {
+        actions.push(JSON.parse(request.postData() ?? "{}") as typeof actions[number]);
+        await route.fulfill({ json: {} });
+      } else {
+        await route.continue();
+      }
+    });
+    await page.reload();
+    await page.locator("#modetabs .mtab", { hasText: "Play" }).click();
+    await page.getByLabel("Saved deck").selectOption(deckId);
+    await page.getByLabel("Game type").selectOption("Two Player Duel");
+    await page.getByLabel("Deck format").selectOption("Constructed - Modern");
+    await page.getByRole("button", { name: "Start against AI" }).click();
+    const players = page.locator(".play-player-row .play-player");
+    await expect(players.first()).toContainText("Graveyard (1)");
+    await players.first().getByText("Graveyard (1)").click();
+    await expect(players.first()).toContainText("Grave Card");
+    await players.nth(1).getByText("Exile (1)").click();
+    await expect(players.nth(1)).toContainText("Exiled Card");
+    await expect(players.nth(1).getByText("Graveyard (0)")).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Choose Exiled Card from exile" })).toHaveCount(0);
+    await page.getByRole("button", { name: "Choose Grave Card from graveyard" }).click();
+    await expect.poll(() => actions).toHaveLength(1);
+    expect(actions[0]).toMatchObject({ expectedMessageId: 2, type: "sendPlayerUUID", data: graveId });
+    await page.locator(".play-prompt").getByRole("button", { name: "Exiled Card", exact: true }).click();
+    await expect.poll(() => actions).toHaveLength(2);
+    expect(actions[1]).toMatchObject({ expectedMessageId: 3, type: "sendPlayerUUID", data: exileId });
+    await expect(page.getByRole("button", { name: "Choose Grave Card from graveyard" })).toHaveCount(0);
+  } finally {
+    const deleted = await page.request.delete(`/api/decks/${deckId}`, { headers: { "x-mana-vault": "1" } });
+    expect(deleted.status()).toBe(200);
+  }
+});
+
 test("reports engine update failures and preserves action errors until retried", async ({ page }) => {
   await signUp(page, "playengineoutage");
   const created = await page.request.post("/api/decks", {
