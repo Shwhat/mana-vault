@@ -1,14 +1,19 @@
 # Mana Vault handoff
 
+## 0.55.0 (2026-11-28): Engine player zones
+
+- The native Engine AI workspace displays player graveyards and exile when supplied by the engine, offers engine-approved card choices there, and resolves target names from those zones. Other engine exile areas are not displayed. Complete real-game zone interactions remain unverified.
+- Focused mocked browser coverage and `PW_CHANNEL=chrome npm run test:all` passed locally: 431 server tests and 132 browser tests passed; four server and two real-engine browser tests were skipped. Delivery is pending.
+
 ## 0.54.0 (2026-11-28): Manual energy counters
 
 - Manual solo and multiplayer players can adjust their own energy total from 0 to 999. Multiplayer totals are public to players and spectators; older active tables start at zero. Rules remain player-resolved.
-- Focused server, web and browser tests passed, including multiplayer reload and spectator visibility. `PW_CHANNEL=chrome npm run test:all` passed locally: 431 server tests and 131 browser tests passed; four server tests and two real-engine browser tests were skipped. Delivery is pending.
+- Focused server, web and browser tests passed, including multiplayer reload and spectator visibility. `PW_CHANNEL=chrome npm run test:all` passed locally: 431 server tests and 131 browser tests passed; four server tests and two real-engine browser tests were skipped. Version 0.54.0 merged as `f138c00c40530c83408ee53d3cad3cbde2a82d61`; its exact-merge server, Android and engine integration workflows passed, with the matching debug artifact and pre-release APK.
 
 ## 0.53.0 (2026-11-28): Resume engine games
 
 - Active games and their latest state and unanswered prompt are kept in the server session. Signed-in players can select their own game to resume after a browser reload; no selected deck is required. Recovery does not survive a server process restart.
-- Focused synthetic server and browser tests and `PW_CHANNEL=chrome npm run test:all` passed locally: 431 server tests and 131 browser tests passed; four server tests and two real-engine browser tests were skipped. Version 0.53.0 merged as `4d96e6371c650c2810b39d8673adc583d7e7e4f0`. Its exact-merge server and Android workflows passed, with the matching debug artifact and pre-release APK. Exact-merge engine integration remains pending.
+- Focused synthetic server and browser tests and `PW_CHANNEL=chrome npm run test:all` passed locally: 431 server tests and 131 browser tests passed; four server tests and two real-engine browser tests were skipped. Version 0.53.0 merged as `4d96e6371c650c2810b39d8673adc583d7e7e4f0`. Its exact-merge server, Android and engine integration workflows passed, with the matching debug artifact and pre-release APK.
 
 ## 0.52.1 (2026-11-28): Engine UI retry test
 

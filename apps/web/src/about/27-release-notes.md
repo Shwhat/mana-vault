@@ -2,6 +2,10 @@
 
 The installed version is shown at the top of the in-app guide.
 
+## 0.55.0 (2026-11-28): Engine player zones
+
+- Inspect player graveyards and exile when supplied by the engine, and choose cards there when the engine offers them.
+
 ## 0.54.0 (2026-11-28): Manual energy counters
 
 - Track energy counters in manual solo and multiplayer games. Multiplayer players and spectators can see each player's total.
