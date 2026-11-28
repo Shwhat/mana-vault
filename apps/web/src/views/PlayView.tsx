@@ -974,9 +974,23 @@ function AutomatedGame({ deckId, options, engineError }: { deckId: string; optio
         </div>}
         {view && <>
           <div className="play-player-row">
-            {players.map((player, index) => <section className="play-player" key={String(player.playerId ?? index)}>
+            {players.map((player, index) => {
+              const mana = record(player.manaPool);
+              const manaColors = ["white", "blue", "black", "red", "green", "colorless"] as const;
+              const manaEntries = manaColors.filter((color) => mana?.[color] !== undefined);
+              const validMana = mana && manaEntries.every((color) => Number.isSafeInteger(mana[color]) && Number(mana[color]) >= 0);
+              const counters = Array.isArray(player.counters) ? player.counters.map(record) : null;
+              const validCounters = counters && counters.every((counter) => counter && typeof counter.name === "string"
+                && counter.name.trim() && Number.isSafeInteger(counter.count) && Number(counter.count) >= 0);
+              return <section className="play-player" key={String(player.playerId ?? index)}>
               <b>{playerName(player)}</b>
               <span>Life {String(player.life ?? "?")} · Hand {String(player.handCount ?? "?")} · Library {String(player.libraryCount ?? "?")}</span>
+              {player.manaPool !== undefined && <span>Mana pool: {validMana
+                ? manaEntries.map((color) => `${color} ${String(mana[color])}`).join(", ") || "Empty"
+                : "Unavailable"}</span>}
+              {player.counters !== undefined && <span>Player counters: {validCounters
+                ? counters.map((counter) => `${String(counter?.name)} ${String(counter?.count)}`).join(", ") || "None"
+                : "Unavailable"}</span>}
               <div className="play-card-row">{playerZones(player).map((card, cardIndex) => {
                 const id = cardObjectId(card);
                 const name = cardName(card);
@@ -1007,7 +1021,8 @@ function AutomatedGame({ deckId, options, engineError }: { deckId: string; optio
                   })}</div>
                 </details>;
               })}
-            </section>)}
+            </section>;
+            })}
           </div>
           <section className="play-zone"><h3>Your hand <span className="cnt">{hand.length}</span></h3>
             <div className="play-card-row">{hand.map((card, index) => {

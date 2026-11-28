@@ -114,6 +114,7 @@ This page lists what Mana Vault does in the current version, followed by what is
 - Roll a d6 or d20 or flip a coin at a manual multiplayer table. The server generates each result and shows the latest result, with the player's seat, to everyone at the table, including spectators.
 - Track energy counters from 0 to 999 in manual solo and multiplayer games. Each multiplayer player's total is visible to players and spectators; existing tables start at zero.
 - In Engine AI, inspect player graveyards and exile when the engine provides them and choose cards there when the engine offers those choices. Cards whose face-down identity is hidden are labeled without a name.
+- See engine-provided mana pools and player counters, including poison and energy, on player boards.
 - At new manual Commander tables, mulligan your private opening hand with the first mulligan free and put the required cards on the bottom after later mulligans. Opening choices persist on reconnect; existing active tables do not gain this option.
 - Review finished or closed manual games, including player-reported outcomes, recorded start and closure times, elapsed duration and your own deck snapshot from joining while you retain access to that deck. Earlier games may lack timing data. History loads 50 games at a time; spectators cannot access it.
 - See counts for the selected deck across your completed manual games: times remaining, reported losses and concessions, plus games closed early. These are player-reported outcomes, not rules-verified wins.
