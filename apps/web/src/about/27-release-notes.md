@@ -2,6 +2,10 @@
 
 The installed version is shown at the top of the in-app guide.
 
+## 0.55.1 (2026-11-28): Face-down engine cards
+
+- Label engine cards whose face-down identity is hidden instead of displaying a blank name.
+
 ## 0.55.0 (2026-11-28): Engine player zones
 
 - Inspect player graveyards and exile when supplied by the engine, and choose cards there when the engine offers them.

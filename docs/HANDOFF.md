@@ -1,9 +1,14 @@
 # Mana Vault handoff
 
+## 0.55.1 (2026-11-28): Face-down engine cards
+
+- Engine cards with empty names and a face-down flag now show a generic label, including in target choices. A name supplied for an authorized view remains visible.
+- Focused mocked browser coverage and `PW_CHANNEL=chrome npm run test:all` passed locally: 431 server tests and 132 browser tests passed; four server and two real-engine browser tests were skipped. Delivery is pending.
+
 ## 0.55.0 (2026-11-28): Engine player zones
 
 - The native Engine AI workspace displays player graveyards and exile when supplied by the engine, offers engine-approved card choices there, and resolves target names from those zones. Other engine exile areas are not displayed. Complete real-game zone interactions remain unverified.
-- Focused mocked browser coverage and `PW_CHANNEL=chrome npm run test:all` passed locally: 431 server tests and 132 browser tests passed; four server and two real-engine browser tests were skipped. Delivery is pending.
+- Focused mocked browser coverage and `PW_CHANNEL=chrome npm run test:all` passed locally: 431 server tests and 132 browser tests passed; four server and two real-engine browser tests were skipped. Version 0.55.0 merged as `46afd0e2303322f6aee2a77dcc980123d43eda28`; its exact-merge server, Android and engine integration workflows passed, with the matching debug artifact and pre-release APK.
 
 ## 0.54.0 (2026-11-28): Manual energy counters
 

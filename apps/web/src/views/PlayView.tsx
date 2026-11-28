@@ -91,8 +91,9 @@ function namedOptions(values: unknown[]): GameType[] {
 function cardName(value: unknown): string {
   const card = record(value);
   if (!card) return "Card";
-  if (typeof card.displayName === "string") return card.displayName;
-  return typeof card.name === "string" ? card.name : "Card";
+  if (typeof card.displayName === "string" && card.displayName.trim()) return card.displayName;
+  if (typeof card.name === "string" && card.name.trim()) return card.name;
+  return card.faceDown === true ? "Face-down card" : "Card";
 }
 
 function cardObjectId(value: unknown): string | null {

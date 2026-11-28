@@ -433,6 +433,7 @@ test("shows engine player graveyards and exile with approved choices", async ({ 
   const gameId = "zone-engine-game";
   const graveId = "11111111-1111-4111-8111-111111111111";
   const exileId = "22222222-2222-4222-8222-222222222222";
+  const hiddenId = "33333333-3333-4333-8333-333333333333";
   const actions: { expectedMessageId?: number; type?: string; data?: string }[] = [];
   try {
     await page.route("**/api/play/**", async (route) => {
@@ -451,14 +452,17 @@ test("shows engine player graveyards and exile with approved choices", async ({ 
         const events = after === 0 ? [
           { id: 1, event: { method: "GAME_UPDATE", objectId: gameId, messageId: 1, data: { gameView: {
             players: [
-              { playerId: "me", name: "You", battlefield: {}, graveyard: { [graveId]: { id: graveId, name: "Grave Card" } }, exile: {} },
-              { playerId: "opponent", name: "Opponent", battlefield: {}, exile: { [exileId]: { id: exileId, name: "Exiled Card" } } },
+              { playerId: "me", name: "You", battlefield: {}, graveyard: { [graveId]: { id: graveId, name: "Grave Card", displayName: "", faceDown: true } }, exile: {} },
+              { playerId: "opponent", name: "Opponent", battlefield: {}, exile: {
+                [exileId]: { id: exileId, name: "Exiled Card" },
+                [hiddenId]: { id: hiddenId, name: "", displayName: "", faceDown: true },
+              } },
             ],
             myHand: {}, canPlayObjects: { objects: { [graveId]: {} } },
           } } } },
           { id: 2, event: { method: "GAME_SELECT", objectId: gameId, messageId: 2, data: { message: "Choose an object" } } },
         ] : after === 2 && actions.length ? [
-          { id: 3, event: { method: "GAME_TARGET", objectId: gameId, messageId: 3, data: { message: "Choose a target", targets: [exileId] } } },
+          { id: 3, event: { method: "GAME_TARGET", objectId: gameId, messageId: 3, data: { message: "Choose a target", targets: [exileId, hiddenId] } } },
         ] : [];
         await route.fulfill({ json: { events } });
       } else if (url.pathname.endsWith("/actions") && request.method() === "POST") {
@@ -478,16 +482,18 @@ test("shows engine player graveyards and exile with approved choices", async ({ 
     await expect(players.first()).toContainText("Graveyard (1)");
     await players.first().getByText("Graveyard (1)").click();
     await expect(players.first()).toContainText("Grave Card");
-    await players.nth(1).getByText("Exile (1)").click();
+    await players.nth(1).getByText("Exile (2)").click();
     await expect(players.nth(1)).toContainText("Exiled Card");
+    await expect(players.nth(1)).toContainText("Face-down card");
     await expect(players.nth(1).getByText("Graveyard (0)")).toHaveCount(0);
     await expect(page.getByRole("button", { name: "Choose Exiled Card from exile" })).toHaveCount(0);
     await page.getByRole("button", { name: "Choose Grave Card from graveyard" }).click();
     await expect.poll(() => actions).toHaveLength(1);
     expect(actions[0]).toMatchObject({ expectedMessageId: 2, type: "sendPlayerUUID", data: graveId });
-    await page.locator(".play-prompt").getByRole("button", { name: "Exiled Card", exact: true }).click();
+    await expect(page.locator(".play-prompt").getByRole("button", { name: "Exiled Card", exact: true })).toBeVisible();
+    await page.locator(".play-prompt").getByRole("button", { name: "Face-down card", exact: true }).click();
     await expect.poll(() => actions).toHaveLength(2);
-    expect(actions[1]).toMatchObject({ expectedMessageId: 3, type: "sendPlayerUUID", data: exileId });
+    expect(actions[1]).toMatchObject({ expectedMessageId: 3, type: "sendPlayerUUID", data: hiddenId });
     await expect(page.getByRole("button", { name: "Choose Grave Card from graveyard" })).toHaveCount(0);
   } finally {
     const deleted = await page.request.delete(`/api/decks/${deckId}`, { headers: { "x-mana-vault": "1" } });

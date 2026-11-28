@@ -12,7 +12,7 @@ The **Play** mode is a workspace for testing saved decks. Open it from the deskt
 
 Engine AI shows when game updates are unavailable and retries them. Action errors remain visible until another action is attempted. After a reload, open Play and choose **Resume engine game** for a game belonging to the signed-in account. The server keeps active engine sessions in memory, so a server process restart cannot restore them. A restored engine connection must rejoin its tracked games before it can serve updates.
 
-Expand a player's Graveyard or Exile to inspect cards when the engine provides that zone. A card has a Choose button only when the current engine prompt offers it. Engine target prompts can name cards in those zones. Other engine-provided exile areas are not yet displayed here.
+Expand a player's Graveyard or Exile to inspect cards when the engine provides that zone. A card has a Choose button only when the current engine prompt offers it. Engine target prompts can name cards in those zones. Cards with a hidden face-down identity are labeled **Face-down card**. Other engine-provided exile areas are not yet displayed here.
 
 Manual play is a tabletop helper, not a rules engine. Players resolve spells, priority, combat, triggers and other Magic rules themselves. Playing cards never changes the saved deck or collection.
 
