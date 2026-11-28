@@ -54,6 +54,8 @@ Manual solo and multiplayer players can adjust their energy counter total betwee
 
 Engine AI can show player graveyards and exile when provided by the engine, and offers choices there only when the engine permits them.
 
+Engine player boards also display mana pools and player counters when provided by the engine.
+
 Manual multiplayer players can roll a d6 or d20 or flip a coin; the server generates the result and displays the latest result to players and spectators.
 
 New manual Commander tables offer private opening-hand mulligans, with the first mulligan free and later bottom-of-library choices made by the player.

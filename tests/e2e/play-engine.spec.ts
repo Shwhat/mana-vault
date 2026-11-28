@@ -452,8 +452,10 @@ test("shows engine player graveyards and exile with approved choices", async ({ 
         const events = after === 0 ? [
           { id: 1, event: { method: "GAME_UPDATE", objectId: gameId, messageId: 1, data: { gameView: {
             players: [
-              { playerId: "me", name: "You", battlefield: {}, graveyard: { [graveId]: { id: graveId, name: "Grave Card", displayName: "", faceDown: true } }, exile: {} },
-              { playerId: "opponent", name: "Opponent", battlefield: {}, exile: {
+              { playerId: "me", name: "You", battlefield: {}, manaPool: { white: 1, blue: 2, colorless: 0 },
+                counters: [{ name: "Poison", count: 2 }, { name: "Energy", count: 3 }],
+                graveyard: { [graveId]: { id: graveId, name: "Grave Card", displayName: "", faceDown: true } }, exile: {} },
+              { playerId: "opponent", name: "Opponent", battlefield: {}, manaPool: { red: -1 }, counters: [{ name: "Poison", count: "invalid" }], exile: {
                 [exileId]: { id: exileId, name: "Exiled Card" },
                 [hiddenId]: { id: hiddenId, name: "", displayName: "", faceDown: true },
               } },
@@ -462,7 +464,15 @@ test("shows engine player graveyards and exile with approved choices", async ({ 
           } } } },
           { id: 2, event: { method: "GAME_SELECT", objectId: gameId, messageId: 2, data: { message: "Choose an object" } } },
         ] : after === 2 && actions.length ? [
-          { id: 3, event: { method: "GAME_TARGET", objectId: gameId, messageId: 3, data: { message: "Choose a target", targets: [exileId, hiddenId] } } },
+          { id: 3, event: { method: "GAME_TARGET", objectId: gameId, messageId: 3, data: {
+            message: "Choose a target", targets: [exileId, hiddenId], gameView: { players: [
+              { playerId: "me", name: "You", manaPool: { red: 0 }, counters: [] },
+              { playerId: "opponent", name: "Opponent", exile: {
+                [exileId]: { id: exileId, name: "Exiled Card" },
+                [hiddenId]: { id: hiddenId, name: "", displayName: "", faceDown: true },
+              } },
+            ] },
+          } } },
         ] : [];
         await route.fulfill({ json: { events } });
       } else if (url.pathname.endsWith("/actions") && request.method() === "POST") {
@@ -479,6 +489,10 @@ test("shows engine player graveyards and exile with approved choices", async ({ 
     await page.getByLabel("Deck format").selectOption("Constructed - Modern");
     await page.getByRole("button", { name: "Start against AI" }).click();
     const players = page.locator(".play-player-row .play-player");
+    await expect(players.first()).toContainText("Mana pool: white 1, blue 2, colorless 0");
+    await expect(players.first()).toContainText("Player counters: Poison 2, Energy 3");
+    await expect(players.nth(1)).toContainText("Mana pool: Unavailable");
+    await expect(players.nth(1)).toContainText("Player counters: Unavailable");
     await expect(players.first()).toContainText("Graveyard (1)");
     await players.first().getByText("Graveyard (1)").click();
     await expect(players.first()).toContainText("Grave Card");
@@ -490,6 +504,10 @@ test("shows engine player graveyards and exile with approved choices", async ({ 
     await page.getByRole("button", { name: "Choose Grave Card from graveyard" }).click();
     await expect.poll(() => actions).toHaveLength(1);
     expect(actions[0]).toMatchObject({ expectedMessageId: 2, type: "sendPlayerUUID", data: graveId });
+    await expect(players.first()).toContainText("Mana pool: red 0");
+    await expect(players.first()).toContainText("Player counters: None");
+    await expect(players.nth(1)).not.toContainText("Mana pool:");
+    await expect(players.nth(1)).not.toContainText("Player counters:");
     await expect(page.locator(".play-prompt").getByRole("button", { name: "Exiled Card", exact: true })).toBeVisible();
     await page.locator(".play-prompt").getByRole("button", { name: "Face-down card", exact: true }).click();
     await expect.poll(() => actions).toHaveLength(2);

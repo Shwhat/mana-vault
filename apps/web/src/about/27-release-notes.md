@@ -2,6 +2,10 @@
 
 The installed version is shown at the top of the in-app guide.
 
+## 0.56.0 (2026-11-28): Engine player totals
+
+- Show engine-provided mana pools and player counters on player boards.
+
 ## 0.55.1 (2026-11-28): Face-down engine cards
 
 - Label engine cards whose face-down identity is hidden instead of displaying a blank name.

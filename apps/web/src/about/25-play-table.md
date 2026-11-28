@@ -14,6 +14,8 @@ Engine AI shows when game updates are unavailable and retries them. Action error
 
 Expand a player's Graveyard or Exile to inspect cards when the engine provides that zone. A card has a Choose button only when the current engine prompt offers it. Engine target prompts can name cards in those zones. Cards with a hidden face-down identity are labeled **Face-down card**. Other engine-provided exile areas are not yet displayed here.
 
+Player boards show mana pools and player counters, such as poison or energy, when the engine provides them. Invalid totals are shown as unavailable rather than guessed. The engine determines changes to these totals.
+
 Manual play is a tabletop helper, not a rules engine. Players resolve spells, priority, combat, triggers and other Magic rules themselves. Playing cards never changes the saved deck or collection.
 
 In manual solo and multiplayer games, use the **Drag** area on your own cards to drag them between zones, or use each card's **Move to** selector, including on touch devices. The selector offers the top or bottom of the library; the Library drop target places cards on the bottom. Open library search to move cards out of your library. Changing zones clears counters, and leaving the battlefield clears attachments. During a solo mulligan, choose the required cards to put on the bottom before moving other cards from hand.

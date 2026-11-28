@@ -1,9 +1,14 @@
 # Mana Vault handoff
 
+## 0.56.0 (2026-11-28): Engine player totals
+
+- Engine player boards display the supplied mana pool and player counters, including poison and energy. Missing data is not invented; invalid values are marked unavailable. The engine controls the totals.
+- Focused mocked browser coverage and `PW_CHANNEL=chrome npm run test:all` passed locally: 431 server tests and 132 browser tests passed; four server and two real-engine browser tests were skipped. Delivery is pending.
+
 ## 0.55.1 (2026-11-28): Face-down engine cards
 
 - Engine cards with empty names and a face-down flag now show a generic label, including in target choices. A name supplied for an authorized view remains visible.
-- Focused mocked browser coverage and `PW_CHANNEL=chrome npm run test:all` passed locally: 431 server tests and 132 browser tests passed; four server and two real-engine browser tests were skipped. Delivery is pending.
+- Focused mocked browser coverage and `PW_CHANNEL=chrome npm run test:all` passed locally: 431 server tests and 132 browser tests passed; four server and two real-engine browser tests were skipped. Version 0.55.1 merged as `5ba7acf50327a6579caec7951858b8d3089c3f75`; its exact-merge server, Android and engine integration workflows passed, with the matching debug artifact and pre-release APK.
 
 ## 0.55.0 (2026-11-28): Engine player zones
 
