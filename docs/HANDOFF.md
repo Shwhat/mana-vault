@@ -1,5 +1,14 @@
 # Mana Vault handoff
 
+## 0.57.0 (2026-11-28): Physical Library
+
+- Isolated implementation branch `feature/physical-library` is based on latest main; unrelated work in the original worktree is preserved.
+- Add a physical card catalog across accessible non-wishlist collections, three organization modes, editable role suggestions, automatic/manual decimal homes, independent taxonomy display order and codes, optional copy allocations and owner-controlled sharing.
+- Saved physical locations are distinct from recommendations. Inventory guards require reconciliation before allocated copies are changed; concurrent edits report conflicts. Library reads and edits require a connection on Android.
+- `PW_CHANNEL=chrome npm run test:all` passed locally: 444 server tests, 79 web tests, six shared-package tests, three wiki tests and 136 browser tests passed. Four optional server tests and two real-engine browser tests were skipped. All four Library browser scenarios passed, including manual homes with automatic roles, taxonomy badge ordering, live sharing revocation and direct transfers.
+- Synchronized manifests and lockfile are 0.57.0. The consolidated implementation guide is in `docs/physical-library-implementation-guide.md`.
+- Ready for authorized PR delivery. Merge and exact-commit server image/Android APK verification follow the PR checks; their final results are recorded in the PR after delivery.
+
 ## 0.56.0 (2026-11-28): Engine player totals
 
 - Engine player boards display the supplied mana pool and player counters, including poison and energy. Missing data is not invented; invalid values are marked unavailable. The engine controls the totals.

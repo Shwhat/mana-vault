@@ -36,7 +36,9 @@ A phone that is signed out shows the first-run screen again.
 
 ## Using the app
 
-The app always uses the phone layout described in [Screen layout](/about/screen-layout): the Home, Search, Collection, Decks, Trade and Scan tabs, the Menu at the top right, card pages, sheets and large touch targets. A long press on a card opens its menu.
+The Physical Library tab is also available on Android. Its reads and edits require a server connection and completed inventory sync; private classifications, customized taxonomy and locations are not cached for offline access. Other existing offline collection and deck features remain available.
+
+The app always uses the phone layout described in [Screen layout](/about/screen-layout): the Home, Search, Collection, Library, Decks, Trade and Scan tabs, the Menu at the top right, card pages, sheets and large touch targets. A long press on a card opens its menu.
 
 | Phone feature | What it does |
 |---|---|

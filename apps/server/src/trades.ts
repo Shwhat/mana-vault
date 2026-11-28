@@ -300,7 +300,8 @@ export function registerTradeRoutes(app: FastifyInstance, database: DatabaseSync
       });
       return { status: "done", removed: record.removed.length, added: record.added.length };
     } catch (error) {
-      return reply.code(400).send({ error: error instanceof Error ? error.message : "Could not complete the trade" });
+      const message = error instanceof Error ? error.message : "Could not complete the trade";
+      return reply.code(message.startsWith("Physical Library conflict:") ? 409 : 400).send({ error: message });
     }
   });
 
@@ -360,7 +361,8 @@ export function registerTradeRoutes(app: FastifyInstance, database: DatabaseSync
       });
       return { status: "done" };
     } catch (error) {
-      return reply.code(400).send({ error: error instanceof Error ? error.message : "Could not complete the trade" });
+      const message = error instanceof Error ? error.message : "Could not complete the trade";
+      return reply.code(message.startsWith("Physical Library conflict:") ? 409 : 400).send({ error: message });
     }
   });
 

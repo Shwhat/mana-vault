@@ -2,6 +2,22 @@
 
 A collection holds the cards you own, such as a binder, a box or a set you are completing. Each account has its own collections, and every copy you record lives in exactly one of them.
 
+## Physical Library
+
+The **Library** tab (also **Physical Library** in View) browses inventory rows from every accessible owned-card collection, excluding wishlists and marking proxies. Search by card, rules text, set or recorded location; filter by collection, decimal role or category, color, creature/noncreature, mana value and cards within a color identity. Colorless cards are included in a chosen color identity. Card colors determine CCNC buckets; color identity is a separate deck-building filter.
+
+**Library settings** chooses **Decimal**, **CCNC** or **Hybrid** (default). Decimal suggests a functional divider, CCNC suggests a color/type/mana-value binder or drawer, and Hybrid shows decimal roles with CCNC filing. Bulk uses `0-1`, `2`, `3`, `4`, `5`, `6+`; rare-tier and land suggestions omit mana value. Unknown or unsupported metadata is shown without inventing a location.
+
+**Edit catalog entry** lets you use automatic, explicitly unverified role suggestions or save your own tags, including no tags. Classifications apply across printings of the same card within that collection. **Decimal home selection** can be automatic (lowest stable original role ID, unaffected by code or display changes) or manual. **Home divider** chooses an effective role. Mark a staple to suggest rare-tier CCNC filing.
+
+Settings also selects a **Taxonomy collection**. Up and Down move categories or roles in taxonomy controls and role badges without renumbering them. Catalog cards sort by suggested filing address. Code fields change physical filing codes independently: categories use three-digit hundreds, roles use three-digit codes in their parent's hundred. Category code edits update child prefixes. Save applies all changes together, supporting swaps while rejecting duplicate or invalid codes. A preview and confirmation precede code changes. **Restore default taxonomy** prepares the initial order and codes for review and saving. Tags retain stable identities and recorded places are not renamed or moved.
+
+**Track actual physical locations** is off by default. Turning it on displays saved places and unallocated copies; **Add location** and **Save locations** record positive whole quantities, never exceeding owned copies. Turning it off retains the saved allocations. A suggested code is not a recorded fact, and adding or linking a deck card does not physically move a copy. Clear or reconcile allocations before lowering, moving, changing or removing those copies; conflicting edits report an error rather than silently losing locations.
+
+Only the collection owner can turn **Share Library data with collection collaborators** on or off. Sharing is off by default: collaborators can browse cards and default suggestions, but cannot read or edit the owner's private classifications, taxonomy or places. When sharing is enabled, collection collaborators can read and edit Library data. Disabling it or revoking collection access hides that data on refresh/live updates. **Refresh Library** reloads server data; conflicting edits require a refresh and reapplication. Live changes and access refreshes close unsaved editors with a notice; reopen them to review and reapply changes.
+
+Library reads and edits require a connection on Android so private Library data is not served from an offline cache. Library data for collections you own is included in backups.
+
 ## Collection settings
 
 | Field | Type | Required | Default | Notes |

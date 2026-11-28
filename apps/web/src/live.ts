@@ -1,5 +1,6 @@
 // ---------- live updates (0.18.0): changes made on another device or by someone sharing with you show at once ----------
 import { NOTES_CHANGED } from "./notes-state";
+import { PHYSICAL_LIBRARY_CHANGED } from "./physical-library";
 import { useEffect, useRef } from "react";
 import { CLIENT_ID } from "./api";
 import { apiUrl, appSettings, isApp, saveSettings } from "./android/platform";
@@ -16,6 +17,7 @@ export const PURCHASES_CHANGED = "mana-vault:purchases-changed";
 
 /** Preferences that follow the account from device to device; where each device is working (open deck, target) does not. */
 const SHARED_PREFS: Array<keyof Prefs> = [
+  "libraryMode", "libraryTracking",
   "theme", "cardLayout", "pricesOnPictures", "listGroups", "searchSort", "searchAllPrintings", "proxySheet", "workspaces",
   "scanVibrate", "scanFoil", "scanQuick", "scanSounds", "scanSets", "scanIgnorePromos", "scanProxy", "scanCondition", "scanLanguage", "scanShowTotal", "scanShowOwned",
 ];
@@ -60,6 +62,9 @@ export function useLiveUpdates(store: Store) {
     const apply = (event: ChangeEvent) => {
       const current = live.current;
       const areas = new Set(event.areas);
+      if (areas.has("library") || areas.has("decks") || areas.has("purchases") || areas.has("trades") || areas.has("inbox")) {
+        window.dispatchEvent(new Event(PHYSICAL_LIBRARY_CHANGED));
+      }
       if (areas.has("library") || areas.has("decks") || areas.has("purchases") || areas.has("trades") || areas.has("inbox")) {
         void current.refreshAfterChange();
         if (current.view === "cards") current.search.reload();

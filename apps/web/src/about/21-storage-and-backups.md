@@ -25,6 +25,7 @@ Card pictures downloaded to the server are kept in the picture folder: by defaul
 |---|---|
 | Collections | Every collection you own, with its name, description, completion rule, finish rule, whether it is a wishlist, linked sets and dates |
 | Copies | Every row in those collections with its finish, condition, language, proxy, count, number for trade, purchase price, date added, and misprint, altered and signed marks |
+| Physical Library | Owned collections' customized taxonomy, sharing setting, classifications, primary roles, staple marks and recorded physical allocations; collection references are remapped on restore |
 | Decks | Every deck you own, with its name, format, the collection remembered for it, its description and cover card, and dates |
 | Deck cards | Every card in those decks, with zone, count, printing and tags |
 | Deck links | Which copies in your own collections fill each deck card |

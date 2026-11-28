@@ -19,13 +19,14 @@ export const CLIENT_HEADER = "x-mana-vault-client";
 /** The areas a changed address belongs to. */
 export function areasOf(path: string): ChangeArea[] {
   const areas = new Set<ChangeArea>();
+  if (/^\/api\/physical-library(?:\/|$)/.test(path)) areas.add("library");
   if (/^\/api\/(collections|cards\/add|copies|wishlists|scan|catalog|import|backups|restore)/.test(path)) areas.add("library");
   if (/^\/api\/decks/.test(path)) { areas.add("decks"); areas.add("library"); }
   if (/^\/api\/(collections|copies)/.test(path)) areas.add("decks");
   if (/^\/api\/(purchases|places|openings)/.test(path)) { areas.add("purchases"); areas.add("library"); }
   if (/^\/api\/(collections|copies|cards\/add)/.test(path)) areas.add("purchases");
   if (/^\/api\/trades?/.test(path)) { areas.add("trades"); areas.add("library"); }
-  if (/^\/api\/(shares|offers|inbox|send)/.test(path)) { areas.add("inbox"); areas.add("library"); areas.add("decks"); }
+  if (/^\/api\/(shares|offers|inbox|send|members)/.test(path)) { areas.add("inbox"); areas.add("library"); areas.add("decks"); }
   if (/^\/api\/(print|proxies)/.test(path)) areas.add("prints");
   if (/^\/api\/prefs/.test(path)) areas.add("prefs");
   if (/^\/api\/notes/.test(path)) areas.add("notes");
@@ -75,6 +76,7 @@ export class Events {
       UNION SELECT d.owner_id FROM members m JOIN decks d ON m.kind = 'deck' AND d.id = m.item_id WHERE m.user_id = :me
       UNION SELECT o.user_id FROM members m JOIN members o ON o.kind = m.kind AND o.item_id = m.item_id WHERE m.user_id = :me
       UNION SELECT to_user FROM shares WHERE from_user = :me
+      UNION SELECT from_user FROM shares WHERE to_user = :me
       UNION SELECT partner_id FROM trades WHERE owner_id = :me AND status = 'open'
       UNION SELECT owner_id FROM trades WHERE partner_id = :me AND status = 'open'
     `).all({ me: userId });

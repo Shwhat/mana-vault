@@ -161,6 +161,7 @@ export function useActions(store: Store): Record<string, Action> {
       "purchases.barcode": { label: "Scan barcode...", short: "Scan barcode", icon: "scan", run: () => barcodeDialog(store, () => store.setView("purchases")) },
       "boosters.open": { label: "Open virtual packs...", short: "Virtual packs", icon: "cards", run: () => virtualPacksDialog(store) },
       "view.collection": { label: "Collection view", short: "Collection", icon: "collection", key: "2", on: store.view === "collection", run: () => store.setView("collection") },
+      "view.library": { label: "Physical Library", short: "Library", icon: "collection", on: store.view === "library", run: () => store.setView("library") },
       "collection.new": { label: "New collection...", short: "New collection", icon: "newcol", run: () => collectionDialog(store) },
       "collection.settings": {
         label: "Collection settings...", short: "Settings", icon: "colsettings", disabled: !open,

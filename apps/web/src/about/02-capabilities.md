@@ -50,6 +50,14 @@ This page lists what Mana Vault does in the current version, followed by what is
 - Import from Mana Vault, Moxfield, ManaBox, Archidekt, Deckbox and TCGplayer CSV files and plain text lists, with the format detected from the file and changeable, into an existing or a new collection, with a preview before anything is added.
 - Export the whole collection, the filtered cards, the picked cards or the missing cards in any of those formats.
 
+### Physical Library
+
+- Browse accessible owned collections as a card catalog with Decimal, CCNC or Hybrid filing suggestions and collection, role, color, identity, type and mana-value filters.
+- Edit automatic role suggestions, choose an automatic or manual decimal home, and mark staples for rare-tier filing.
+- Reorder taxonomy categories and roles separately from changing codes; preserve role assignments during atomic code swaps and preview code changes.
+- Optionally record actual copy locations and unallocated quantities, with inventory guards and conflicting-edit errors. Only owners can enable Library sharing for collection collaborators.
+- Back up owned collections' Library data. Library reads and edits require a server connection on Android.
+
 ### Wishlists and trading
 
 - Mark any collection as a wishlist. Its cards are wanted, not owned.

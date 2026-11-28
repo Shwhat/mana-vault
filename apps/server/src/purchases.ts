@@ -978,7 +978,10 @@ const csv = (rows: unknown[][]) => rows.map((row) => row.map(csvCell).join(","))
 
 export function registerPurchaseRoutes(app: FastifyInstance, database: DatabaseSync, ocrFolder = "", fetcher: (url: string, init?: RequestInit) => Promise<Response> = fetch) {
   const userOf = (request: FastifyRequest) => request.user!.id;
-  const fail = (reply: FastifyReply, error: unknown, fallback: string) => reply.code(400).send({ error: error instanceof Error ? error.message : fallback });
+  const fail = (reply: FastifyReply, error: unknown, fallback: string) => {
+    const message = error instanceof Error ? error.message : fallback;
+    return reply.code(message.startsWith("Physical Library conflict:") ? 409 : 400).send({ error: message });
+  };
   const own = (request: FastifyRequest<{ Params: { entryId: string } }>) =>
     database.prepare("SELECT * FROM purchase_entries WHERE id = ? AND user_id = ?").get(request.params.entryId, userOf(request));
   const missing = (reply: FastifyReply) => reply.code(404).send({ error: "That entry is not in your purchase history" });
