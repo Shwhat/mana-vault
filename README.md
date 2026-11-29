@@ -34,11 +34,12 @@ The server maintains a local card catalog, collection and deck data in SQLite, w
 
 ## Recent updates
 
-**Highlights through v0.57.4 (November 28, 2026)**
+**Highlights through v0.58.0 (November 28, 2026)**
 
 - **Physical Library (0.57.0):** organize owned cards using Decimal, CCNC or Hybrid filing, customize role and category codes, and optionally track actual physical locations.
 - **Shared Library cards (0.57.4):** use standard Grid/Binder/List card views and move or hide role bubbles through Card layout.
 - **Play workspace (0.30.0 and later):** offline manual solo, private two- and four-player Commander tables, invited spectators, optional Playmat Engine AI and expanded tabletop controls.
+- **Manual library ordering (0.58.0):** place a selected card already in your library on its top or bottom in solo and multiplayer play.
 - **Manual game history (0.49.0-0.52.0):** review player-reported outcomes, authorized deck snapshots, start and closure times, and elapsed duration when available.
 - **Engine AI (0.53.0-0.57.2):** resume active games after reload, view engine-provided zones and player totals, and add isolated real-engine acceptance scenarios for targeted spells and mana payments. Full combat, wider prompt coverage and production deployment remain unverified.
 - **Trades and Home (0.25.0):** browse other accounts' trade binders, choose trade source and destination collections, and see recent decks, collections and trade activity.
@@ -100,7 +101,7 @@ Open Play from the navigation or a saved deck's Playtest tab. Playing a game doe
 | **Manual multiplayer** | Private two- or four-player Commander tables, invitation codes, private hands and library searches, face-down cards, shared dice and coin flips, turn tracking and read-only invited spectators. |
 | **Engine AI** | Optional Playmat integration with engine-approved card, ability and combat choices, mana payment, priority, supported target and other prompts, and engine-provided turn information, zones and player totals. |
 
-Manual tables support drag-and-drop zone movement, battlefield attachments and token copies, life, poison, energy, commander damage and card counters. Multiplayer opening-hand mulligans include a free first mulligan. Manual game history includes player-reported outcomes, early closures, authorized deck snapshots and recorded timings when available.
+Manual tables support drag-and-drop zone movement, placing selected library cards on top or bottom, battlefield attachments and token copies, life, poison, energy, commander damage and card counters. Multiplayer library searches are private and sorted rather than showing draw order. Multiplayer opening-hand mulligans include a free first mulligan. Manual game history includes player-reported outcomes, early closures, authorized deck snapshots and recorded timings when available.
 
 **Development status:** Manual tables are tabletop helpers, not rules-enforcement engines; players resolve Magic rules themselves. Engine AI requires a separately configured Playmat service and supports only prompts currently exposed by the native workspace. Isolated tests include an all-land game, targeted spell and mana-payment scenarios, and reconnect/retry scenarios. Full combat, broad prompt coverage and production deployment remain unverified. Engine sessions can resume after a reload only while the server process retains them; manual solo games are lost on reload, and multiplayer restart recovery is unverified.
 

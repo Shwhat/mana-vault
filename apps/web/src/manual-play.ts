@@ -118,6 +118,10 @@ export function moveManualCard(
   const source = game[from];
   const card = source.find((item) => item.id === id);
   if (!card) return game;
+  if (from === "library" && to === "library" && options.libraryPosition) {
+    const remaining = source.filter((item) => item.id !== id);
+    return { ...game, library: options.libraryPosition === "top" ? [card, ...remaining] : [...remaining, card] };
+  }
   const moved: ManualCard = {
     ...card,
     tapped: options.tapped ?? (to === "battlefield" ? card.tapped : false),

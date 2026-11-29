@@ -162,10 +162,10 @@ function ManualMoveSelect({ card, from, move, disabled }: {
   return <label>Move to <select aria-label={`Move ${card.name} from ${from}`} value="" disabled={disabled}
     onChange={(event) => {
       const target = MANUAL_ZONES.find(({ id }) => id === event.target.value);
-      if (target && target.id !== from) move(card, from, target.id);
+      if (target && (target.id !== from || from === "library")) move(card, from, target.id);
     }}>
     <option value="">Choose zone</option>
-    {MANUAL_ZONES.filter(({ id }) => id !== from && !(from === "library" && id === "library-top")).map(({ id, label }) => <option key={id} value={id}>{label}</option>)}
+    {MANUAL_ZONES.filter(({ id }) => id !== from || from === "library").map(({ id, label }) => <option key={id} value={id}>{label}</option>)}
   </select></label>;
 }
 
@@ -203,7 +203,7 @@ function ManualSolo({ cards }: { cards: readonly DeckCard[] }) {
   const newGame = (mulligans = 0) => setGame(startManualGame(cards, mulligans));
   const move = (card: ManualCard, from: ManualZone, to: ManualDestination) => {
     setGame((current) => current ? moveManualCard(current, card.id, from, to === "library-top" ? "library" : to,
-      to === "library-top" ? { libraryPosition: "top" } : {}) : current);
+      to === "library-top" ? { libraryPosition: "top" } : to === "library" ? { libraryPosition: "bottom" } : {}) : current);
   };
   const drag = useManualZoneDrag(move);
   const play = (card: ManualCard) => setGame((current) => current ? playManualCard(current, card.id) : current);
@@ -566,7 +566,7 @@ function ManualTable({ deckId }: { deckId: string }) {
   };
   const move = (card: ManualCard, from: ManualZone, to: ManualDestination) => void act({
     type: "move", cardId: card.id, from, to: to === "library-top" ? "library" : to,
-    ...(to === "library-top" ? { position: "top" } : {}),
+    ...(to === "library-top" ? { position: "top" } : from === "library" && to === "library" ? { position: "bottom" } : {}),
   });
   const drag = useManualZoneDrag(move);
   const zone = (title: string, from: ManualZone, cards: readonly ManualCard[], body: (card: ManualCard) => ReactNode) => (

@@ -463,6 +463,11 @@ describe("authenticated Playmat sessions", () => {
     expect((await app.inject({ method: "GET", url: libraryUrl, headers: { cookie: thirdCookie } })).statusCode).toBe(404);
     expect((await app.inject({ method: "GET", url: libraryUrl, headers: { cookie: fourthCookie } })).statusCode).toBe(404);
     const actionsUrl = `/api/play/manual/tables/${waitingTable.id}/actions`;
+    const spectatorReorder = await app.inject({
+      method: "POST", url: actionsUrl, headers: { ...guard, cookie: thirdCookie },
+      payload: { revision: firstView.revision, action: { type: "move", cardId: redIds[0], from: "library", to: "library", position: "top" } },
+    });
+    expect(spectatorReorder.statusCode).toBe(404);
     const faceDown = await app.inject({
       method: "POST", url: actionsUrl, headers: { ...guard, cookie: firstCookie },
       payload: { revision: firstView.revision, action: { type: "playFaceDown", cardId: firstHand[0].id } },
@@ -655,11 +660,48 @@ describe("authenticated Playmat sessions", () => {
       payload: { revision: currentView.revision, action: { type: "play", cardId: secondView.players[1].hand[0].id } },
     });
     expect(stolenCard.statusCode).toBe(400);
+    const stolenLibraryCard = await app.inject({
+      method: "POST", url: actionsUrl, headers: { ...guard, cookie: secondCookie },
+      payload: { revision: currentView.revision, action: { type: "move", cardId: redIds[0], from: "library", to: "library", position: "top" } },
+    });
+    expect(stolenLibraryCard.statusCode).toBe(400);
+    const invalidReorder = await app.inject({
+      method: "POST", url: actionsUrl, headers: { ...guard, cookie: firstCookie },
+      payload: { revision: currentView.revision, action: { type: "move", cardId: redIds[0], from: "library", to: "library" } },
+    });
+    expect(invalidReorder.statusCode).toBe(400);
+    const invalidPosition = await app.inject({
+      method: "POST", url: actionsUrl, headers: { ...guard, cookie: firstCookie },
+      payload: { revision: currentView.revision, action: { type: "move", cardId: redIds[0], from: "library", to: "library", position: "middle" } },
+    });
+    expect(invalidPosition.statusCode).toBe(400);
+    const reorderedBottom = await app.inject({
+      method: "POST", url: actionsUrl, headers: { ...guard, cookie: firstCookie },
+      payload: { revision: currentView.revision, action: { type: "move", cardId: redIds[0], from: "library", to: "library", position: "bottom" } },
+    });
+    expect(reorderedBottom.statusCode).toBe(200);
+    const staleReorder = await app.inject({
+      method: "POST", url: actionsUrl, headers: { ...guard, cookie: firstCookie },
+      payload: { revision: currentView.revision, action: { type: "move", cardId: redIds[1], from: "library", to: "library", position: "top" } },
+    });
+    expect(staleReorder.statusCode).toBe(409);
+    const topped = await app.inject({
+      method: "POST", url: actionsUrl, headers: { ...guard, cookie: firstCookie },
+      payload: { revision: reorderedBottom.json().table.revision, action: { type: "move", cardId: redIds[1], from: "library", to: "library", position: "top" } },
+    });
+    expect(topped.statusCode).toBe(200);
+    expect(topped.json().table.players[0].libraryCount).toBe(2);
+    expect((await app.inject({ method: "GET", url: libraryUrl, headers: { cookie: firstCookie } })).json().cards
+      .map((card: { id: string }) => card.id)).toEqual(redIds);
+    const opponentAfterReorder = (await app.inject({
+      method: "GET", url: `/api/play/manual/tables/${waitingTable.id}`, headers: { cookie: secondCookie },
+    })).json().table;
+    expect(JSON.stringify(opponentAfterReorder)).not.toContain("Red Hidden Card");
     const searched = await app.inject({
       method: "POST",
       url: `/api/play/manual/tables/${waitingTable.id}/actions`,
       headers: { ...guard, cookie: firstCookie },
-      payload: { revision: currentView.revision, action: { type: "move", cardId: redLibrary.json().cards[0].id, from: "library", to: "hand" } },
+      payload: { revision: topped.json().table.revision, action: { type: "move", cardId: redIds[0], from: "library", to: "hand" } },
     });
     expect(searched.statusCode).toBe(200);
     expect(searched.json().table.players[0].hand).toHaveLength(8);
@@ -671,7 +713,8 @@ describe("authenticated Playmat sessions", () => {
       payload: { revision: searched.json().table.revision, action: { type: "draw" } },
     });
     expect(drew.statusCode).toBe(200);
-    expect(drew.json().table.revision).toBe(currentView.revision + 2);
+    expect(drew.json().table.players[0].hand.at(-1).id).toBe(redIds[1]);
+    expect(drew.json().table.revision).toBe(currentView.revision + 4);
     const stale = await app.inject({
       method: "POST",
       url: `/api/play/manual/tables/${waitingTable.id}/actions`,
