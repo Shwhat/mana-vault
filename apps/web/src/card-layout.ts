@@ -1,13 +1,13 @@
 // ---------- card layout (0.18.0): where the pips and buttons sit around a card picture, set in View, Card layout... ----------
 
 /** The things that can be placed around a card picture. */
-export type PipItem = "count" | "printings" | "finish" | "marks" | "lines" | "price" | "buttons";
+export type PipItem = "count" | "printings" | "finish" | "marks" | "lines" | "roles" | "price" | "buttons";
 /** The places around a card picture: the four corners on it, the row under it (left and right), a second line, and the bottom. */
 export type PipSlot = "tl" | "tr" | "bl" | "br" | "left" | "right" | "full" | "bottom";
 export type PipLayout = Record<PipSlot, PipItem[]>;
 /** The parts of the program that show card pictures with pips. */
-export type LayoutSection = "search" | "collection" | "deck" | "trade" | "proxies";
-/** `version` 2 (0.19.0) added Finish lines; older saved layouts get them in the second line. */
+export type LayoutSection = "search" | "collection" | "library" | "deck" | "trade" | "proxies";
+/** Older layouts gain new items on the second line: Finish lines in version 2, Library roles in version 3. */
 export type CardLayoutPrefs = { same: boolean; all: PipLayout; sections: Record<LayoutSection, PipLayout>; version?: number };
 
 export const PIP_ITEMS: Array<[PipItem, string]> = [
@@ -16,6 +16,7 @@ export const PIP_ITEMS: Array<[PipItem, string]> = [
   ["finish", "Finish and copy details"],
   ["marks", "Status marks"],
   ["lines", "Finish lines"],
+  ["roles", "Library roles"],
   ["price", "Price"],
   ["buttons", "Buttons"],
 ];
@@ -34,6 +35,7 @@ export const PIP_SLOTS: Array<[PipSlot, string]> = [
 export const LAYOUT_SECTIONS: Array<[LayoutSection, string]> = [
   ["search", "Card search"],
   ["collection", "Collections"],
+  ["library", "Library"],
   ["deck", "Decks"],
   ["trade", "Trade"],
   ["proxies", "Proxies"],
@@ -44,12 +46,12 @@ const ITEM_IDS = PIP_ITEMS.map(([item]) => item);
 
 /** Pips in one row under the picture with the price at its right, and the buttons in one row at the bottom. */
 export function defaultPipLayout(): PipLayout {
-  return { tl: [], tr: [], bl: [], br: [], left: ["count", "printings", "finish", "marks"], right: ["price"], full: ["lines"], bottom: ["buttons"] };
+  return { tl: [], tr: [], bl: [], br: [], left: ["count", "printings", "finish", "marks"], right: ["price"], full: ["lines", "roles"], bottom: ["buttons"] };
 }
 
 export function defaultCardLayout(): CardLayoutPrefs {
   const sections = Object.fromEntries(LAYOUT_SECTIONS.map(([section]) => [section, defaultPipLayout()])) as Record<LayoutSection, PipLayout>;
-  return { same: true, all: defaultPipLayout(), sections, version: 2 };
+  return { same: true, all: defaultPipLayout(), sections, version: 3 };
 }
 
 /** A saved layout, with unknown places and things dropped and each thing in one place at most. */
@@ -75,10 +77,19 @@ export function readCardLayout(value: unknown): CardLayoutPrefs {
   if (!value || typeof value !== "object") return base;
   const saved = value as Partial<CardLayoutPrefs>;
   // layouts saved before Finish lines existed show them where they always were
-  const upgrade = (layout: PipLayout) => ((saved.version ?? 1) < 2 && !SLOT_IDS.some((slot) => layout[slot].includes("lines")) ? { ...layout, full: [...layout.full, "lines" as PipItem] } : layout);
+  const upgrade = (layout: PipLayout) => {
+    let next = layout;
+    for (const [item, version] of [["lines", 2], ["roles", 3]] as const) {
+      if ((saved.version ?? 1) < version && !isPlaced(next, item)) next = { ...next, full: [...next.full, item] };
+    }
+    return next;
+  };
   const all = saved.all ? upgrade(readPipLayout(saved.all)) : base.all;
-  const sections = Object.fromEntries(LAYOUT_SECTIONS.map(([section]) => [section, saved.sections?.[section] ? upgrade(readPipLayout(saved.sections[section])) : all])) as Record<LayoutSection, PipLayout>;
-  return { same: saved.same !== false, all, sections, version: 2 };
+  const sections = Object.fromEntries(LAYOUT_SECTIONS.map(([section]) => {
+    const source = saved.sections?.[section] ?? (section === "library" ? saved.sections?.collection : undefined);
+    return [section, source ? upgrade(readPipLayout(source)) : all];
+  })) as Record<LayoutSection, PipLayout>;
+  return { same: saved.same !== false, all, sections, version: 3 };
 }
 
 /** The layout used by one section. */

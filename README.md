@@ -34,7 +34,7 @@ The server maintains a local card catalog, collection and deck data in SQLite, w
 | Feature | What you can do |
 | --- | --- |
 | **Collection management** | Organize binders, boxes and wishlists; track exact printings, finishes, conditions, languages, proxies and set completion. |
-| **Physical Library** | Browse all owned collections with Decimal, CCNC or Hybrid filing suggestions, editable roles, custom taxonomy order/codes and optional actual copy locations with owner-controlled sharing. Library reads and edits require a server connection on Android. |
+| **Physical Library** | Browse owned collections in shared Grid/Binder/List card views with Decimal, CCNC or Hybrid filing suggestions, movable role bubbles, custom taxonomy order/codes and optional actual locations with owner-controlled sharing. Android Library requests require a connection. |
 | **Advanced card search** | Search with Scryfall-style syntax, art and Oracle tags, prices, card text and ownership filters. Browse grid, binder or list layouts. |
 | **Deck builder** | Build decks, link owned copies, identify missing cards, check format rules, view statistics and playtest opening hands. |
 | **Play table** | Test saved decks against an optional Playmat AI, choose engine-approved cards, abilities and combatants, pay mana with approved sources and pass priority, play official or original custom cards offline solo, host private two- or four-player Commander tables, or watch as an invited spectator. Solo and seated multiplayer players can search and shuffle their libraries and play face-down cards. |
@@ -258,6 +258,7 @@ Use **Administration → Storage and backups** to schedule and restore server ba
 | [Releases](https://github.com/Shwhat/mana-vault/releases) | Available Android APKs |
 | [Issues](https://github.com/Shwhat/mana-vault/issues) | Bug reports and feature requests |
 | [Project handoff](docs/HANDOFF.md) | Code map and development information |
+| [Tab implementation guide](docs/tab-implementation-guide.md) | Shared card design, controls, layout migrations and acceptance checklist for new tabs |
 
 The full guide is also available inside the application under **Help → About Mana Vault**.
 

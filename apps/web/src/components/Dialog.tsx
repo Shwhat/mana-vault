@@ -194,7 +194,7 @@ export function DialogHost() {
                 ))}
                 {spec.extra}
               </>
-            ) : spec.render(close)}
+            ) : spec.render(() => setSpec((current) => current === spec ? null : current))}
           </div>
           <div className="dlgbtns">
             {spec.kind === "form" ? (

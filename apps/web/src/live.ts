@@ -17,7 +17,7 @@ export const PURCHASES_CHANGED = "mana-vault:purchases-changed";
 
 /** Preferences that follow the account from device to device; where each device is working (open deck, target) does not. */
 const SHARED_PREFS: Array<keyof Prefs> = [
-  "libraryMode", "libraryTracking",
+  "libraryMode", "libraryTracking", "libraryLayout", "libraryLayoutPhone", "librarySize",
   "theme", "cardLayout", "pricesOnPictures", "listGroups", "searchSort", "searchAllPrintings", "proxySheet", "workspaces",
   "scanVibrate", "scanFoil", "scanQuick", "scanSounds", "scanSets", "scanIgnorePromos", "scanProxy", "scanCondition", "scanLanguage", "scanShowTotal", "scanShowOwned",
 ];

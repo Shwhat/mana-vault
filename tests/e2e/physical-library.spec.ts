@@ -1,4 +1,4 @@
-import { choose, expect, modeTab, signUp, test } from "./fixtures";
+import { choose, expect, menu, modeTab, signUp, test } from "./fixtures";
 import { randomUUID } from "node:crypto";
 
 const headers = { "x-mana-vault": "1" };
@@ -24,7 +24,7 @@ test("physical catalog spans collections, filters roles and retains settings and
   await expect(catalog).toContainText("Proxy");
   await choose(page, catalog.getByRole("button", { name: /^Decimal role:/ }), "340");
   await expect(catalog.locator(".library-card")).toHaveCount(1);
-  await expect(catalog.locator(".library-card")).toContainText("Counterspell");
+  await expect(catalog.getByRole("button", { name: "Counterspell", exact: true })).toBeVisible();
   await catalog.getByRole("button", { name: "Clear Library filters" }).click();
   await catalog.getByRole("button", { name: "Library settings", exact: true }).click();
   await choose(page, catalog.getByRole("button", { name: /^Organization mode:/ }), "ccnc");
@@ -33,13 +33,14 @@ test("physical catalog spans collections, filters roles and retains settings and
   await catalog.getByLabel("Track actual physical locations", { exact: true }).check();
   const sol = catalog.locator(".library-card").filter({ has: page.getByRole("button", { name: "Sol Ring", exact: true }) });
   await sol.getByRole("button", { name: "Edit catalog entry" }).click();
-  await sol.getByRole("button", { name: "Add location", exact: true }).click();
-  await sol.getByLabel("Location 1", { exact: true }).fill("Binder A");
-  await sol.getByLabel("Copies 1", { exact: true }).fill("1");
-  await sol.getByRole("button", { name: "Add location", exact: true }).click();
-  await sol.getByLabel("Location 2", { exact: true }).fill("Deck box");
-  await sol.getByLabel("Copies 2", { exact: true }).fill("2");
-  await sol.getByRole("button", { name: "Save locations", exact: true }).click();
+  const editor = page.locator("dialog#dlg .library-editor");
+  await editor.getByRole("button", { name: "Add location", exact: true }).click();
+  await editor.getByLabel("Location 1", { exact: true }).fill("Binder A");
+  await editor.getByLabel("Copies 1", { exact: true }).fill("1");
+  await editor.getByRole("button", { name: "Add location", exact: true }).click();
+  await editor.getByLabel("Location 2", { exact: true }).fill("Deck box");
+  await editor.getByLabel("Copies 2", { exact: true }).fill("2");
+  await editor.getByRole("button", { name: "Save locations", exact: true }).click();
   await expect(sol).toContainText("Binder A: 1");
   await expect(sol).toContainText("Deck box: 2");
   await catalog.getByLabel("Track actual physical locations", { exact: true }).uncheck();
@@ -74,7 +75,7 @@ test("taxonomy code swaps preserve role identity and recorded locations independ
   await expect(page.locator("dialog#dlg")).toContainText("recorded places do not");
   await page.getByRole("button", { name: "Save settings", exact: true }).click();
   await expect(catalog.locator(".library-taxonomy-category").first()).toContainText(second.label);
-  const sol = catalog.locator(".library-card").filter({ hasText: "Sol Ring" });
+  const sol = catalog.locator(".library-card").filter({ has: page.getByRole("button", { name: "Sol Ring", exact: true }) });
   await expect(sol).toContainText("Suggested filing: 110");
   await catalog.getByRole("button", { name: `Move ${first.label} down`, exact: true }).click();
   await catalog.getByRole("button", { name: `Move ${first.label} down`, exact: true }).click();
@@ -99,25 +100,104 @@ test("phone Library navigation and manual empty roles are usable", async ({ page
   const card = catalog.locator(".library-card");
   await expect(card).toContainText("340");
   await card.getByRole("button", { name: "Edit catalog entry", exact: true }).click();
-  await card.getByLabel("Use automatic role suggestions", { exact: true }).uncheck();
-  const checkedRoles = card.locator(".library-role-editor input:checked");
+  const editor = page.locator("dialog#dlg .library-editor");
+  await editor.getByLabel("Use automatic role suggestions", { exact: true }).uncheck();
+  const checkedRoles = editor.locator(".library-role-editor input:checked");
   while (await checkedRoles.count()) await checkedRoles.first().uncheck();
-  await card.getByRole("button", { name: "Save classifications", exact: true }).click();
+  await editor.getByRole("button", { name: "Save classifications", exact: true }).click();
   await expect(card).toContainText("Saved roles: Unclassified");
   const bounds = await catalog.boundingBox();
   expect(bounds!.width).toBeLessThanOrEqual(390);
   await card.getByRole("button", { name: "Edit catalog entry", exact: true }).click();
-  await card.getByLabel("Use automatic role suggestions", { exact: true }).check();
-  await card.getByRole("button", { name: "Save classifications", exact: true }).click();
+  await editor.getByLabel("Use automatic role suggestions", { exact: true }).check();
+  await editor.getByRole("button", { name: "Save classifications", exact: true }).click();
   await expect(card).toContainText("Suggested roles (unverified):");
   await expect(card).toContainText("340");
   await card.getByRole("button", { name: "Edit catalog entry", exact: true }).click();
-  await choose(page, card.getByRole("button", { name: /^Decimal home selection:/ }), "manual");
-  await choose(page, card.getByRole("button", { name: /^Home divider:/ }), "340");
-  await card.getByRole("button", { name: "Save classifications", exact: true }).click();
-  await expect(card.locator(".library-editor")).toHaveCount(0);
+  await choose(page, editor.getByRole("button", { name: /^Decimal home selection:/ }), "manual");
+  await choose(page, editor.getByRole("button", { name: /^Home divider:/ }), "340");
+  await editor.getByRole("button", { name: "Save classifications", exact: true }).click();
+  await expect(editor).toHaveCount(0);
   const saved = await (await page.request.get("/api/physical-library")).json();
   expect(saved.entries[0].library.classification).toMatchObject({ roles: null, primaryMode: "manual", primaryId: "340" });
+});
+
+test("Library uses shared card pictures and movable role bubbles in grid, binder and list", async ({ page }) => {
+  await signUp(page, "liblayout");
+  const main = (await (await page.request.get("/api/collections")).json())[0].id;
+  await page.request.post(`/api/collections/${main}/cards`, { headers, data: { cardId: "sol-ring", quantity: 2, foil: 1 } });
+  await page.route("**/api/physical-library", async (route) => {
+    const response = await route.fetch();
+    const data = await response.json();
+    data.entries[0].image_url = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
+    await route.fulfill({ response, json: data });
+  });
+  await modeTab(page, "Library");
+  const catalog = page.locator("#view-library");
+  const card = catalog.locator(".library-card");
+  await expect(card.locator(".cardframe .pocket img")).toHaveAttribute("alt", "Sol Ring");
+  await expect(card.locator(".cffull .library-roles")).toContainText("010");
+  await expect(card.locator(".badge.pipcount")).toHaveText("2x");
+  await expect(card.locator(".badge.foil")).toHaveText("FOIL");
+  await menu(page, "View", "Card layout...");
+  const layout = page.locator("dialog#dlg .cleditor");
+  await layout.getByRole("checkbox", { name: "Same layout everywhere" }).uncheck();
+  await layout.getByRole("button", { name: "Library", exact: true }).click();
+  await layout.getByRole("button", { name: "Library roles", exact: true }).click();
+  await layout.locator('[data-slot="tr"]').click();
+  await page.keyboard.press("Escape");
+  await expect(card.locator(".cfcorner.tr .library-roles")).toContainText("010");
+  await menu(page, "View", "Card layout...");
+  await layout.getByRole("button", { name: "Library", exact: true }).click();
+  await layout.getByRole("button", { name: "Library roles", exact: true }).click();
+  await layout.locator('[data-slot="off"]').click();
+  await page.keyboard.press("Escape");
+  await expect(card.locator(".library-roles")).toHaveCount(0);
+  await expect.poll(async () => (await (await page.request.get("/api/prefs")).json()).cardLayout.sections.library.tr).toEqual([]);
+  await page.reload();
+  await modeTab(page, "Library");
+  await expect(card.locator(".library-roles")).toHaveCount(0);
+  await catalog.getByRole("button", { name: /^Options/ }).click();
+  const options = page.getByRole("dialog", { name: "Library options" });
+  await options.getByRole("button", { name: "Binder", exact: true }).click();
+  await options.getByRole("button", { name: "Done", exact: true }).click();
+  await expect(catalog.locator(".binder .cardframe")).toHaveCount(1);
+  await expect(catalog.locator(".emptypocket")).toHaveCount(8);
+  await catalog.getByRole("button", { name: /^Options/ }).click();
+  await options.getByRole("button", { name: "List", exact: true }).click();
+  await options.getByRole("button", { name: "Done", exact: true }).click();
+  await expect(catalog.locator(".list .row")).toHaveCount(1);
+  await expect(catalog.locator(".list .row")).toContainText("Sol Ring");
+  await expect(catalog.locator(".list .library-roles")).toContainText("010");
+  await page.unrouteAll({ behavior: "wait" });
+});
+
+test("a completed Library save does not close a subsequently opened Card layout dialog", async ({ page }) => {
+  await signUp(page, "libdialog");
+  const main = (await (await page.request.get("/api/collections")).json())[0].id;
+  await page.request.post(`/api/collections/${main}/cards`, { headers, data: { cardId: "sol-ring", quantity: 1 } });
+  await modeTab(page, "Library");
+  await page.locator("#view-library").getByRole("button", { name: "Edit catalog entry", exact: true }).click();
+  const editor = page.locator("dialog#dlg .library-editor");
+  await editor.getByLabel("Use automatic role suggestions", { exact: true }).uncheck();
+  let release!: () => void;
+  const hold = new Promise<void>((resolve) => { release = resolve; });
+  await page.route("**/library/classification", async (route) => { await hold; await route.continue(); });
+  try {
+    const saving = page.waitForRequest((request) => request.url().endsWith("/library/classification"));
+    await editor.getByRole("button", { name: "Save classifications", exact: true }).click();
+    await saving;
+    await page.keyboard.press("Escape");
+    await menu(page, "View", "Card layout...");
+    const layout = page.locator("dialog#dlg .cleditor");
+    await expect(layout).toBeVisible();
+    release();
+    await expect(page.getByText("Library entry saved", { exact: true })).toBeVisible();
+    await expect(layout).toBeVisible();
+  } finally {
+    release();
+    await page.unrouteAll({ behavior: "wait" });
+  }
 });
 
 test("owner-controlled sharing updates collaborators and revocation removes private locations", async ({ page, browser }) => {

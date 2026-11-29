@@ -14,6 +14,7 @@ import { EntryMenuButton, GroupedList, ManaCost } from "./GroupedList";
 import { groupList } from "../list-groups";
 import { onlineDirectives } from "../filters";
 import { SymbolText } from "./SymbolPicker";
+import { cardGridColumns } from "./Options";
 
 type MenuItem = { label: string; run: () => void } | false | null | undefined;
 export type ResultProps = {
@@ -42,8 +43,6 @@ export type ResultProps = {
   section?: LayoutSection;
 };
 
-const GRID_WIDTHS: Record<GridSize, number> = { s: 120, m: 170, l: 240 };
-const PHONE_COLUMNS: Record<GridSize, number> = { s: 4, m: 3, l: 2 };
 const SHEET = 9;
 
 /** The line under a search box: how many cards match and how many are shown. */
@@ -171,7 +170,7 @@ function ResultGrid({ props, store }: { props: ResultProps; store: Store }) {
   const { root, end } = useMoreOnScroll(props.search, `grid:${props.label}`);
   useScrollTopOnReset(root, props.resetKey, `grid:${props.label}`);
   const size = props.size;
-  const columns = store.phone ? `repeat(${PHONE_COLUMNS[size]}, minmax(0, 1fr))` : `repeat(auto-fill, minmax(${GRID_WIDTHS[size]}px, 1fr))`;
+  const columns = cardGridColumns(size, store.phone);
   const { cards, total } = props.search;
   return (
     <div className="gridwrap" ref={root}>

@@ -12,6 +12,9 @@ export type Theme = "light" | "dark" | "system";
 export type Prefs = {
   libraryMode: "decimal" | "ccnc" | "hybrid";
   libraryTracking: boolean;
+  libraryLayout: CollectionLayout;
+  libraryLayoutPhone: CollectionLayout;
+  librarySize: GridSize;
   theme: Theme;
   /** The store every price comes from (0.21.0); a store with no price falls back to TCGplayer, Scryfall, Card Kingdom and CardSphere. */
   mainPriceSource: "tcgplayer" | "cardkingdom" | "cardsphere" | "scryfall";
@@ -108,7 +111,7 @@ export type Prefs = {
 export function defaultPrefs(): Prefs {
   const preset = PRESETS[DEFAULT_WORKSPACE]!();
   return {
-    libraryMode: "hybrid", libraryTracking: false,
+    libraryMode: "hybrid", libraryTracking: false, libraryLayout: "grid", libraryLayoutPhone: "grid", librarySize: "m",
     theme: "light", mainPriceSource: "tcgplayer", showBuylist: false, foil: false, zone: "main", deckZoneView: "all", layout: preset.layout,
     workspace: DEFAULT_WORKSPACE, workspaces: {}, lastDeckId: null, targetCollection: null, addTo: "collection", openCollection: null,
     currency: "usd", collectionSort: "name", collectionLayout: "grid", collectionLayoutPhone: "grid", gridSize: "m",
@@ -131,6 +134,9 @@ export function mergePrefs(saved: unknown): Prefs {
   return {
     libraryMode: value.libraryMode === "decimal" || value.libraryMode === "ccnc" ? value.libraryMode : "hybrid",
     libraryTracking: value.libraryTracking === true,
+    libraryLayout: layoutOf(value.libraryLayout, "grid"),
+    libraryLayoutPhone: layoutOf(value.libraryLayoutPhone, layoutOf(value.libraryLayout, "grid")),
+    librarySize: value.librarySize === "s" || value.librarySize === "l" ? value.librarySize : "m",
     theme: value.theme === "dark" || value.theme === "system" ? value.theme : "light",
     mainPriceSource: (["tcgplayer", "cardkingdom", "cardsphere", "scryfall"] as const).find((item) => item === value.mainPriceSource) ?? "tcgplayer",
     showBuylist: value.showBuylist === true,

@@ -1674,17 +1674,16 @@ input.ntitle:focus{border-color:var(--accent);box-shadow:0 0 0 2px #cfe0fa;outli
 .ncopying{font-size:11.5px;color:var(--accent);padding:3px 2px;flex:none}
 
 .physical-library{overflow:auto;padding:12px;display:block}
-.library-head,.library-buttons,.library-address{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.library-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .library-head h2{margin:0;margin-right:auto}
 .library-filters{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin:12px 0}
 .library-filters>label{display:flex;flex-direction:column;gap:4px;max-width:100%;min-width:150px}
 .library-filters input{max-width:100%}
-.library-catalog{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:12px}
-.library-card{border:1px solid var(--line2);border-radius:4px;background:var(--bg);padding:12px;overflow-wrap:anywhere;box-shadow:0 2px 4px #0001}
-.library-card h3{margin:8px 0;font-family:"Crimson Pro",serif;font-size:22px}
-.library-card p{margin:8px 0}
-.library-address{font-size:12px;border-bottom:1px solid var(--line2);padding-bottom:8px}
-.library-roles,.library-locations{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.library-card{min-width:0}
+.library-card .pocket{width:100%;padding:0;color:inherit;font:inherit}
+.library-summary{display:flex;flex-direction:column;gap:4px;margin:4px 0;overflow-wrap:anywhere}
+.library-roles,.library-locations{display:flex;flex-wrap:wrap;gap:4px;align-items:center;font-size:11px;max-width:100%}
+.library-roles .badge{white-space:normal;text-align:left;overflow-wrap:anywhere}
 .library-locations{padding:8px 0}
 .library-settings,.library-editor{padding:12px 0;border-top:1px solid var(--line2)}
 .library-editor fieldset,.library-settings fieldset{border:1px solid var(--line2);padding:10px;margin:8px 0;min-width:0}
@@ -1701,5 +1700,4 @@ input.ntitle:focus{border-color:var(--accent);box-shadow:0 0 0 2px #cfe0fa;outli
 .library-taxonomy-category{font-weight:bold;border-top:1px solid var(--line2)}
 .library-error{color:var(--danger,#b42318)}
 .phone .physical-library{padding:8px}
-.phone .library-catalog{grid-template-columns:1fr}
 .phone .library-taxonomy-role{margin-left:8px}

@@ -22,7 +22,7 @@ import {
   type CollectionTab, type Facets, languageName, money,
 } from "../types";
 import { choices, Picker } from "../components/Picker";
-import { LayoutRows, OptionsButton } from "../components/Options";
+import { cardGridColumns, LayoutRows, OptionsButton } from "../components/Options";
 import { EntryMenuButton, GroupedList, ListOptionRows, ManaCost } from "../components/GroupedList";
 import { groupList } from "../list-groups";
 import { Switcher } from "../components/Switcher";
@@ -350,8 +350,6 @@ function Binder() {
 }
 
 const GRID_STEP = 60;
-const GRID_WIDTHS: Record<GridSize, number> = { s: 120, m: 170, l: 240 };
-const PHONE_COLUMNS: Record<GridSize, number> = { s: 4, m: 3, l: 2 };
 
 /** Card pictures that fill the width; more load while scrolling. */
 function Grid() {
@@ -375,7 +373,7 @@ function Grid() {
     return () => observer.disconnect();
   }, [entries.length, count]);
   const size = store.prefs.gridSize;
-  const columns = store.phone ? `repeat(${PHONE_COLUMNS[size]}, minmax(0, 1fr))` : `repeat(auto-fill, minmax(${GRID_WIDTHS[size]}px, 1fr))`;
+  const columns = cardGridColumns(size, store.phone);
   return (
     <div className="gridwrap" ref={list}>
       <div className={`cardgrid size-${size}`} role="listbox" aria-label="Collection" aria-multiselectable="true" style={{ gridTemplateColumns: columns }}>

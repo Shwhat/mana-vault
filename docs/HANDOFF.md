@@ -1,5 +1,14 @@
 # Mana Vault handoff
 
+## 0.57.3 (2026-11-28): Shared Library card design
+
+- Replace Library text-only cards with shared CardFrame pictures, standard pips and Grid/Binder/List styles. Grid sizing is shared with Collection and Search; phone and desktop keep separate layout choices.
+- Library roles are movable/hidden Card layout bubbles, with a new Library section and migration that preserves existing placements. Classification and location editing use the standard dialog; inventory, sharing and Android safeguards remain unchanged.
+- Scope custom-dialog completion to the original dialog so a late Library save cannot close a newly opened Card layout editor. The regression failed against the previous built UI, then all 13 focused Library/shared-layout browser tests passed after the fix.
+- Add `docs/tab-implementation-guide.md` as the design contract for future tabs and update affected About pages, Capabilities, README and the Physical Library guide.
+- Focused layout migration and Library browser tests passed. Full validation passed with 444 server, 80 web, six shared-package, three wiki and 137 browser tests; four optional server and three real-engine browser cases skipped locally. The existing Vite bundle-size warning remains. Final version validation and PR/merge/exact-commit delivery are pending.
+- Version 0.57.3 follows the concurrent 0.57.2 engine-test release in PR #70.
+
 ## 0.57.1 (2026-11-28): Engine spell acceptance
 
 - Add an isolated real-engine browser scenario using a 40-card Freeform deck of Gut Shot to exercise casting, choosing a player target, paying life and observing the resolved spell. This does not cover ordinary mana payment, combat, all prompts or production deployment.
