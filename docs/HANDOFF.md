@@ -1,5 +1,9 @@
 # Mana Vault handoff
 
+## 0.57.3 (2026-11-28): Engine combat acceptance
+
+- Add a private-engine browser scenario using a Freeform deck of Memnite to exercise declaring an attacker and resolving combat. Real-engine verification and delivery are pending.
+
 ## 0.57.2 (2026-11-28): Engine mana acceptance
 
 - Add a private-engine browser scenario using a Freeform deck of Spikefield Hazard to play its land face, tap it for mana and cast the spell face at a player.
