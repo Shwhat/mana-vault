@@ -2,12 +2,14 @@
 
 ## 0.57.3 (2026-11-28): Engine combat acceptance
 
-- Add a private-engine browser scenario using a Freeform deck of Memnite to exercise declaring an attacker and resolving combat. Real-engine verification and delivery are pending.
+- Add a private-engine browser scenario using a Freeform deck of Memnite to exercise declaring an attacker and resolving combat. The first private-engine run exposed a spell-choice prompt; the scenario now handles it, and real-engine verification and delivery remain pending.
+- `PW_CHANNEL=chrome npm run test:all` passed locally: 444 server tests, 79 web tests, six shared-package tests, three guide tests and 136 browser tests; four optional server and five real-engine browser tests were skipped. One PR container check failed in an unrelated scanner test during response teardown; the corrected PR checks are pending.
 
 ## 0.57.2 (2026-11-28): Engine mana acceptance
 
 - Add a private-engine browser scenario using a Freeform deck of Spikefield Hazard to play its land face, tap it for mana and cast the spell face at a player.
 - `PW_CHANNEL=chrome npm run test:all` passed locally: 444 server tests, 79 web tests, six shared-package tests, three guide tests and 136 browser tests; four optional server and four real-engine browser tests were skipped. Private-engine CI passed on commit `2be32860c9e0dba4a126f8eed38295590528a07d`; final checks and delivery are tracked in PR #70.
+- Version 0.57.2 merged as `00710627b3b115d57191cf6ee37630565157e408`; the exact-merge container, Android and private-engine workflows passed, with the matching debug artifact and pre-release APK.
 
 ## 0.57.1 (2026-11-28): Engine spell acceptance
 

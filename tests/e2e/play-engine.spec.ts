@@ -975,6 +975,7 @@ test("resolves creature combat in the real engine through the native Play UI", a
       if (!messageId) throw new Error("The engine did not provide an active combat prompt.");
       const keep = prompt.getByRole("button", { name: "Keep", exact: true });
       const play = page.getByRole("button", { name: "Play Memnite" }).first();
+      const castSpell = prompt.getByRole("button", { name: /Cast Memnite/ });
       const attacker = player.getByRole("button", { name: "Select Memnite as attacker" }).first();
       const finishAttackers = prompt.getByRole("button", { name: "Finish attackers" });
       const finishBlockers = prompt.getByRole("button", { name: "Finish blockers" });
@@ -986,6 +987,8 @@ test("resolves creature combat in the real engine through the native Play UI", a
       } else if (!cast && await play.isVisible()) {
         cast = true;
         await play.click();
+      } else if (cast && await castSpell.isVisible()) {
+        await castSpell.click();
       } else if (cast && !selectedAttacker && await attacker.isVisible()) {
         const text = await opponent.locator("span").first().textContent();
         const life = text?.match(/^Life (\d+)/);
