@@ -2,8 +2,8 @@
 
 ## 0.57.3 (2026-11-28): Engine combat acceptance
 
-- Add a private-engine browser scenario using a Freeform deck of Memnite to exercise declaring an attacker and resolving combat. The first private-engine run exposed a spell-choice prompt; the scenario now handles it, and real-engine verification and delivery remain pending.
-- `PW_CHANNEL=chrome npm run test:all` passed locally: 444 server tests, 79 web tests, six shared-package tests, three guide tests and 136 browser tests; four optional server and five real-engine browser tests were skipped. One PR container check failed in an unrelated scanner test during response teardown; the corrected PR checks are pending.
+- Add a private-engine browser scenario using a Freeform deck of Memnite to exercise declaring an attacker and resolving combat. The isolated engine workflow passed on commit `8098193909f2be3743542d7df6b505b6abb9d687` after the test was updated for the engine's spell-choice prompt. This does not verify broader combat interactions or production deployment.
+- `PW_CHANNEL=chrome npm run test:all` passed locally: 444 server tests, 79 web tests, six shared-package tests, three guide tests and 136 browser tests; four optional server and five real-engine browser tests were skipped. A prior container check failed in an unrelated scanner test during response teardown; the corrected-head container check passed. Final checks and delivery are pending.
 
 ## 0.57.2 (2026-11-28): Engine mana acceptance
 

@@ -4,7 +4,7 @@ The installed version is shown at the top of the in-app guide.
 
 ## 0.57.3 (2026-11-28): Engine combat acceptance
 
-- Add a private real-engine browser scenario intended to exercise creature combat. Broader combat interactions and production engine deployment remain unverified.
+- Add a private real-engine browser scenario for a creature attack and combat resolution. Broader combat interactions and production engine deployment remain unverified.
 
 ## 0.57.2 (2026-11-28): Engine mana acceptance
 
