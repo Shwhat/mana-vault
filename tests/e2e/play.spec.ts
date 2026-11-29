@@ -294,7 +294,10 @@ test("private manual Commander table plays shared cards without exposing opponen
     await hostHand.getByLabel("Move Sol Ring from hand").first().selectOption("exile");
     const hostExile = page.locator('.play-zone[data-zone="exile"]');
     await expect(hostExile).toContainText("Sol Ring");
-    await expect(spectatorPage.locator(".play-player-row")).toContainText("Exile: Sol Ring");
+    const spectatorHostBoard = spectatorPage.locator(".play-player-row .play-player").first();
+    await expect(spectatorHostBoard.locator("summary", { hasText: "Exile" })).toHaveText("Exile (1)");
+    await spectatorHostBoard.locator("summary", { hasText: "Exile" }).click();
+    await expect(spectatorHostBoard.getByRole("region", { name: "Exile", exact: true })).toContainText("Sol Ring");
     await hostExile.locator(".play-drag-handle").first().dragTo(hostHand.locator("h3"));
     await expect(hostHand.locator(".playcardname")).toHaveCount(8);
     await expect(hostExile.locator(".play-card")).toHaveCount(0);
@@ -335,7 +338,7 @@ test("private manual Commander table plays shared cards without exposing opponen
     await expect(spectatorPage.locator(".play-player-row")).not.toContainText("Attached to Sol Ring");
     await wolf.getByRole("button", { name: "Copy" }).click();
     await expect(hostBattlefield.locator(".play-card").filter({ hasText: "Wolf" })).toHaveCount(2);
-    await expect(spectatorPage.locator(".play-player-row .engine-card").filter({ hasText: "Wolf" })).toHaveCount(2);
+    await expect(spectatorPage.locator(".play-player-row .play-public-card").filter({ hasText: "Wolf" })).toHaveCount(2);
     expect(otherPageErrors).toEqual([]);
 
     const guestBoard = page.locator(".play-player-row .play-player").nth(1);
@@ -371,6 +374,86 @@ test("private manual Commander table plays shared cards without exposing opponen
   } finally {
     await otherContext.close();
     await spectatorContext.close();
+  }
+});
+
+test("spectators browse public card pictures and focus a player without seeing hidden cards", async ({ browser, page }) => {
+  const hostContext = await browser.newContext();
+  const guestContext = await browser.newContext();
+  const host = await hostContext.newPage();
+  const guest = await guestContext.newPage();
+  try {
+    await signUp(host, "boardhost");
+    await signUp(guest, "boardguest");
+    await signUp(page, "boardwatch");
+    const hostDeck = await createCommanderDeck(host, "Board host deck", "sol-ring");
+    const guestDeck = await createCommanderDeck(guest, "Board guest deck", "llanowar");
+    const headers = { "x-mana-vault": "1" };
+    const created = await host.request.post("/api/play/manual/tables", { headers, data: { deckId: hostDeck, playerLimit: 2 } });
+    expect(created.status()).toBe(201);
+    const { table, inviteCode } = await created.json();
+    expect((await guest.request.post("/api/play/manual/tables/join", { headers, data: { deckId: guestDeck, inviteCode } })).status()).toBe(200);
+    expect((await host.request.post(`/api/play/manual/tables/${table.id}/start`, { headers, data: {} })).status()).toBe(200);
+    const hostView = (await (await host.request.get(`/api/play/manual/tables/${table.id}`)).json()).table;
+    const act = async (action: Record<string, unknown>) => {
+      const current = (await (await host.request.get(`/api/play/manual/tables/${table.id}`)).json()).table;
+      expect((await host.request.post(`/api/play/manual/tables/${table.id}/actions`, {
+        headers, data: { revision: current.revision, action },
+      })).status()).toBe(200);
+    };
+    await act({ type: "play", cardId: hostView.players[0].hand[0].id });
+    await act({ type: "tap", cardId: hostView.players[0].hand[0].id });
+    await act({ type: "playFaceDown", cardId: hostView.players[0].hand[1].id });
+    await act({ type: "move", cardId: hostView.players[0].hand[2].id, from: "hand", to: "graveyard" });
+    await act({ type: "move", cardId: hostView.players[0].hand[3].id, from: "hand", to: "exile" });
+    expect((await page.request.post("/api/play/manual/tables/watch", { headers, data: { inviteCode } })).status()).toBe(200);
+    const image = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
+    await page.route("**/api/play/manual/tables**", async (route) => {
+      const response = await route.fetch();
+      const body = await response.json();
+      for (const item of body.tables ?? (body.table ? [body.table] : [])) {
+        for (const player of item.players) {
+          for (const zone of ["command", "battlefield", "graveyard", "exile"]) {
+            for (const card of player[zone]) if (!card.faceDown) card.imageUrl = image;
+          }
+        }
+      }
+      await route.fulfill({ response, json: body });
+    });
+    await page.locator("#modetabs .mtab", { hasText: "Play" }).click();
+    await page.getByRole("tab", { name: "Multiplayer table" }).click();
+    const boards = page.locator('[aria-label="Public player boards"]');
+    await expect(boards.locator(":scope > .play-player")).toHaveCount(2);
+    const hostBoard = boards.locator(":scope > .play-player").first();
+    await expect(hostBoard.getByRole("region", { name: "Battlefield", exact: true }).getByRole("img", { name: "Sol Ring", exact: true })).toBeVisible();
+    await expect(hostBoard.getByRole("region", { name: "Battlefield", exact: true })).toContainText("Tapped");
+    await expect(hostBoard.getByRole("region", { name: "Battlefield", exact: true }).locator(".play-public-card")).toHaveCount(2);
+    await expect(hostBoard.getByRole("region", { name: "Battlefield", exact: true }).getByRole("img")).toHaveCount(1);
+    await expect(page.locator("#view-play")).not.toContainText("Llanowar Elves");
+    await expect(page.getByRole("img", { name: "Llanowar Elves", exact: true })).toHaveCount(0);
+    for (const name of ["Graveyard", "Exile"]) {
+      await hostBoard.locator("summary", { hasText: name }).click();
+      await expect(hostBoard.getByRole("region", { name, exact: true }).getByRole("img", { name: "Sol Ring", exact: true })).toBeVisible();
+      await expect(hostBoard.getByRole("region", { name, exact: true }).getByRole("button")).toHaveCount(0);
+    }
+    await page.getByRole("combobox", { name: "Player boards", exact: true }).selectOption("1");
+    await expect(boards.locator(":scope > .play-player")).toHaveCount(1);
+    await expect(boards.getByRole("img", { name: "Sol Ring", exact: true })).toHaveCount(0);
+    await act({ type: "life", delta: -1 });
+    await expect(page.getByRole("combobox", { name: "Player boards", exact: true })).toHaveValue("1");
+    await page.getByRole("combobox", { name: "Player boards", exact: true }).selectOption("all");
+    await expect(boards).toContainText("Life 39");
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.getByRole("tab", { name: "Multiplayer table" }).click();
+    await page.getByRole("combobox", { name: "Player boards", exact: true }).selectOption("0");
+    await expect(boards.locator(":scope > .play-player")).toHaveCount(1);
+    expect(await page.locator("#view-play").evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true);
+    await page.getByRole("combobox", { name: "Player boards", exact: true }).selectOption("all");
+    await expect(boards.locator(":scope > .play-player")).toHaveCount(2);
+    await expect(page.getByRole("button", { name: "Draw", exact: true })).toHaveCount(0);
+  } finally {
+    await hostContext.close();
+    await guestContext.close();
   }
 });
 
@@ -414,6 +497,12 @@ test("four-player manual Commander tables keep every hand private and advance tu
     }
     const playerPages = [page, ...guestPages];
     const mainCards = ["Sol Ring", "Llanowar Elves", "Lightning Bolt", "Shivan Dragon"];
+    await expect(page.getByRole("combobox", { name: "Player boards", exact: true })).toHaveValue("all");
+    await expect(page.locator('[aria-label="Public player boards"] > .play-player')).toHaveCount(4);
+    await page.getByRole("combobox", { name: "Player boards", exact: true }).selectOption("2");
+    await expect(page.locator('[aria-label="Public player boards"] > .play-player')).toHaveCount(1);
+    await expect(page.locator('[aria-label="Public player boards"] > .play-player')).toHaveAttribute("aria-label", /^Seat 3:/);
+    await page.getByRole("combobox", { name: "Player boards", exact: true }).selectOption("all");
     for (let seat = 0; seat < playerPages.length; seat += 1) {
       const currentView = playerPages[seat]!.locator("#view-play");
       await expect(currentView).toContainText(mainCards[seat]!);

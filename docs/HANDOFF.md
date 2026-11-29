@@ -1,5 +1,11 @@
 # Mana Vault handoff
 
+## 0.59.0 (2026-11-29): Shared Play boards
+
+- Batch three manual multiplayer improvements: public command-zone/battlefield pictures, expandable public graveyards/exile, and all-player/single-seat focus controls. Spectators use the same read-only overview. Face-down cards stay anonymous there; owner controls still identify them.
+- Reuse CardFrame and the existing deck-picture layout with no new inventory pips or preference schema. Player focus is local and retained across polling, not across reopening Play. No engine rules or server projection changes.
+- Focused two-player, four-player and spectator browser coverage passed, including public artwork, face-down artwork suppression, hidden-hand privacy, counters/attachments, focus and phone overflow. `PW_CHANNEL=chrome npm run test:all` passed with 444 server, 81 web, six shared-package, three guide and 141 browser tests; four optional server and five real-engine browser cases were skipped locally. Screenshot generator tests/check and synchronized versions passed. The existing Vite chunk-size warning remains. PR and delivery are pending.
+
 ## 0.58.1 (2026-11-29): Play invitation copying
 
 - Hosted manual table invitation codes can be selected and copied with a button. Clipboard errors are reported and leave manual selection available. The host-only invitation visibility is unchanged.

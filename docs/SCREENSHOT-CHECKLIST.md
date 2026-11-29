@@ -4,9 +4,9 @@
 
 Live backlog for the [GitHub front page](../README.md).
 
-**34 screenshots outstanding / 12 covered.**
+**36 screenshots outstanding / 12 covered.**
 
-Latest release in the notes: **v0.58.1**.
+Latest release in the notes: **v0.59.0**.
 
 A screenshot disappears from this list when its registered image exists in the repository and is embedded in the README. A file upload or a text link alone does not count. If an image or its embed is removed, the item returns.
 
@@ -27,6 +27,8 @@ A screenshot disappears from this list when its registered image exists in the r
 - [ ] **Manual library ordering** (High) - Manual library search with a selected card's Move to menu offering Library top and bottom. Expected: `docs/assets/screenshots/play-library-ordering.png`.
 - [ ] **Four-player Commander game** (High) - Four occupied player seats with cards on the battlefield. Expected: `docs/assets/screenshots/play-multiplayer.png`.
 - [ ] **Manual table invitation** (High) - A waiting table with the host's selectable invitation code and Copy invite code button; use a sample code. Expected: `docs/assets/screenshots/play-invitation.png`.
+- [ ] **Public multiplayer card boards** (High) - All player boards with public battlefield pictures and an expanded graveyard or exile; use sample players and cards. Expected: `docs/assets/screenshots/play-public-boards.png`.
+- [ ] **Phone player-board focus** (High) - Phone Play table focused on one seat with the Player boards selector and public card pictures. Expected: `docs/assets/screenshots/play-player-focus.png`.
 - [ ] **Engine AI game** (High) - Active game with phase, player totals, zones and a supported engine prompt. Expected: `docs/assets/screenshots/play-ai.png`.
 - [ ] **Game history** (High) - Completed games, elapsed durations and deck results. Expected: `docs/assets/screenshots/play-history.png`.
 - [ ] **Spectator mode** (High) - Public multiplayer battlefield from an invited spectator account. Expected: `docs/assets/screenshots/play-spectator.png`.

@@ -884,6 +884,11 @@ button.tag.badge{border:0;cursor:pointer;font:inherit;font-size:10.5px}
 .play-player-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px}
 .play-player{padding:10px;border:1px solid var(--line);border-radius:6px;background:var(--panel)}
 .play-player>span{display:block;margin:4px 0;color:var(--muted);font-size:12px}
+.play-player{min-width:0}
+.play-public-zone h4{margin:8px 0;font-size:12px}
+.play-public-card{max-width:100%}
+.play-public-card .pocket{cursor:default}
+.play-public-card .play-card-actions{overflow-wrap:anywhere}
 .engine-card{min-width:100px;padding:8px;border:1px solid var(--line);border-radius:5px;background:var(--panel);font-size:12px}
 .play-prompt{margin:12px 0;padding:12px;border:1px solid var(--accent);border-radius:7px;background:var(--panel)}
 .play-prompt h3{margin:0 0 8px;font-size:14px}

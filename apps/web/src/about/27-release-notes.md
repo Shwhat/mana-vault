@@ -2,6 +2,12 @@
 
 The installed version is shown at the top of the in-app guide.
 
+## 0.59.0 (2026-11-29): Shared Play boards
+
+- Show public command-zone and battlefield card pictures with tapped status, counters and attachments.
+- Expand each player's graveyard and exile to browse public cards without changing them.
+- Switch between all player boards and one seat on desktop or phone. Spectators share these controls; hands, libraries and face-down identities stay private.
+
 ## 0.58.1 (2026-11-29): Play invitation copying
 
 - Select a hosted table's invitation code or copy it with the new button. If clipboard access fails, a message explains that the code can be copied manually.

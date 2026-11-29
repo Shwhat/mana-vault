@@ -36,6 +36,10 @@ At a new table, choose **Mulligan** to shuffle your hand into your library and d
 
 Each player sees their own hand, public battlefield and graveyard zones, and the number of cards in each player's hand and library. Opponents' hand and library contents are not returned by the server. Players can privately search their own library by name and move a selected card to hand; results are sorted rather than showing draw order. Shuffle separately after searching when appropriate. Players can play cards directly from hand face down, turn battlefield cards face down, and reveal their own cards. Opponents and spectators receive no card identity or artwork for a face-down card; the owner can still see its name. Players can also draw and shuffle their libraries, move cards, tap cards, track life, poison, counters, commander damage and tokens, change turns, and concede.
 
+The shared player boards show command-zone and battlefield card pictures when available, with names for cards without pictures, tapped status, counters and attachments. Face-down cards have no picture or identity in this overview; the owner's private controls still identify their own cards. Expand **Graveyard** or **Exile** on a board to browse its public cards. These public cards are read-only; use your own zone controls to move your cards.
+
+Use **Player boards** to switch between **All players** and one seat, including on a phone. This changes only your view, not the game or other players' screens. The selection stays while updates arrive, but resets when you reopen Play or switch tables. Spectators have the same public browsing and focus controls, without access to hands or libraries.
+
 Add or remove commander damage attributed to your seat on an opponent's board to correct the tracked total. The table does not calculate commander damage or losses automatically.
 
 Use **Roll d6**, **Roll d20**, or **Flip coin** for a server-generated result. Players and spectators see the latest numbered result and the seat that generated it; a new roll replaces the previous result. The number distinguishes repeated identical outcomes. Spectators cannot roll.
