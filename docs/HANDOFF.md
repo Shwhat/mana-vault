@@ -1,5 +1,9 @@
 # Mana Vault handoff
 
+## 0.57.2 (2026-11-28): Engine mana acceptance
+
+- Add a private-engine browser scenario using a Freeform deck of Spikefield Hazard to play its land face, tap it for mana and cast the spell face at a player. Real-engine verification and delivery are pending.
+
 ## 0.57.1 (2026-11-28): Engine spell acceptance
 
 - Add an isolated real-engine browser scenario using a 40-card Freeform deck of Gut Shot to exercise casting, choosing a player target, paying life and observing the resolved spell. This does not cover ordinary mana payment, combat, all prompts or production deployment.

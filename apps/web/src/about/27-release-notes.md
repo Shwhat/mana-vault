@@ -2,6 +2,10 @@
 
 The installed version is shown at the top of the in-app guide.
 
+## 0.57.2 (2026-11-28): Engine mana acceptance
+
+- Add a private real-engine browser scenario for a targeted spell paid with ordinary mana. Combat, other mana abilities and production engine deployment remain unverified.
+
 ## 0.57.1 (2026-11-28): Engine spell acceptance
 
 - Add an isolated real-engine browser scenario for a targeted instant and its life payment. It is not a general verification of combat, every prompt or production engine deployment.
