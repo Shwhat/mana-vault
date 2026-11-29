@@ -15,19 +15,35 @@
 <p align="center">
   <a href="#quick-start">Quick start</a> ·
   <a href="#features">Features</a> ·
+  <a href="#physical-library">Physical Library</a> ·
+  <a href="#play-workspace">Play</a> ·
   <a href="#screenshots">Screenshots</a> ·
   <a href="#android-app">Android</a> ·
   <a href="https://github.com/Shwhat/mana-vault/wiki"><strong>Wiki / User Guide</strong></a> ·
+  <a href="https://github.com/Shwhat/mana-vault/wiki/release-notes">Release notes</a> ·
   <a href="https://github.com/Shwhat/mana-vault/issues">Report an issue</a>
 </p>
 
 ## What is Mana Vault?
 
-Mana Vault brings your Magic collection, decks, trades, purchases, card creation and proxy printing into one application that runs on your own server. Manage your cards from a desktop browser, a mobile browser or the Android app without relying on a third-party collection-hosting account.
+Mana Vault brings your Magic collection, physical card organization, deck building, playtesting, private Commander tables, trades, purchases, card creation and proxy printing into one application that runs on your own server. Manage your cards from a desktop browser, a mobile browser or the Android app without relying on a third-party collection-hosting account.
 
 The server maintains a local card catalog, collection and deck data in SQLite, with card information from Scryfall and MTGJSON. Your library lives on infrastructure you control.
 
 <img src="docs/assets/feature-overview.png" alt="Collect, build, scan, trade, create and host your Magic collection" width="100%">
+
+## Recent updates
+
+**Highlights through v0.57.4 (November 28, 2026)**
+
+- **Physical Library (0.57.0):** organize owned cards using Decimal, CCNC or Hybrid filing, customize role and category codes, and optionally track actual physical locations.
+- **Shared Library cards (0.57.4):** use standard Grid/Binder/List card views and move or hide role bubbles through Card layout.
+- **Play workspace (0.30.0 and later):** offline manual solo, private two- and four-player Commander tables, invited spectators, optional Playmat Engine AI and expanded tabletop controls.
+- **Manual game history (0.49.0-0.52.0):** review player-reported outcomes, authorized deck snapshots, start and closure times, and elapsed duration when available.
+- **Engine AI (0.53.0-0.57.2):** resume active games after reload, view engine-provided zones and player totals, and add isolated real-engine acceptance scenarios for targeted spells and mana payments. Full combat, wider prompt coverage and production deployment remain unverified.
+- **Trades and Home (0.25.0):** browse other accounts' trade binders, choose trade source and destination collections, and see recent decks, collections and trade activity.
+
+See the [complete release notes](https://github.com/Shwhat/mana-vault/wiki/release-notes) or their [source in the repository](apps/web/src/about/27-release-notes.md). Android APKs are listed on [GitHub Releases](https://github.com/Shwhat/mana-vault/releases); a debug pre-release is not a stable release.
 
 ## Features
 
@@ -35,45 +51,60 @@ The server maintains a local card catalog, collection and deck data in SQLite, w
 | --- | --- |
 | **Collection management** | Organize binders, boxes and wishlists; track exact printings, finishes, conditions, languages, proxies and set completion. |
 | **Physical Library** | Browse owned collections in shared Grid/Binder/List card views with Decimal, CCNC or Hybrid filing suggestions, movable role bubbles, custom taxonomy order/codes and optional actual locations with owner-controlled sharing. Android Library requests require a connection. |
-| **Advanced card search** | Search with Scryfall-style syntax, art and Oracle tags, prices, card text and ownership filters. Browse grid, binder or list layouts. |
+| **Advanced card search** | Use supported Scryfall-style syntax locally or Scryfall online search, plus art and Oracle tags, pricing, card text and ownership filters. Browse grid, binder or list layouts. |
 | **Deck builder** | Build decks, link owned copies, identify missing cards, check format rules, view statistics and playtest opening hands. |
-| **Play table** | Test saved decks against an optional Playmat AI, choose engine-approved cards, abilities and combatants, pay mana with approved sources and pass priority, play official or original custom cards offline solo, host private two- or four-player Commander tables, or watch as an invited spectator. Solo and seated multiplayer players can search and shuffle their libraries and play face-down cards. |
+| **Play workspace** | Test saved decks offline solo, host private manual Commander games for two or four players, invite spectators, review manual game history, or use optional Playmat Engine AI. |
 | **Card scanning** | Use your desktop or phone camera to recognize cards, select printings and add them to a collection or deck. |
 | **Trading** | Browse other accounts' trade binders, select source and destination collections, compare offers, make counteroffers and complete trades. |
-| **Purchase and price tracking** | Record singles, sealed products, sales, receipts and pack openings. Compare market prices and track historical values. |
+| **Purchase and price tracking** | Record singles, sealed products, sales, receipts and pack openings; preview known fixed sealed contents, compare store and buylist prices, and track historical values. |
 | **Proxy printing** | Prepare customizable print sheets, print double-sided cards and export PDF or MakePlayingCards assets. |
 | **Custom card creator** | Create cards and sets using built-in frames, uploaded artwork, custom symbols and PNG export. |
 | **Notes and wiki** | Write linked notes for decks and collections, organize a personal wiki and import or export Markdown pages. |
-| **Mobile and offline** | Install the web app or use the Android app for offline card search, scanning and library edits that sync when connected. |
+| **Mobile and offline** | Use the Android app for offline card search, scanning, collection and deck edits, and notes. Supported changes sync when connected; Physical Library requires a server connection. |
 | **Server administration** | Manage accounts, invitations, storage, device sessions, scheduled data updates and whole-server backups. |
-
-Manual tables leave Magic rules to the players, keep opponents' hands and libraries private, and support read-only invited spectators. Players can use the Drag area on their own cards to move them between zones or use a destination selector, including library top or bottom, copy their battlefield cards and attach battlefield cards in manual solo and multiplayer games. Multiplayer players can report their own loss to finish a game. The Playmat engine is optional and is not included or enabled by default. Its workspace displays the engine's turn, phase, step, active player and priority when provided. Supported engine prompts include pile, list and amount distribution choices; single numeric prompts respect the engine's bounds within the workspace limit of -10000 to 10000 and may be cancelled.
-
-Manual battlefield cards support adding and removing +1/+1, -1/-1, loyalty, charge and custom counters. Multiplayer boards show these counters to players and spectators, and players can correct commander damage they recorded on an opponent's board.
-
-Manual solo and multiplayer players can adjust their energy counter total between 0 and 999. Multiplayer energy totals are visible to players and spectators.
-
-Engine AI can show player graveyards and exile when provided by the engine, and offers choices there only when the engine permits them.
-
-Engine player boards also display mana pools and player counters when provided by the engine.
-
-Manual multiplayer players can roll a d6 or d20 or flip a coin; the server generates the result and displays the latest result to players and spectators.
-
-New manual Commander tables offer private opening-hand mulligans, with the first mulligan free and later bottom-of-library choices made by the player.
-
-Players can review finished or closed manual games, recorded start and closure times, elapsed duration when available, and the deck snapshot captured when they joined, while they still have access to that deck. Older games may not have timing data.
-Manual history also summarizes the selected deck's player-reported completed results and early closures.
-
-The engine workspace reports game-update outages while retrying, and action errors remain visible until the next action. Signed-in players can resume their active engine games after a page reload while the server process retains their sessions. Recovery after a server restart and reconnect in a production deployment remain unverified.
 
 ### Built for collectors who self-host
 
-- Single Docker container, published for `amd64` and `arm64`.
+- Single Docker container for the core application, published for `amd64` and `arm64`; Engine AI uses an optional separate service.
 - Local SQLite database and configurable card-image storage.
 - Multiple accounts, shareable collections and decks, and per-account preferences.
 - Desktop workspace with dockable panels, keyboard shortcuts and light/dark themes.
 - Home dashboard with recent collections and decks, trade activity, scans and Inbox offers.
 - Import and export support for Mana Vault, Moxfield, ManaBox, Archidekt, Deckbox, TCGplayer and plain text, with supported formats depending on the data type.
+
+## Physical Library
+
+Organize physical inventory without replacing your collections or changing saved decks.
+
+| Filing method | Purpose |
+| --- | --- |
+| **Decimal** | Functional role and category dividers, with automatic or manual home role selection. |
+| **CCNC** | Color, creature/noncreature and mana-value filing suggestions, with rare-tier, staple and land handling. |
+| **Hybrid** | Decimal roles alongside CCNC filing suggestions; the default method. |
+
+- Search accessible owned inventory by card, rules text, set or recorded location. Wishlists are excluded and proxies are marked.
+- Browse standard card pictures in Grid, nine-pocket Binder pages or List rows. Move or hide role bubbles in picture views through **View > Card layout...**.
+- Edit role suggestions and customize category and role display order independently of physical filing codes. Code changes are previewed and validated, with stable role identities retained.
+- Optionally record quantities at actual physical locations separately from suggested filing addresses. Changing classifications never silently moves recorded locations.
+- Collection owners control sharing of private classifications, taxonomy and locations with collaborators. Owned Library data is included in backups.
+
+Physical Library reads and edits on Android require a connection and completed inventory sync; private Library data is not cached offline. See the [Physical Library guide](https://github.com/Shwhat/mana-vault/wiki/collections#physical-library).
+
+## Play workspace
+
+Open Play from the navigation or a saved deck's Playtest tab. Playing a game does not change the saved deck or collection.
+
+| Mode | Capabilities |
+| --- | --- |
+| **Manual solo** | Offline play in the current browser session with official or original custom cards, opening hands, mulligans, library search, shuffling, zone movement, tokens and counters. |
+| **Manual multiplayer** | Private two- or four-player Commander tables, invitation codes, private hands and library searches, face-down cards, shared dice and coin flips, turn tracking and read-only invited spectators. |
+| **Engine AI** | Optional Playmat integration with engine-approved card, ability and combat choices, mana payment, priority, supported target and other prompts, and engine-provided turn information, zones and player totals. |
+
+Manual tables support drag-and-drop zone movement, battlefield attachments and token copies, life, poison, energy, commander damage and card counters. Multiplayer opening-hand mulligans include a free first mulligan. Manual game history includes player-reported outcomes, early closures, authorized deck snapshots and recorded timings when available.
+
+**Development status:** Manual tables are tabletop helpers, not rules-enforcement engines; players resolve Magic rules themselves. Engine AI requires a separately configured Playmat service and supports only prompts currently exposed by the native workspace. Isolated tests include an all-land game, targeted spell and mana-payment scenarios, and reconnect/retry scenarios. Full combat, broad prompt coverage and production deployment remain unverified. Engine sessions can resume after a reload only while the server process retains them; manual solo games are lost on reload, and multiplayer restart recovery is unverified.
+
+See the [Play table guide](https://github.com/Shwhat/mana-vault/wiki/play-table) for controls and limitations.
 
 ## Screenshots
 
@@ -225,14 +256,30 @@ Set environment values from [`.env.example`](.env.example), deploy, and open the
 | `MANAVAULT_SECURE_COOKIE` | Empty (`auto`) - HTTPS-aware session cookies |
 | `MANAVAULT_CARD_UPDATE_INTERVAL_HOURS` | Empty - managed in Administration |
 | `TZ` | `America/Los_Angeles` |
+| `MANAVAULT_PLAYMAT_URL` | Empty by default; optional private Playmat engine endpoint |
+| `MANAVAULT_PLAYMAT_TIMEOUT_MS` | `15000` - engine request timeout |
+| `MANAVAULT_PLAY_ENGINE_SUBNET` | `172.30.254.0/29` - private engine network |
+| `MANAVAULT_PLAY_APP_IP` / `MANAVAULT_PLAY_ENGINE_IP` | `172.30.254.2` / `172.30.254.3` - private container addresses |
 
-See [the full deployment and technical reference](https://github.com/Shwhat/mana-vault/blob/4be2a97f0609f66beec7a928f69c5109c0ce16/README.md) for additional configuration and migration instructions.
+See the current [Wiki](https://github.com/Shwhat/mana-vault/wiki), [environment example](.env.example) and [Compose configuration](docker-compose.yml) for deployment settings. The [original technical reference](https://github.com/Shwhat/mana-vault/blob/4be2a97f0609f66beec7a928f69c5109c0ce16/README.md) contains earlier migration instructions.
+
+### Optional Playmat Engine AI (experimental)
+
+The default install does not enable the engine. To try Engine AI, use the bundled private Compose `play` profile. If updating an older install, obtain the current Compose file and merge new settings from `.env.example` into your existing `.env`, preserving data paths and credentials.
+
+Set `MANAVAULT_PLAYMAT_URL=ws://play-engine:17172` in `.env` and run from your Compose directory:
+
+```bash
+sudo docker compose --profile play up -d --build
+```
+
+This builds the separately pinned Playmat service. Its network is internal; do not publish the engine port or configure an untrusted endpoint. Check for Docker or VPN subnet conflicts. Leave the URL empty and the profile disabled for core application or manual play only. Production engine deployment is not yet verified; see the [Play table guide](https://github.com/Shwhat/mana-vault/wiki/play-table#limits).
 
 ## Android app
 
 Use Mana Vault on Android 8.0 or newer with your own HTTPS-enabled server. Download the available APK from [GitHub Releases](https://github.com/Shwhat/mana-vault/releases). If only a debug pre-release is listed, it is a development build rather than a stable release.
 
-The Android app supports offline collections, decks, card search and scanning, with synchronization after reconnecting. It also supports receiving trade and sharing offers, importing shared files and launching directly into the scan workflow shown in the screenshots above.
+The Android app supports offline collections, decks, card search, scanning and notes, with synchronization after reconnecting. It also supports receiving trade and sharing offers and importing shared files. Physical Library requires a connection and completed inventory sync; trades and other server-only operations also require connectivity. Android-specific Play table behavior has not been independently validated in production.
 
 ## Updates and backups
 
@@ -254,7 +301,10 @@ Use **Administration → Storage and backups** to schedule and restore server ba
 | Resource | Description |
 | --- | --- |
 | [Mana Vault Wiki / User Guide](https://github.com/Shwhat/mana-vault/wiki) | Getting started, features, workflows and everyday use |
-| [Technical reference](https://github.com/Shwhat/mana-vault/blob/4be2a97f0609f66beec7a928f69c5109c0ce16/README.md) | Detailed features, shortcuts, deployment, configuration and Android builds |
+| [Release notes](https://github.com/Shwhat/mana-vault/wiki/release-notes) | Complete version-by-version changes and limitations |
+| [Play table guide](https://github.com/Shwhat/mana-vault/wiki/play-table) | Manual modes, Engine AI controls and limitations |
+| [Physical Library guide](https://github.com/Shwhat/mana-vault/wiki/collections#physical-library) | Filing classifications, locations and sharing |
+| [Original technical reference](https://github.com/Shwhat/mana-vault/blob/4be2a97f0609f66beec7a928f69c5109c0ce16/README.md) | Archived v0.24.8 features, deployment, migration and Android builds |
 | [Releases](https://github.com/Shwhat/mana-vault/releases) | Available Android APKs |
 | [Issues](https://github.com/Shwhat/mana-vault/issues) | Bug reports and feature requests |
 | [Project handoff](docs/HANDOFF.md) | Code map and development information |
@@ -289,6 +339,7 @@ npm run test:e2e
 | Database | SQLite |
 | Android | Capacitor, Java |
 | Deployment | Docker, GitHub Actions |
+| Optional game engine | Playmat (separately configured service) |
 | Card data | Scryfall, MTGJSON |
 
 ## Support and feedback
@@ -297,4 +348,4 @@ If Mana Vault is useful to you, consider starring the repository. Report bugs or
 
 ## Acknowledgments
 
-Mana Vault uses card information from [Scryfall](https://scryfall.com/) and [MTGJSON](https://mtgjson.com/). Magic: The Gathering and associated names and artwork belong to their respective rights holders. Mana Vault is an independent project and is not produced by or endorsed by Wizards of the Coast or Scryfall.
+Mana Vault uses card information from [Scryfall](https://scryfall.com/) and [MTGJSON](https://mtgjson.com/). Optional Engine AI integration uses [Playmat](https://github.com/arcanite24/playmat). Magic: The Gathering and associated names and artwork belong to their respective rights holders. Mana Vault is an independent project and is not produced by or endorsed by Wizards of the Coast or Scryfall.
