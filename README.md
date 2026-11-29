@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/assets/banner.png" alt="Mana Vault - Your cards. Your decks. Your server." width="100%">
+  <img src="docs/assets/banner.svg" alt="Mana Vault - Your cards. Your decks. Your table. Your server." width="100%">
 </p>
 
 <h1 align="center">Mana Vault</h1>
@@ -30,23 +30,18 @@ Mana Vault brings your Magic collection, physical card organization, deck buildi
 
 The server maintains a local card catalog, collection and deck data in SQLite, with card information from Scryfall and MTGJSON. Your library lives on infrastructure you control.
 
-<img src="docs/assets/feature-overview.png" alt="Collect, build, scan, trade, create and host your Magic collection" width="100%">
+<img src="docs/assets/feature-overview.svg" alt="Collect, organize your Physical Library, search, build decks, play, scan, trade, track prices, create cards, print proxies, take notes and self-host" width="100%">
 
 ## Recent updates
 
 **Highlights through v0.61.0 (November 29, 2026)**
 
-- **Physical Library (0.57.0):** organize owned cards using Decimal, CCNC or Hybrid filing, customize role and category codes, and optionally track actual physical locations.
-- **Shared Library cards (0.57.4):** use standard Grid/Binder/List card views and move or hide role bubbles through Card layout.
-- **Play workspace (0.30.0 and later):** offline manual solo, private two- and four-player Commander tables, invited spectators, optional Playmat Engine AI and expanded tabletop controls.
-- **Manual library ordering (0.58.0):** place a selected card already in your library on its top or bottom in solo and multiplayer play.
-- **Play invitations (0.58.1):** select or copy a hosted table's invitation code.
-- **Shared Play boards (0.59.0):** see public card pictures, browse graveyards and exile, and focus one player or show everyone.
-- **Manual table cleanup (0.60.0):** untap your battlefield without advancing the turn, remove your tokens and copies, and filter shared public cards by name.
-- **Engine recovery (0.61.0):** disable controls during outages and pending actions, resynchronize fresh state after reconnect, stop on session takeover, and show private interruption notices after application server restarts.
-- **Manual game history (0.49.0-0.52.0):** review player-reported outcomes, authorized deck snapshots, start and closure times, and elapsed duration when available.
-- **Engine AI (0.53.0-0.57.2):** resume active games after reload, view engine-provided zones and player totals, and add isolated real-engine acceptance scenarios for targeted spells and mana payments. Full combat, wider prompt coverage and production deployment remain unverified.
-- **Trades and Home (0.25.0):** browse other accounts' trade binders, choose trade source and destination collections, and see recent decks, collections and trade activity.
+- **Engine recovery (0.61.0):** disabled controls during outages and pending actions, fresh authorized state after reconnect, session takeover handling and private restart interruption notices. Manual multiplayer state and privacy have disk-backed restart test coverage.
+- **Manual tabletop controls (0.58.0-0.60.0):** private library ordering, copyable invitations, public card pictures and zone browsing, player-board focus, public card filtering, Untap all and token removal.
+- **Physical Library (0.57.0-0.57.4):** Decimal, CCNC and Hybrid filing; actual locations, editable taxonomy, standard Grid/Binder/List layouts and configurable role bubbles.
+- **Optional Engine AI (0.53.0-0.57.3):** resume retained sessions, see engine-provided zones and totals, and use supported engine choices. Isolated tests cover targeted spells, mana payment and a creature attack with combat resolution; broader interactions and production deployment remain unverified.
+- **Play workspace (0.30.0 and later):** offline manual solo, private two- or four-player Commander tables, invited spectators, tabletop controls and manual history with player-reported outcomes and timings.
+- **Trades and Home (0.25.0):** browse other accounts' trade binders, select source and destination collections, and see recent decks, collections and trade activity.
 
 See the [complete release notes](https://github.com/Shwhat/mana-vault/wiki/release-notes) or their [source in the repository](apps/web/src/about/27-release-notes.md). Android APKs are listed on [GitHub Releases](https://github.com/Shwhat/mana-vault/releases); a debug pre-release is not a stable release.
 
@@ -113,7 +108,7 @@ In active multiplayer tables, players and spectators can see command-zone and ba
 
 Engine controls stay disabled during outages, resynchronization and pending actions. **Retry connection** requests fresh state; **Return to Play setup** does not concede. Reconnects reject the native client's old-connection responses, and session takeover stops automatic recovery. After an application server restart, tracked engine games produce private interruption notices rather than false restored games or inferred outcomes. Restore tokens and private game state remain memory-only.
 
-**Development status:** Manual tables are tabletop helpers, not rules-enforcement engines; players resolve Magic rules themselves. Engine AI requires a separately configured Playmat service and supports only prompts currently exposed by the native workspace. Isolated tests include an all-land game, targeted spell and mana-payment scenarios, and reconnect/retry scenarios, with native transport-outage coverage added in 0.61.0. Full combat, broad prompt coverage, engine-process restart recovery and production deployment remain unverified. Engine sessions can resume after a reload only while the server process retains them; manual solo games are lost on reload. Active manual multiplayer state and privacy now have disk-backed application/database restart coverage.
+**Development status:** Manual tables are tabletop helpers, not rules-enforcement engines; players resolve Magic rules themselves. Engine AI requires a separately configured Playmat service and supports only prompts currently exposed by the native workspace. Isolated tests include an all-land game, targeted spell and mana-payment scenarios, a creature attack and combat resolution, and reconnect/retry scenarios, with native transport-outage coverage added in 0.61.0. Broader combat, prompt coverage, engine-process restart recovery and production deployment remain unverified. Engine sessions can resume after a reload only while the server process retains them; manual solo games are lost on reload. Active manual multiplayer state and privacy now have disk-backed application/database restart coverage.
 
 See the [Play table guide](https://github.com/Shwhat/mana-vault/wiki/play-table) for controls and limitations.
 
