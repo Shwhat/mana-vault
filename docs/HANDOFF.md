@@ -1,5 +1,10 @@
 # Mana Vault handoff
 
+## 0.57.1 (2026-11-28): Engine spell acceptance
+
+- Add an isolated real-engine browser scenario using a 40-card Freeform deck of Gut Shot to exercise casting, choosing a player target, paying life and observing the resolved spell. This does not cover ordinary mana payment, combat, all prompts or production deployment.
+- Validation and delivery are pending. The scenario requires the private CI engine and is skipped without `MANAVAULT_PLAYMAT_URL`.
+
 ## 0.57.0 (2026-11-28): Physical Library
 
 - Isolated implementation branch `feature/physical-library` is based on latest main; unrelated work in the original worktree is preserved.
