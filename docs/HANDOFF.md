@@ -2,7 +2,8 @@
 
 ## 0.57.2 (2026-11-28): Engine mana acceptance
 
-- Add a private-engine browser scenario using a Freeform deck of Spikefield Hazard to play its land face, tap it for mana and cast the spell face at a player. Real-engine verification and delivery are pending.
+- Add a private-engine browser scenario using a Freeform deck of Spikefield Hazard to play its land face, tap it for mana and cast the spell face at a player.
+- `PW_CHANNEL=chrome npm run test:all` passed locally: 444 server tests, 79 web tests, six shared-package tests, three guide tests and 136 browser tests; four optional server and four real-engine browser tests were skipped. Private-engine CI passed on commit `2be32860c9e0dba4a126f8eed38295590528a07d`; final checks and delivery are tracked in PR #70.
 
 ## 0.57.1 (2026-11-28): Engine spell acceptance
 
