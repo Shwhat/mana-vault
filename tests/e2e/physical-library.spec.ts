@@ -80,7 +80,7 @@ test("taxonomy code swaps preserve role identity and recorded locations independ
   await catalog.getByRole("button", { name: `Move ${first.label} down`, exact: true }).click();
   await catalog.getByRole("button", { name: `Move ${first.label} down`, exact: true }).click();
   await catalog.getByRole("button", { name: "Save taxonomy and sharing", exact: true }).click();
-  await expect(sol.locator(".library-roles .badge").first()).toContainText("340");
+  await expect(sol.locator(".library-roles button.badge").first()).toContainText("340");
   await expect(sol).toContainText("Suggested filing: 110");
   const saved = await (await page.request.get("/api/physical-library")).json();
   expect(saved.collections[0].taxonomy.find((node: { id: string }) => node.id === "010").code).toBe("110");

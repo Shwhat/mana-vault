@@ -128,12 +128,12 @@ export function PhysicalLibraryView() {
           const effective = roleIds(entry);
           const roles = orderedTaxonomy(collection.taxonomy).filter((node) => effective.includes(node.id)).map((node) => node.id);
           const badges = store.prefs.libraryMode !== "ccnc" && <div className="library-roles">
-            <span>{entry.library.classification.roles === null ? "Suggested roles (unverified): " : "Saved roles: "}</span>
+            <span className="badge">{entry.library.classification.roles === null ? "Suggested roles (unverified): " : "Saved roles: "}</span>
             {roles.length ? roles.map((id) => {
               const node = collection.taxonomy.find((item) => item.id === id);
               return <button type="button" className="badge tag" key={id} title={node?.label}
                 onClick={(event) => { event.stopPropagation(); setFilter("role", id); }}>{node?.code} {node?.label}</button>;
-            }) : "Unclassified"}
+            }) : <span className="badge">Unclassified</span>}
           </div>;
           const buttons = <div className="resbtns">
             {collection.canEdit ? <button type="button" className="btn small" onClick={() => edit(entry, collection)}>Edit catalog entry</button>
