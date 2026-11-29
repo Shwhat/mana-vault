@@ -1,9 +1,15 @@
 # Mana Vault handoff
 
+## 0.57.3 (2026-11-28): Engine combat acceptance
+
+- Add a private-engine browser scenario using a Freeform deck of Memnite to exercise declaring an attacker and resolving combat. The isolated engine workflow passed on commit `8098193909f2be3743542d7df6b505b6abb9d687` after the test was updated for the engine's spell-choice prompt. This does not verify broader combat interactions or production deployment.
+- `PW_CHANNEL=chrome npm run test:all` passed locally: 444 server tests, 79 web tests, six shared-package tests, three guide tests and 136 browser tests; four optional server and five real-engine browser tests were skipped. A prior container check failed in an unrelated scanner test during response teardown; the corrected-head container check passed. Final checks and delivery are pending.
+
 ## 0.57.2 (2026-11-28): Engine mana acceptance
 
 - Add a private-engine browser scenario using a Freeform deck of Spikefield Hazard to play its land face, tap it for mana and cast the spell face at a player.
 - `PW_CHANNEL=chrome npm run test:all` passed locally: 444 server tests, 79 web tests, six shared-package tests, three guide tests and 136 browser tests; four optional server and four real-engine browser tests were skipped. Private-engine CI passed on commit `2be32860c9e0dba4a126f8eed38295590528a07d`; final checks and delivery are tracked in PR #70.
+- Version 0.57.2 merged as `00710627b3b115d57191cf6ee37630565157e408`; the exact-merge container, Android and private-engine workflows passed, with the matching debug artifact and pre-release APK.
 
 ## 0.57.1 (2026-11-28): Engine spell acceptance
 
