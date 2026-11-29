@@ -4,7 +4,7 @@ import { Icon } from "../icons";
 import { CardFrame } from "../components/CardFrame";
 import {
   addManualToken, attachManualCard, canAttachManualCard, changeManualCounter, changeManualTotal, copyManualCard, drawManualCards, moveManualCard,
-  nextManualTurn, playManualCard, shuffleManualLibrary, startManualGame, toggleManualTap, type ManualCard, type ManualGame, type ManualZone,
+  nextManualTurn, playManualCard, removeManualToken, shuffleManualLibrary, startManualGame, toggleManualTap, untapManualBattlefield, type ManualCard, type ManualGame, type ManualZone,
 } from "../manual-play";
 import { useApp } from "../store";
 import type { DeckCard } from "../types";
@@ -126,15 +126,18 @@ function cardPicture(card: Pick<ManualCard, "name" | "imageUrl" | "custom" | "to
     : <span className="playcardname">{card.name}{card.custom && <small>Custom</small>}{card.token && <small>Token</small>}</span>;
 }
 
-function PublicManualCards({ title, cards, attachmentName }: {
+function PublicManualCards({ title, cards, attachmentName, query }: {
   title: string;
   cards: readonly ManualCard[];
   attachmentName: (id: string) => string;
+  query: string;
 }) {
+  const visible = cards.filter((card) => (card.faceDown ? "face down" : card.name.toLowerCase()).includes(query.trim().toLowerCase()));
   return <section className="play-public-zone" aria-label={title}>
-    <h4>{title} ({cards.length})</h4>
+    <h4>{title} ({query.trim() ? `${visible.length} of ${cards.length}` : cards.length})</h4>
     {!cards.length && <p className="note">Empty</p>}
-    <div className="play-card-row">{cards.map((card) => <article className={`play-card play-public-card${card.tapped ? " tapped" : ""}`} key={card.id}>
+    {!!cards.length && !visible.length && <p className="note">No matching public cards.</p>}
+    <div className="play-card-row">{visible.map((card) => <article className={`play-card play-public-card${card.tapped ? " tapped" : ""}`} key={card.id}>
       <CardFrame section="deck" pieces={{}} picture={<div className="pocket">
         {!card.faceDown && card.imageUrl
           ? <img src={card.imageUrl} alt={card.name} loading="lazy" draggable={false} />
@@ -253,7 +256,9 @@ function ManualSolo({ cards }: { cards: readonly DeckCard[] }) {
         draggable={from !== "hand" || game.bottom === 0} onDragStart={(event) => drag.start(event, card, from)} onDragEnd={drag.end}>
         {(from !== "hand" || game.bottom === 0) && <span className="play-drag-handle" aria-hidden="true">Drag</span>}
         {cardPicture(card)}
-        <div className="play-card-actions">{body(card)}<ManualMoveSelect card={card} from={from} move={move} disabled={from === "hand" && game.bottom > 0} /></div>
+        <div className="play-card-actions">{body(card)}<ManualMoveSelect card={card} from={from} move={move} disabled={from === "hand" && game.bottom > 0} />
+          {card.token && <button type="button" className="btn small" aria-label={`Remove ${card.name} token`} onClick={() => setGame((current) => current ? removeManualToken(current, card.id, from) : current)}>Remove token</button>}
+        </div>
       </article>)}</div>
     </section>
   );
@@ -266,6 +271,7 @@ function ManualSolo({ cards }: { cards: readonly DeckCard[] }) {
         <button type="button" className="btn small" disabled={!game.library.length} onClick={() => setGame((current) => current ? drawManualCards(current) : current)}>Draw</button>
         <button type="button" className="btn small" disabled={game.library.length < 2} onClick={() => setGame((current) => current ? shuffleManualLibrary(current) : current)}>Shuffle library</button>
         <button type="button" className="btn small" onClick={() => setGame((current) => current ? nextManualTurn(current) : current)}>Next turn and untap</button>
+        <button type="button" className="btn small" disabled={!game.battlefield.some((card) => card.tapped)} onClick={() => setGame((current) => current ? untapManualBattlefield(current) : current)}>Untap all</button>
         <button type="button" className="btn small" onClick={() => setShowLibrary((current) => !current)}>{showLibrary ? "Hide library" : "Show library"}</button>
         <span className="phpos">Turn {game.turn} · {game.library.length} in library · {game.mulligans} mulligans</span>
       </div>
@@ -312,7 +318,9 @@ function ManualSolo({ cards }: { cards: readonly DeckCard[] }) {
         <label>Search library <input value={libraryQuery} onChange={(event) => setLibraryQuery(event.target.value)} /></label>
         <div className="play-library-list">{game.library.filter((card) => card.name.toLowerCase().includes(libraryQuery.trim().toLowerCase())).map((card) =>
           <span key={card.id} draggable onDragStart={(event) => drag.start(event, card, "library")} onDragEnd={drag.end}>{card.name} <button type="button" className="btn small" aria-label={`Put ${card.name} into hand`}
-            onClick={() => move(card, "library", "hand")}>To hand</button><ManualMoveSelect card={card} from="library" move={move} /></span>)}</div>
+            onClick={() => move(card, "library", "hand")}>To hand</button><ManualMoveSelect card={card} from="library" move={move} />
+            {card.token && <button type="button" className="btn small" aria-label={`Remove ${card.name} token`}
+              onClick={() => setGame((current) => current ? removeManualToken(current, card.id, "library") : current)}>Remove token</button>}</span>)}</div>
         </>}
       </section>
       <p className="note">Manual mode does not enforce Magic rules. It is local to this browser session; the engine and other players are not involved.</p>
@@ -428,6 +436,7 @@ function ManualTable({ deckId }: { deckId: string }) {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [boardSeat, setBoardSeat] = useState("all");
+  const [boardQuery, setBoardQuery] = useState("");
 
   const copyInviteCode = async (code: string) => {
     try {
@@ -473,6 +482,7 @@ function ManualTable({ deckId }: { deckId: string }) {
     setLibraryQuery("");
     setLibrary(null);
     setBoardSeat("all");
+    setBoardQuery("");
   }, [table?.id]);
 
   useEffect(() => {
@@ -614,7 +624,10 @@ function ManualTable({ deckId }: { deckId: string }) {
         draggable={!pendingBottom} onDragStart={(event) => drag.start(event, card, from)} onDragEnd={drag.end}>
         {!pendingBottom && <span className="play-drag-handle" aria-hidden="true">Drag</span>}
         {cardPicture(card)}
-        <div className="play-card-actions">{body(card)}<ManualMoveSelect card={card} from={from} move={move} disabled={pendingBottom} /></div>
+        <div className="play-card-actions">{body(card)}<ManualMoveSelect card={card} from={from} move={move} disabled={pendingBottom} />
+          {card.token && <button type="button" className="btn small" aria-label={`Remove ${card.name} token`} disabled={pendingBottom}
+            onClick={() => void act({ type: "removeToken", cardId: card.id, from })}>Remove token</button>}
+        </div>
       </article>)}</div>
     </section>
   );
@@ -676,6 +689,8 @@ function ManualTable({ deckId }: { deckId: string }) {
               <option value="all">All players</option>
               {table.players.map((player) => <option key={player.seat} value={player.seat}>Seat {player.seat + 1}: {player.name}</option>)}
             </select></label>
+            <label>Filter public cards <input value={boardQuery} onChange={(event) => setBoardQuery(event.target.value)} /></label>
+            {boardQuery && <button type="button" className="btn small" onClick={() => setBoardQuery("")}>Clear public filter</button>}
           </div>
           <div className="play-player-row" aria-label="Public player boards">
             {table.players.filter((player) => boardSeat === "all" || String(player.seat) === boardSeat).map((player) => <section className="play-player" key={player.seat} aria-label={`Seat ${player.seat + 1}: ${player.name}`}>
@@ -689,11 +704,11 @@ function ManualTable({ deckId }: { deckId: string }) {
                   disabled={pendingBottom || (player.commanderDamage[String(own.seat)] ?? 0) <= 0}
                   onClick={() => void act({ type: "commanderDamage", targetSeat: player.seat, delta: -1 })}>- Commander damage</button>
               </div>}
-              <PublicManualCards title="Command zone" cards={player.command} attachmentName={attachmentName} />
-              <PublicManualCards title="Battlefield" cards={player.battlefield} attachmentName={attachmentName} />
+              <PublicManualCards title="Command zone" cards={player.command} attachmentName={attachmentName} query={boardQuery} />
+              <PublicManualCards title="Battlefield" cards={player.battlefield} attachmentName={attachmentName} query={boardQuery} />
               {(["graveyard", "exile"] as const).map((zone) => <details key={zone}>
                 <summary>{zone === "graveyard" ? "Graveyard" : "Exile"} ({player[zone].length})</summary>
-                <PublicManualCards title={zone === "graveyard" ? "Graveyard" : "Exile"} cards={player[zone]} attachmentName={attachmentName} />
+                <PublicManualCards title={zone === "graveyard" ? "Graveyard" : "Exile"} cards={player[zone]} attachmentName={attachmentName} query={boardQuery} />
               </details>)}
             </section>)}
           </div>
@@ -708,6 +723,8 @@ function ManualTable({ deckId }: { deckId: string }) {
           {pendingBottom && <p className="legalbar warn">Choose {own.opening?.bottom} card{own.opening?.bottom === 1 ? "" : "s"} from your hand to put on the bottom.</p>}
           <div className="play-toolbar">
             <button type="button" className="btn small" disabled={!own.libraryCount || pendingBottom} onClick={() => void act({ type: "draw" })}>Draw</button>
+            <button type="button" className="btn small" disabled={pendingBottom || !own.battlefield.some((card) => card.tapped)}
+              onClick={() => void act({ type: "untapAll" })}>Untap all</button>
             <button type="button" className="btn small" disabled={pendingBottom} onClick={() => void act({ type: "shuffle" })}>Shuffle</button>
             <button type="button" className="btn small" disabled={pendingBottom} onClick={() => setShowLibrary((current) => !current)}>{showLibrary ? "Hide library search" : "Search library"}</button>
             <button type="button" className="btn small" disabled={table.activeSeat !== own.seat || pendingBottom} onClick={() => void act({ type: "turn" })}>End turn</button>
@@ -763,7 +780,9 @@ function ManualTable({ deckId }: { deckId: string }) {
               library?.revision !== table.revision ? <p className="note">Loading library search...</p> :
               <div className="play-library-list">{library.cards.filter((card) => card.name.toLowerCase().includes(libraryQuery.trim().toLowerCase())).map((card) =>
                 <span key={card.id} draggable onDragStart={(event) => drag.start(event, card, "library")} onDragEnd={drag.end}>{card.name} <button type="button" className="btn small" aria-label={`Put ${card.name} into hand`}
-                  onClick={() => move(card, "library", "hand")}>To hand</button><ManualMoveSelect card={card} from="library" move={move} /></span>)}</div>}
+                  onClick={() => move(card, "library", "hand")}>To hand</button><ManualMoveSelect card={card} from="library" move={move} />
+                  {card.token && <button type="button" className="btn small" aria-label={`Remove ${card.name} token`}
+                    onClick={() => void act({ type: "removeToken", cardId: card.id, from: "library" })}>Remove token</button>}</span>)}</div>}
             </>}
           </section>
           </>}

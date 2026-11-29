@@ -169,6 +169,20 @@ export function toggleManualTap(game: ManualGame, id: string): ManualGame {
   };
 }
 
+export function untapManualBattlefield(game: ManualGame): ManualGame {
+  return { ...game, battlefield: game.battlefield.map((card) => card.tapped ? { ...card, tapped: false } : card) };
+}
+
+export function removeManualToken(game: ManualGame, id: string, from: ManualZone): ManualGame {
+  if (!game[from].some((card) => card.id === id && card.token)) return game;
+  return {
+    ...game,
+    [from]: game[from].filter((card) => card.id !== id),
+    battlefield: game.battlefield.filter((card) => from !== "battlefield" || card.id !== id)
+      .map((card) => card.attachedTo === id ? { ...card, attachedTo: undefined } : card),
+  };
+}
+
 export function changeManualCounter(game: ManualGame, id: string, name: string, delta: number): ManualGame {
   if (!name.trim() || name.length > 32 || !Number.isSafeInteger(delta) || Math.abs(delta) > 100) return game;
   return {
@@ -217,9 +231,5 @@ export function changeManualTotal(game: ManualGame, key: "life" | "poison" | "en
 }
 
 export function nextManualTurn(game: ManualGame): ManualGame {
-  return {
-    ...game,
-    turn: game.turn + 1,
-    battlefield: game.battlefield.map((card) => ({ ...card, tapped: false })),
-  };
+  return { ...untapManualBattlefield(game), turn: game.turn + 1 };
 }

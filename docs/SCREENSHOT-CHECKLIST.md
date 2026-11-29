@@ -4,9 +4,9 @@
 
 Live backlog for the [GitHub front page](../README.md).
 
-**36 screenshots outstanding / 12 covered.**
+**38 screenshots outstanding / 12 covered.**
 
-Latest release in the notes: **v0.59.0**.
+Latest release in the notes: **v0.60.0**.
 
 A screenshot disappears from this list when its registered image exists in the repository and is embedded in the README. A file upload or a text link alone does not count. If an image or its embed is removed, the item returns.
 
@@ -29,6 +29,8 @@ A screenshot disappears from this list when its registered image exists in the r
 - [ ] **Manual table invitation** (High) - A waiting table with the host's selectable invitation code and Copy invite code button; use a sample code. Expected: `docs/assets/screenshots/play-invitation.png`.
 - [ ] **Public multiplayer card boards** (High) - All player boards with public battlefield pictures and an expanded graveyard or exile; use sample players and cards. Expected: `docs/assets/screenshots/play-public-boards.png`.
 - [ ] **Phone player-board focus** (High) - Phone Play table focused on one seat with the Player boards selector and public card pictures. Expected: `docs/assets/screenshots/play-player-focus.png`.
+- [ ] **Manual battlefield cleanup** (High) - Manual Play with a tapped card, the Untap all button and an owned token with Remove token; use sample data. Expected: `docs/assets/screenshots/play-manual-cleanup.png`.
+- [ ] **Public player-board filtering** (High) - Public boards filtered by a sample card name with zone match counts and the Clear public filter button; include an expanded public graveyard. Expected: `docs/assets/screenshots/play-public-filter.png`.
 - [ ] **Engine AI game** (High) - Active game with phase, player totals, zones and a supported engine prompt. Expected: `docs/assets/screenshots/play-ai.png`.
 - [ ] **Game history** (High) - Completed games, elapsed durations and deck results. Expected: `docs/assets/screenshots/play-history.png`.
 - [ ] **Spectator mode** (High) - Public multiplayer battlefield from an invited spectator account. Expected: `docs/assets/screenshots/play-spectator.png`.
