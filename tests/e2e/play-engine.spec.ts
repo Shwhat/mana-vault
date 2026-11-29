@@ -780,8 +780,8 @@ test("casts and resolves a targeted spell in the real engine through the native 
       } else if (await prompt.getAttribute("data-web-prompt") === "startingPlayer") {
         await prompt.getByRole("button", { name: username, exact: true }).click();
       } else if (!cast && await play.isVisible()) {
-        const text = await player.textContent();
-        const life = text?.match(/\bLife (\d+)/);
+        const text = await player.locator("span").first().textContent();
+        const life = text?.match(/^Life (\d+)/);
         if (!life) throw new Error(`The engine did not provide the player's life total: ${text}`);
         initialLife = Number(life[1]);
         cast = true;
@@ -806,8 +806,8 @@ test("casts and resolves a targeted spell in the real engine through the native 
     expect(selectedTarget).toBe(true);
     expect(initialLife).not.toBeNull();
     await expect(player.locator("details").filter({ has: page.getByText(/^Graveyard \(/) })).toContainText("Gut Shot");
-    const result = await player.textContent();
-    const finalLife = result?.match(/\bLife (\d+)/);
+    const result = await player.locator("span").first().textContent();
+    const finalLife = result?.match(/^Life (\d+)/);
     if (!finalLife || initialLife === null) throw new Error(`The engine did not provide the resolved life total: ${result}`);
     expect(Number(finalLife[1])).toBeLessThanOrEqual(initialLife - 3);
     await page.getByRole("button", { name: "Concede" }).click();
