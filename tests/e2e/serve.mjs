@@ -30,6 +30,7 @@ const cards = [
       ["mountain-m21", "o-mountain", "Mountain", "", 0, "Basic Land - Mountain", "{T}: Add {R}.", "R", "m21", "Core Set 2021", "269", "basic", "2020-07-03", "John Avon"],
       ["gut-shot-nph", "o-gut-shot", "Gut Shot", "{R/P}", 1, "Instant", "Gut Shot deals 1 damage to any target.", "R", "nph", "New Phyrexia", "86", "uncommon", "2011-05-13", "Alan Pollack"],
       ["spikefield-znr", "o-spikefield", "Spikefield Hazard // Spikefield Cave", "{R}", 1, "Instant // Land", "Spikefield Hazard deals 1 damage to any target.", "R", "znr", "Zendikar Rising", "166", "uncommon", "2020-09-25", "Piotr Dura"],
+      ["memnite-som", "o-memnite", "Memnite", "{0}", 0, "Artifact Creature - Construct", "", "", "som", "Scars of Mirrodin", "174", "uncommon", "2010-10-01", "Izzy"],
     ]
     : []),
 ];

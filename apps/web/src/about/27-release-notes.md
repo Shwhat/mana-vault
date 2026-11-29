@@ -9,6 +9,10 @@ The installed version is shown at the top of the in-app guide.
 - Use the standard editing dialog for Library classifications and allocations; add a reusable tab implementation/design guide in docs.
 - Keep a newly opened dialog intact when an earlier Library save finishes, and notify about rejected saves even if their editor was closed.
 
+## 0.57.3 (2026-11-28): Engine combat acceptance
+
+- Add a private real-engine browser scenario for a creature attack and combat resolution. Broader combat interactions and production engine deployment remain unverified.
+
 ## 0.57.2 (2026-11-28): Engine mana acceptance
 
 - Add a private real-engine browser scenario for a targeted spell paid with ordinary mana. Combat, other mana abilities and production engine deployment remain unverified.
