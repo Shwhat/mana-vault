@@ -50,6 +50,15 @@ The 0.60.0 manual batch adds standalone own-battlefield untapping, removal of
 owned tokens and copies with attachment cleanup, and private-safe public-card
 name filtering. These are player-directed tabletop helpers, not engine rules,
 automatic token lifecycle handling or general undo.
+The 0.61.0 recovery batch gates native actions during outages, synchronization
+and pending responses; adds fresh-snapshot resynchronization and connection
+generation checks; and stops automatic recovery after session takeover.
+Application/database restart coverage verifies active manual state and privacy.
+Engine game markers persist as private interruption notices after application
+restart, not restored sessions or inferred outcomes. Restore tokens and private
+game state remain memory-only. A native private-engine transport-outage test is
+added to isolated CI; its release result is recorded on the PR. Actual engine
+process restart recovery and production deployment remain unverified.
 The Play engine integration CI passed on commit `8a84091713ab617128b1f51989f5b47a4030ca1b`: it built the private Compose profile, verified no published engine ports, ran live saved-deck and hidden-state tests, and rejected a spoofed trusted identity. The 0.34.0 through 0.37.0 live UI tests failed to find Play Mountain; the 0.36.1 and 0.37.0 diagnostics showed an instants-only priority prompt with seven cards in hand. Versions 0.38.0, 0.39.0 and 0.39.2 passed isolated CI for native land play and concession, saved-deck and hidden-state tests, and spoof rejection. None completes a non-concession game. The 0.39.1 engine build failed when Maven Central returned HTTP 429 before tests ran. Version 0.38.0 adds player-only sorted library search to manual multiplayer; 0.39.0 adds face-down manual-table cards with private identity projection; 0.40.0 adds manual battlefield attachments; 0.41.0 adds engine pile, list and amount distribution choices with mocked coverage; 0.42.0 adds manual battlefield copies; and 0.43.0 adds player-reported multiplayer losses. Browser scenarios now end both two-player and four-player games after players manually track poison and report their losses. Rules remain player-resolved and these scenarios do not prove complete Commander gameplay. Local Docker, Podman and WSL remain unavailable. Production deployment and broader reconnect and outage behavior remain unverified, so Phase 1 is not fully accepted. These tests do not complete phases 2 through 4.
 
 ## Implemented foundation work
@@ -100,8 +109,10 @@ not accepted until the private engine and hidden-state boundaries are verified.
    verification passed in PR CI. Retain the unsupported-card and format tests.
 4. Verify reconnect and engine outage behavior on the configured deployment.
    One dropped-connection server-route scenario passed against the private
-   engine in isolated CI; native UI reconnect and engine outage or restart
-   recovery remain unverified.
+   engine in isolated CI. Version 0.61.0 adds native private-engine transport
+   outage/rejoin coverage and explicit application-restart interruption notices.
+   Engine-process restart recovery and production-host outage behavior remain
+   unverified; no persisted active-engine recovery is claimed.
 5. Review every Phase 1 acceptance criterion in the specification and record
    the commands, results, unresolved limitations and security evidence before
    accepting the native gameplay phase.

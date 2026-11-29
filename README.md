@@ -34,7 +34,7 @@ The server maintains a local card catalog, collection and deck data in SQLite, w
 
 ## Recent updates
 
-**Highlights through v0.60.0 (November 29, 2026)**
+**Highlights through v0.61.0 (November 29, 2026)**
 
 - **Physical Library (0.57.0):** organize owned cards using Decimal, CCNC or Hybrid filing, customize role and category codes, and optionally track actual physical locations.
 - **Shared Library cards (0.57.4):** use standard Grid/Binder/List card views and move or hide role bubbles through Card layout.
@@ -43,6 +43,7 @@ The server maintains a local card catalog, collection and deck data in SQLite, w
 - **Play invitations (0.58.1):** select or copy a hosted table's invitation code.
 - **Shared Play boards (0.59.0):** see public card pictures, browse graveyards and exile, and focus one player or show everyone.
 - **Manual table cleanup (0.60.0):** untap your battlefield without advancing the turn, remove your tokens and copies, and filter shared public cards by name.
+- **Engine recovery (0.61.0):** disable controls during outages and pending actions, resynchronize fresh state after reconnect, stop on session takeover, and show private interruption notices after application server restarts.
 - **Manual game history (0.49.0-0.52.0):** review player-reported outcomes, authorized deck snapshots, start and closure times, and elapsed duration when available.
 - **Engine AI (0.53.0-0.57.2):** resume active games after reload, view engine-provided zones and player totals, and add isolated real-engine acceptance scenarios for targeted spells and mana payments. Full combat, wider prompt coverage and production deployment remain unverified.
 - **Trades and Home (0.25.0):** browse other accounts' trade binders, choose trade source and destination collections, and see recent decks, collections and trade activity.
@@ -110,7 +111,9 @@ In active multiplayer tables, players and spectators can see command-zone and ba
 
 **Filter public cards** searches names in those public boards, with match counts and a clear button. Face-down cards match only their generic label. Manual solo and multiplayer also offer **Untap all** without advancing the turn and **Remove token** on your tokens and copies in any manual zone. Removal clears attachments to the token, has no undo, and never removes ordinary deck cards or changes saved inventory.
 
-**Development status:** Manual tables are tabletop helpers, not rules-enforcement engines; players resolve Magic rules themselves. Engine AI requires a separately configured Playmat service and supports only prompts currently exposed by the native workspace. Isolated tests include an all-land game, targeted spell and mana-payment scenarios, and reconnect/retry scenarios. Full combat, broad prompt coverage and production deployment remain unverified. Engine sessions can resume after a reload only while the server process retains them; manual solo games are lost on reload, and multiplayer restart recovery is unverified.
+Engine controls stay disabled during outages, resynchronization and pending actions. **Retry connection** requests fresh state; **Return to Play setup** does not concede. Reconnects reject the native client's old-connection responses, and session takeover stops automatic recovery. After an application server restart, tracked engine games produce private interruption notices rather than false restored games or inferred outcomes. Restore tokens and private game state remain memory-only.
+
+**Development status:** Manual tables are tabletop helpers, not rules-enforcement engines; players resolve Magic rules themselves. Engine AI requires a separately configured Playmat service and supports only prompts currently exposed by the native workspace. Isolated tests include an all-land game, targeted spell and mana-payment scenarios, and reconnect/retry scenarios, with native transport-outage coverage added in 0.61.0. Full combat, broad prompt coverage, engine-process restart recovery and production deployment remain unverified. Engine sessions can resume after a reload only while the server process retains them; manual solo games are lost on reload. Active manual multiplayer state and privacy now have disk-backed application/database restart coverage.
 
 See the [Play table guide](https://github.com/Shwhat/mana-vault/wiki/play-table) for controls and limitations.
 

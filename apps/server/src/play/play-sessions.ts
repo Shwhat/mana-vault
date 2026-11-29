@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import type { DatabaseSync } from "node:sqlite";
 import type { ServerEvent } from "@mana-vault/playmat-protocol";
 import { engineIdentity } from "./engine-identity.js";
@@ -28,6 +29,11 @@ const GAME_STATE_EVENTS = new Set(["GAME_INIT", "GAME_UPDATE", "GAME_UPDATE_AND_
 type GameSnapshot = { state?: PlayerEvent; prompt?: PlayerEvent };
 
 class PlaySessionEndedError extends Error {}
+export class PlaySessionTakenOverError extends Error {
+  constructor() { super("The engine session was signed in elsewhere. Automatic recovery has stopped."); }
+}
+
+export type InterruptedEngineGame = { gameId: string; reason: "server_restart"; interruptedAt: string };
 
 export class PlaySessionManager {
   readonly #connections = new Map<number, Promise<PlaymatConnection>>();
@@ -36,18 +42,58 @@ export class PlaySessionManager {
   readonly #gameSnapshots = new Map<number, Map<string, GameSnapshot>>();
   readonly #gamesToRestore = new Map<number, Set<string>>();
   readonly #gameMessageIds = new Map<number, Map<string, number>>();
-  readonly #claimedGameMessages = new Map<number, Set<string>>();
+  readonly #claimedGameMessages = new Map<number, Map<string, string>>();
   readonly #listeners = new Map<number, Set<(event: PlayerEvent) => void>>();
   readonly #takenOver = new Set<number>();
+  readonly #streams = new Map<number, string>();
+  readonly #initialStream = randomUUID();
   #nextEventId = 0;
 
   constructor(
     private readonly database: DatabaseSync,
     private readonly options: PlaySessionOptions,
-  ) {}
+  ) {
+    database.exec(`
+      CREATE TABLE IF NOT EXISTS play_engine_games (
+        user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        game_id TEXT NOT NULL,
+        status TEXT NOT NULL CHECK(status IN ('active', 'interrupted')),
+        interrupted_at TEXT,
+        PRIMARY KEY(user_id, game_id)
+      );
+      UPDATE play_engine_games SET status = 'interrupted', interrupted_at = CURRENT_TIMESTAMP WHERE status = 'active';
+    `);
+  }
+
+  eventStream(userId: number): string {
+    return this.#streams.get(userId) ?? this.#initialStream;
+  }
+
+  interruptedGames(userId: number): InterruptedEngineGame[] {
+    return this.database.prepare(
+      "SELECT game_id, interrupted_at FROM play_engine_games WHERE user_id = ? AND status = 'interrupted' ORDER BY interrupted_at DESC LIMIT 50",
+    ).all(userId).map((row) => ({ gameId: String(row.game_id), reason: "server_restart", interruptedAt: String(row.interrupted_at) }));
+  }
+
+  dismissInterruptedGame(userId: number, gameId: string): boolean {
+    return this.database.prepare(
+      "DELETE FROM play_engine_games WHERE user_id = ? AND game_id = ? AND status = 'interrupted'",
+    ).run(userId, gameId).changes > 0;
+  }
+
+  snapshotEvents(userId: number): PlayerEvent[] {
+    const events = this.activeGames(userId).flatMap((game) => game.events);
+    events.push(...(this.#events.get(userId) ?? []).filter(({ event }) => event.method === "GAME_OVER" || event.method === "END_GAME_INFO"));
+    return events.sort((a, b) => a.id - b.id);
+  }
+
+  cursorExpired(userId: number, afterId: number): boolean {
+    const queue = this.#events.get(userId);
+    return queue?.length === MAX_EVENTS_PER_USER && afterId < queue[0]!.id;
+  }
 
   async connectionFor(userId: number): Promise<PlaymatConnection> {
-    if (this.#takenOver.has(userId)) throw new Error("Playmat session was signed in elsewhere");
+    if (this.#takenOver.has(userId)) throw new PlaySessionTakenOverError();
     const existing = this.#connections.get(userId);
     if (existing) {
       const connection = await existing;
@@ -60,9 +106,15 @@ export class PlaySessionManager {
       if (connection.wasTakenOver) {
         this.#connections.delete(userId);
         this.#takenOver.add(userId);
-        throw new Error("Playmat session was signed in elsewhere");
+        throw new PlaySessionTakenOverError();
       }
-      if (connection.isClosed) this.#gameMessageIds.delete(userId);
+      if (connection.isClosed) {
+        this.#streams.set(userId, randomUUID());
+        this.#events.delete(userId);
+        this.#gameSnapshots.delete(userId);
+        this.#gameMessageIds.delete(userId);
+        this.#claimedGameMessages.delete(userId);
+      }
 
       let restored: PlaymatConnection | undefined;
       let reconnecting: Promise<PlaymatConnection>;
@@ -80,6 +132,12 @@ export class PlaySessionManager {
           }
           const joined = await restored.call("gameJoin", gameId, restored.sessionId);
           if (joined !== true) throw new Error("Playmat could not restore the active game");
+          // Restored login can publish the new stream's state before the idempotent gameJoin.
+          if (!this.#gameSnapshots.get(userId)?.get(gameId)?.state && this.ownsGame(userId, gameId)) {
+            await this.waitForEvent(userId, 0, (event) =>
+              event.kind === "event" && event.objectId === gameId && (GAME_STATE_EVENTS.has(event.method) || event.method === "GAME_OVER"),
+            this.options.timeoutMs ?? 15_000);
+          }
           remaining?.delete(gameId);
         }
         if (this.#connections.get(userId) !== reconnecting) {
@@ -94,7 +152,10 @@ export class PlaySessionManager {
           if (restored && !restored.isClosed) await restored.disconnect();
           throw new PlaySessionEndedError("Playmat session ended while reconnecting", { cause: error });
         }
-        if (error instanceof PlaymatRpcError && error.reason === "signedInElsewhere") this.#takenOver.add(userId);
+        if (error instanceof PlaymatRpcError && error.reason === "signedInElsewhere") {
+          this.#takenOver.add(userId);
+          throw new PlaySessionTakenOverError();
+        }
         throw error;
       });
       this.#connections.set(userId, reconnecting);
@@ -109,7 +170,10 @@ export class PlaySessionManager {
       onEvent: (event) => this.#recordEvent(userId, event),
     }).catch((error: unknown) => {
       if (this.#connections.get(userId) === opening) this.#connections.delete(userId);
-      if (error instanceof PlaymatRpcError && error.reason === "signedInElsewhere") this.#takenOver.add(userId);
+      if (error instanceof PlaymatRpcError && error.reason === "signedInElsewhere") {
+        this.#takenOver.add(userId);
+        throw new PlaySessionTakenOverError();
+      }
       throw error;
     });
     this.#connections.set(userId, opening);
@@ -166,6 +230,9 @@ export class PlaySessionManager {
   }
 
   registerGame(userId: number, gameId: string): void {
+    this.database.prepare(
+      "INSERT INTO play_engine_games (user_id, game_id, status) VALUES (?, ?, 'active') ON CONFLICT(user_id, game_id) DO UPDATE SET status = 'active', interrupted_at = NULL",
+    ).run(userId, gameId);
     const games = this.#games.get(userId) ?? new Set<string>();
     games.add(gameId);
     this.#games.set(userId, games);
@@ -183,6 +250,7 @@ export class PlaySessionManager {
   }
 
   unregisterGame(userId: number, gameId: string): void {
+    this.database.prepare("DELETE FROM play_engine_games WHERE user_id = ? AND game_id = ?").run(userId, gameId);
     const games = this.#games.get(userId);
     games?.delete(gameId);
     if (!games?.size) this.#games.delete(userId);
@@ -203,15 +271,16 @@ export class PlaySessionManager {
 
   claimGameMessage(userId: number, gameId: string, messageId: number): boolean {
     if (this.#gameMessageIds.get(userId)?.get(gameId) !== messageId) return false;
-    const claimed = this.#claimedGameMessages.get(userId) ?? new Set<string>();
+    const claimed = this.#claimedGameMessages.get(userId) ?? new Map<string, string>();
     if (claimed.has(gameId)) return false;
-    claimed.add(gameId);
+    claimed.set(gameId, this.eventStream(userId));
     this.#claimedGameMessages.set(userId, claimed);
     return true;
   }
 
-  finishGameMessage(userId: number, gameId: string, messageId: number, accepted: boolean): void {
+  finishGameMessage(userId: number, gameId: string, messageId: number, accepted: boolean, stream = this.eventStream(userId)): void {
     const claimed = this.#claimedGameMessages.get(userId);
+    if (claimed?.get(gameId) !== stream) return;
     claimed?.delete(gameId);
     if (!claimed?.size) this.#claimedGameMessages.delete(userId);
     if (accepted && this.#gameMessageIds.get(userId)?.get(gameId) === messageId) {
@@ -219,7 +288,8 @@ export class PlaySessionManager {
     }
   }
 
-  async disconnectUser(userId: number): Promise<void> {
+  async disconnectUser(userId: number, preserveInterruptionNotice = false): Promise<void> {
+    if (!preserveInterruptionNotice) this.database.prepare("DELETE FROM play_engine_games WHERE user_id = ? AND status = 'active'").run(userId);
     const connection = this.#connections.get(userId);
     this.#connections.delete(userId);
     this.#takenOver.delete(userId);
@@ -229,6 +299,7 @@ export class PlaySessionManager {
     this.#gamesToRestore.delete(userId);
     this.#gameMessageIds.delete(userId);
     this.#claimedGameMessages.delete(userId);
+    this.#streams.set(userId, randomUUID());
     if (!connection) return;
     try {
       await (await connection).disconnect();
@@ -247,9 +318,10 @@ export class PlaySessionManager {
     await this.disconnectUser(userId);
   }
 
-  async disconnectAll(onError: (userId: number, error: unknown) => void): Promise<void> {
+  async disconnectAll(onError: (userId: number, error: unknown) => void, forRestart = false): Promise<void> {
+    if (forRestart) this.database.exec("UPDATE play_engine_games SET status = 'interrupted', interrupted_at = CURRENT_TIMESTAMP WHERE status = 'active'");
     const userIds = [...this.#connections.keys()];
-    const results = await Promise.allSettled(userIds.map((userId) => this.disconnectUser(userId)));
+    const results = await Promise.allSettled(userIds.map((userId) => this.disconnectUser(userId, forRestart)));
     this.#takenOver.clear();
     results.forEach((result, index) => {
       if (result.status === "rejected") onError(userIds[index]!, result.reason);
@@ -265,7 +337,7 @@ export class PlaySessionManager {
   }
 
   #recordEvent(userId: number, event: ServerEvent): void {
-    if (event.kind !== "event" || !GAME_EVENTS.has(event.method)) return;
+    if (!this.#connections.has(userId) || event.kind !== "event" || !GAME_EVENTS.has(event.method)) return;
     const queue = this.#events.get(userId) ?? [];
     const playerEvent = Object.freeze({ id: ++this.#nextEventId, event });
     queue.push(playerEvent);
@@ -285,7 +357,7 @@ export class PlaySessionManager {
       messageIds.set(event.objectId, event.messageId);
       this.#gameMessageIds.set(userId, messageIds);
     }
-    if (event.objectId && event.method === "GAME_OVER") this.unregisterGame(userId, event.objectId);
+    if (event.objectId && event.method === "GAME_OVER" && this.ownsGame(userId, event.objectId)) this.unregisterGame(userId, event.objectId);
     for (const listener of [...(this.#listeners.get(userId) ?? [])]) listener(playerEvent);
   }
 

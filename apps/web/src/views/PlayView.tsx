@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type DragEvent, type FormEvent, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type DragEvent, type FormEvent, type ReactNode } from "react";
 import { request } from "../api";
 import { Icon } from "../icons";
 import { CardFrame } from "../components/CardFrame";
@@ -16,7 +16,9 @@ type EngineEvent = {
 type GameType = { name: string };
 type EngineOptions = { gameTypes: unknown[]; deckTypes: unknown[] };
 type EngineResponse = { gameId: string };
-type ActiveEngineGames = { games: { gameId: string; events: EngineEvent[] }[]; cursor: number };
+type InterruptedEngineGame = { gameId: string; reason: "server_restart"; interruptedAt: string };
+type ActiveEngineGames = { games: { gameId: string; events: EngineEvent[] }[]; cursor: number; stream?: string; interruptedGames?: InterruptedEngineGame[] };
+type EngineUpdates = { events: EngineEvent[]; cursor?: number; stream?: string; reset?: boolean; games?: string[]; interruptedGames?: InterruptedEngineGame[] };
 type SharedPlayer = {
   seat: number;
   name: string;
@@ -799,6 +801,7 @@ function ManualTable({ deckId }: { deckId: string }) {
 function AutomatedGame({ deckId, options, engineError }: { deckId: string; options: EngineOptions | null; engineError: string }) {
   const [game, setGame] = useState<EngineResponse | null>(null);
   const [activeGames, setActiveGames] = useState<ActiveEngineGames["games"] | null>(null);
+  const [interruptedGames, setInterruptedGames] = useState<InterruptedEngineGame[]>([]);
   const [recoveryError, setRecoveryError] = useState("");
   const [recoveryAttempt, setRecoveryAttempt] = useState(0);
   const [events, setEvents] = useState<EngineEvent[]>([]);
@@ -809,6 +812,12 @@ function AutomatedGame({ deckId, options, engineError }: { deckId: string; optio
   const [error, setError] = useState("");
   const [pollError, setPollError] = useState("");
   const [hasPolled, setHasPolled] = useState(false);
+  const [stream, setStream] = useState<string | null>(null);
+  const [pollAttempt, setPollAttempt] = useState(0);
+  const [stopped, setStopped] = useState("");
+  const syncGeneration = useRef(0);
+  const needsResync = useRef(true);
+  const actionPending = useRef(false);
   const [amountInput, setAmountInput] = useState<{ promptId: number; value: string } | null>(null);
   const [specialChoice, setSpecialChoice] = useState<number | null>(null);
   const [choiceSearch, setChoiceSearch] = useState<{ promptId: number; value: string } | null>(null);
@@ -817,6 +826,7 @@ function AutomatedGame({ deckId, options, engineError }: { deckId: string; optio
   const deckTypes = useMemo(() => namedOptions(options?.deckTypes ?? []), [options]);
   const lastState = [...events].reverse().find(({ event }) => event.objectId === game?.gameId && STATE_EVENTS.has(event.method));
   const prompt = [...events].reverse().find(({ event }) => event.objectId === game?.gameId && PROMPTS.has(event.method));
+  const over = events.some(({ event }) => event.objectId === game?.gameId && event.method === "GAME_OVER");
   const promptData = record(prompt?.event.data);
   const amountMin = typeof promptData?.min === "number" && Number.isSafeInteger(promptData.min) ? promptData.min : null;
   const amountMax = typeof promptData?.max === "number" && Number.isSafeInteger(promptData.max) ? promptData.max : null;
@@ -859,7 +869,7 @@ function AutomatedGame({ deckId, options, engineError }: { deckId: string; optio
     setActiveGames(null);
     setRecoveryError("");
     void request<ActiveEngineGames>("/api/play/games/active")
-      .then((result) => { if (active) setActiveGames(result.games); })
+      .then((result) => { if (active) { setActiveGames(result.games); setInterruptedGames(result.interruptedGames ?? []); } })
       .catch((reason) => {
         if (active) setRecoveryError(reason instanceof Error ? reason.message : "Could not load active games.");
       });
@@ -867,34 +877,75 @@ function AutomatedGame({ deckId, options, engineError }: { deckId: string; optio
   }, [options, recoveryAttempt]);
 
   useEffect(() => {
-    if (!game) return;
+    if (!game || stopped || over) return;
     let active = true;
     let timer: number | undefined;
+    let retryDelay = 600;
     const poll = async () => {
+      const generation = syncGeneration.current;
       try {
-        const result = await request<{ events: EngineEvent[] }>(`/api/play/events?after=${cursor}`);
+        const query = new URLSearchParams({ after: String(cursor) });
+        if (stream) query.set("stream", stream);
+        if (needsResync.current) query.set("resync", "1");
+        const result = await request<EngineUpdates>(`/api/play/events?${query}`);
         if (!active) return;
-        if (result.events.length) {
-          setEvents((current) => [...current, ...result.events].slice(-1000));
-          const next = Math.max(cursor, ...result.events.map((entry) => entry.id));
-          setCursor(next);
+        if (generation !== syncGeneration.current || actionPending.current) {
+          timer = window.setTimeout(() => { void poll(); }, 600);
+          return;
+        }
+        const interrupted = result.interruptedGames?.find((item) => item.gameId === game.gameId);
+        const ended = result.events.some(({ event }) => event.objectId === game.gameId && event.method === "GAME_OVER");
+        if (interrupted || (result.reset && result.games && !result.games.includes(game.gameId) && !ended)) {
+          setEvents([]);
+          setStopped(interrupted ? "The application server restarted. This engine game cannot be restored; no win or loss was recorded."
+            : "This engine game is no longer available. No result has been inferred.");
+          setPollError("");
+          setBusy(false);
+          return;
+        }
+        if (result.reset || result.events.length) {
+          setEvents((current) => result.reset ? result.events : [...current, ...result.events].slice(-1000));
+          setCursor(result.cursor ?? Math.max(cursor, ...result.events.map((entry) => entry.id)));
           if (result.events.some(({ event }) => event.objectId === game.gameId && event.method === "GAME_OVER")) setBusy(false);
         }
+        if (result.stream) setStream(result.stream);
+        needsResync.current = false;
+        retryDelay = 600;
         setPollError("");
         setHasPolled(true);
       } catch (reason) {
-        if (active) setPollError(reason instanceof Error ? reason.message : "Could not load game events.");
+        if (!active) return;
+        if (generation !== syncGeneration.current || actionPending.current) {
+          timer = window.setTimeout(() => { void poll(); }, 600);
+          return;
+        }
+        needsResync.current = true;
+        setHasPolled(false);
+        const message = reason instanceof Error ? reason.message : "Could not load game events.";
+        if (record(record(reason)?.body)?.recovery === "taken_over") {
+          setEvents([]);
+          setStopped(message);
+          setPollError("");
+          setBusy(false);
+          return;
+        }
+        setPollError(message);
+        retryDelay = Math.min(10_000, retryDelay * 2);
       }
-      if (active) timer = window.setTimeout(() => { void poll(); }, 600);
+      if (active) timer = window.setTimeout(() => { void poll(); }, retryDelay);
     };
     void poll();
     return () => { active = false; if (timer !== undefined) window.clearTimeout(timer); };
-  }, [cursor, game]);
+  }, [cursor, game, stream, pollAttempt, stopped, over]);
 
   const start = async () => {
     setError("");
     setPollError("");
     setHasPolled(false);
+    setStopped("");
+    setStream(null);
+    needsResync.current = true;
+    syncGeneration.current += 1;
     setBusy(true);
     setEvents([]);
     setCursor(0);
@@ -928,6 +979,10 @@ function AutomatedGame({ deckId, options, engineError }: { deckId: string; optio
       }
       setEvents(selected.events);
       setCursor(result.cursor);
+      setStream(result.stream ?? null);
+      needsResync.current = true;
+      syncGeneration.current += 1;
+      setStopped("");
       setHasPolled(false);
       setPollError("");
       setGame({ gameId });
@@ -939,16 +994,53 @@ function AutomatedGame({ deckId, options, engineError }: { deckId: string; optio
   };
 
   const respond = async (type: string, data?: string | number | boolean) => {
-    if (!game || !prompt) return;
+    if (!game || !prompt || actionPending.current || !hasPolled || pollError || stopped) return;
+    actionPending.current = true;
+    setBusy(true);
+    syncGeneration.current += 1;
     setError("");
     try {
       await request(`/api/play/games/${encodeURIComponent(game.gameId)}/actions`, {
         method: "POST",
-        body: JSON.stringify({ expectedMessageId: prompt.event.messageId, type, data }),
+        body: JSON.stringify({ expectedMessageId: prompt.event.messageId, expectedStream: stream ?? undefined, type, data }),
       });
       setEvents((current) => current.filter((entry) => entry.id !== prompt.id));
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "The engine did not accept the response.");
+      if (record(record(reason)?.body)?.recovery === "taken_over") {
+        setEvents([]);
+        setStopped(reason instanceof Error ? reason.message : "Automatic recovery has stopped.");
+      } else {
+        needsResync.current = true;
+        setHasPolled(false);
+        setPollAttempt((value) => value + 1);
+      }
+    } finally {
+      actionPending.current = false;
+      setBusy(false);
+    }
+  };
+
+  const returnToSetup = () => {
+    syncGeneration.current += 1;
+    needsResync.current = true;
+    setGame(null);
+    setEvents([]);
+    setCursor(0);
+    setStream(null);
+    setStopped("");
+    setError("");
+    setPollError("");
+    setRecoveryAttempt((value) => value + 1);
+  };
+
+  const dismissInterruption = async (gameId: string) => {
+    setRecoveryError("");
+    try {
+      await request(`/api/play/games/${encodeURIComponent(gameId)}/interruption`, { method: "DELETE" });
+      setInterruptedGames((current) => current.filter((item) => item.gameId !== gameId));
+    } catch (reason) {
+      setRecoveryError(reason instanceof Error ? reason.message : "Could not dismiss the interruption notice.");
     }
   };
 
@@ -1002,7 +1094,6 @@ function AutomatedGame({ deckId, options, engineError }: { deckId: string; optio
     const card = cards.find((item) => cardObjectId(item) === id);
     return card ? cardName(card) : id;
   };
-  const over = events.some(({ event }) => event.objectId === game?.gameId && event.method === "GAME_OVER");
   const canChooseObject = (id: string | null): id is string =>
     ((prompt?.event.method === "GAME_SELECT" && !combatKind) || prompt?.event.method === "GAME_PLAY_MANA")
     && id !== null
@@ -1017,6 +1108,11 @@ function AutomatedGame({ deckId, options, engineError }: { deckId: string; optio
         {recoveryError && <p className="note warn" role="alert">{recoveryError} <button type="button" className="btn small" onClick={() => setRecoveryAttempt((value) => value + 1)}>Retry active games</button></p>}
         {activeGames?.map(({ gameId }) => <button key={gameId} type="button" className="btn" disabled={busy}
           onClick={() => void resume(gameId)}>Resume engine game {gameId}</button>)}
+        {interruptedGames.map((item) => <section className="play-player" key={item.gameId}>
+          <b>Interrupted engine game {item.gameId}</b>
+          <span>Server restarted at {item.interruptedAt} UTC. This game cannot be restored; no win or loss was recorded.</span>
+          <button type="button" className="btn small" onClick={() => void dismissInterruption(item.gameId)}>Dismiss interruption notice</button>
+        </section>)}
         <div className="play-toolbar">
           <label>Game type <select value={gameType} onChange={(event) => setGameType(event.target.value)}>
             {gameTypes.map(({ name }) => <option key={name} value={name}>{name}</option>)}
@@ -1033,8 +1129,18 @@ function AutomatedGame({ deckId, options, engineError }: { deckId: string; optio
       {game && <>
         <div className="play-toolbar">
           <b>{game.gameId}</b>
-          <span className="badge">{over ? "Game ended" : pollError ? "Connection unavailable" : hasPolled ? "Connected" : "Connecting"}</span>
+          <span className="badge" role="status">{stopped ? "Recovery stopped" : over ? "Game ended" : pollError ? "Connection unavailable" : hasPolled ? "Connected" : "Resynchronizing"}</span>
+          {!over && !stopped && <button type="button" className="btn small" disabled={busy} onClick={() => {
+            needsResync.current = true;
+            syncGeneration.current += 1;
+            setHasPolled(false);
+            setPollAttempt((value) => value + 1);
+          }}>Retry connection</button>}
+          <button type="button" className="btn small" disabled={busy} onClick={returnToSetup}>Return to Play setup</button>
         </div>
+        {stopped ? <p className="note warn" role="alert">{stopped}</p> : <>
+        {!over && (!hasPolled || pollError) && <p className="note">Game controls are disabled until fresh authorized state is synchronized. The board may show the last received state.</p>}
+        <fieldset className="play-engine-controls" disabled={busy || !hasPolled || !!pollError || over}>
         {(turn !== null || phase || step || activePlayer || priorityPlayer) && <div className="play-toolbar" aria-label="Game progress">
           {turn !== null && <span>Turn {turn}</span>}
           {phase && <span>Phase: {phase}</span>}
@@ -1193,6 +1299,8 @@ function AutomatedGame({ deckId, options, engineError }: { deckId: string; optio
               ? "Some choices for this prompt may not be available in the workspace yet."
               : "This prompt requires an engine response format not available in the workspace yet."}</p>}
         </section>}
+        </fieldset>
+        </>}
       </>}
       {error && <p className="note warn" role="alert">{error}</p>}
       {pollError && !over && <p className="note warn" role="alert">{pollError} Retrying game updates.</p>}

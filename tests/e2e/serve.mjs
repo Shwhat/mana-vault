@@ -2,6 +2,7 @@
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { connect, createServer } from "node:net";
 import { DatabaseSync } from "node:sqlite";
 import { fileURLToPath } from "node:url";
 import { buildApp } from "../../apps/server/dist/app.js";
@@ -92,16 +93,54 @@ const notesFetcher = async (url) => {
   if (url === "https://example.test/pics/elf.png") return { url, type: "image/png", bytes: PNG };
   throw new Error("The site was not found");
 };
+let playmatUrl = process.env.MANAVAULT_PLAYMAT_URL;
+let playProxy;
+let playOffline = false;
+const playSockets = new Set();
+if (playmatUrl && process.env.MANAVAULT_PLAYMAT_RECONNECT_TEST === "1") {
+  const target = new URL(playmatUrl);
+  if (target.protocol !== "ws:") throw new Error("The private engine outage test requires a ws URL.");
+  playProxy = createServer((client) => {
+    if (playOffline) { client.destroy(); return; }
+    const upstream = connect(Number(target.port || 80), target.hostname);
+    for (const socket of [client, upstream]) {
+      playSockets.add(socket);
+      socket.on("close", () => playSockets.delete(socket));
+      socket.on("error", (error) => console.error("Private engine test proxy failed:", error.message));
+    }
+    client.pipe(upstream);
+    upstream.pipe(client);
+  });
+  await new Promise((resolve, reject) => {
+    playProxy.once("error", reject);
+    playProxy.listen(0, "127.0.0.1", resolve);
+  });
+  playmatUrl = `ws://127.0.0.1:${playProxy.address().port}${target.pathname}`;
+}
 const app = await buildApp(database, webRoot, undefined, () => false, {
   passwordIterations: 1000, addressAttemptLimit: 10_000, version: "test", fetcher, pictureRetryDelay: 0, pictureDownloads: false, settingsEnv: { forced: {}, locks: {} },
   notesFetcher,
-  ...(process.env.MANAVAULT_PLAYMAT_URL ? {
+  ...(playmatUrl ? {
     playmat: {
-      url: process.env.MANAVAULT_PLAYMAT_URL,
+      url: playmatUrl,
       timeoutMs: Number(process.env.MANAVAULT_PLAYMAT_TIMEOUT_MS ?? 15_000),
     },
   } : {}),
 });
+if (playProxy) {
+  app.post("/api/test/play-transport", async (request, reply) => {
+    if (!request.user?.id) return reply.code(401).send({ error: "Sign in to control the private test transport." });
+    const mode = request.body?.mode;
+    if (!["offline", "online"].includes(mode)) return reply.code(400).send({ error: "Choose a valid test transport mode." });
+    playOffline = mode === "offline";
+    if (playOffline) for (const socket of playSockets) socket.destroy();
+    return { mode };
+  });
+  app.addHook("onClose", async () => {
+    for (const socket of playSockets) socket.destroy();
+    await new Promise((resolve, reject) => playProxy.close((error) => error ? reject(error) : resolve()));
+  });
+}
 // 0.20.0: MTGJSON's named products of Limited Edition Alpha, with a decklist already downloaded for Landing Party
 const sealed = database.prepare("INSERT INTO sealed_products (id, set_code, name, short_name, category, subtype, product, card_count, deck_name, deck_code) VALUES (?, 'lea', ?, ?, ?, ?, ?, ?, ?, ?)");
 sealed.run("p-landing", "Alpha Commander Deck - Landing Party", "Landing Party", "deck", "commander", "commander_deck", 100, "Landing Party", "LEA");

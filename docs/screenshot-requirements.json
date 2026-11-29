@@ -17,6 +17,10 @@
     "0.60.0": {
       "reason": "Manual games offer standalone battlefield untapping and token removal; public boards offer a name filter with match counts.",
       "screenshots": ["play-manual-cleanup", "play-public-filter"]
+    },
+    "0.61.0": {
+      "reason": "Native engine games disable stale controls during outages and show account-private restart interruption notices.",
+      "screenshots": ["play-engine-recovery", "play-engine-interruption"]
     }
   },
   "items": [
@@ -131,6 +135,22 @@
       "title": "Public player-board filtering",
       "capture": "Public boards filtered by a sample card name with zone match counts and the Clear public filter button; include an expanded public graveyard.",
       "file": "docs/assets/screenshots/play-public-filter.png"
+    },
+    {
+      "id": "play-engine-recovery",
+      "group": "Play workspace",
+      "priority": "High",
+      "title": "Engine outage and resynchronization",
+      "capture": "Native Engine AI showing Connection unavailable, disabled game controls and Retry connection; use sample game data.",
+      "file": "docs/assets/screenshots/play-engine-recovery.png"
+    },
+    {
+      "id": "play-engine-interruption",
+      "group": "Play workspace",
+      "priority": "High",
+      "title": "Engine server-restart interruption",
+      "capture": "Phone Play setup with a sample interrupted engine game, the restart limitation and Dismiss interruption notice.",
+      "file": "docs/assets/screenshots/play-engine-interruption.png"
     },
     {
       "id": "play-ai",
