@@ -26,7 +26,10 @@ const cards = [
   ["serra", "o-serra", "Serra Angel", "{3}{W}{W}", 5, "Creature - Angel", "Flying, vigilance", "W", "lea", "Limited Edition Alpha", "39", "uncommon", "1993-08-05", "Douglas Shuler"],
   ["atraxa", "o-atraxa", "Atraxa, Praetors' Voice", "{G}{W}{U}{B}", 4, "Legendary Creature - Phyrexian Angel Horror", "Flying, vigilance, deathtouch, lifelink\nAt the beginning of your end step, proliferate.", "WUBG", "c16", "Commander 2016", "28", "mythic", "2016-11-11", "Victor Adame Minguez"],
   ...(process.env.MANAVAULT_PLAYMAT_URL
-    ? [["mountain-m21", "o-mountain", "Mountain", "", 0, "Basic Land - Mountain", "{T}: Add {R}.", "R", "m21", "Core Set 2021", "269", "basic", "2020-07-03", "John Avon"]]
+    ? [
+      ["mountain-m21", "o-mountain", "Mountain", "", 0, "Basic Land - Mountain", "{T}: Add {R}.", "R", "m21", "Core Set 2021", "269", "basic", "2020-07-03", "John Avon"],
+      ["gut-shot-nph", "o-gut-shot", "Gut Shot", "{R/P}", 1, "Instant", "Gut Shot deals 1 damage to any target.", "R", "nph", "New Phyrexia", "86", "uncommon", "2011-05-13", "Alan Pollack"],
+    ]
     : []),
 ];
 // USD regular, USD foil, USD etched, EUR regular, EUR foil; Sol Ring has no price; Shivan Dragon is also printed as "Shivan the Mighty"

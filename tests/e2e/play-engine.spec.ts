@@ -736,6 +736,88 @@ test("plays a saved-deck engine game through the native Play UI", async ({ page 
   }
 });
 
+test("casts and resolves a targeted spell in the real engine through the native Play UI", async ({ page }) => {
+  test.skip(!process.env.MANAVAULT_PLAYMAT_URL, "requires the private Playmat integration service");
+  test.setTimeout(180_000);
+  const username = await signUp(page, "playspell");
+  const created = await page.request.post("/api/decks", {
+    headers: { "x-mana-vault": "1" },
+    data: { name: "Engine spell acceptance deck", format: "modern" },
+  });
+  expect(created.status()).toBe(201);
+  const deckId = String((await created.json()).id);
+
+  try {
+    const added = await page.request.post(`/api/decks/${deckId}/cards`, {
+      headers: { "x-mana-vault": "1" },
+      data: { cardId: "gut-shot-nph", zone: "main", quantity: 40 },
+    });
+    expect(added.status()).toBe(201);
+    await page.reload();
+    await page.locator("#modetabs .mtab", { hasText: "Play" }).click();
+    await page.getByLabel("Saved deck").selectOption(deckId);
+    await page.getByLabel("Game type").selectOption("Two Player Duel");
+    await page.getByLabel("Deck format").selectOption("Constructed - Freeform");
+    await page.getByRole("button", { name: "Start against AI" }).click();
+
+    const prompt = page.locator(".play-prompt");
+    const player = page.locator(".play-player").filter({ has: page.getByText(username, { exact: true }) });
+    await expect(prompt).toBeVisible({ timeout: 60_000 });
+    let cast = false;
+    let paidLife = false;
+    let selectedTarget = false;
+    let initialLife: number | null = null;
+    for (let responses = 0; responses < 30; responses += 1) {
+      const graveyard = player.locator("details").filter({ has: page.getByText(/^Graveyard \(/) });
+      if (cast && paidLife && selectedTarget && await graveyard.count() && (await graveyard.textContent())?.includes("Gut Shot")) break;
+      const messageId = await prompt.getAttribute("data-message-id");
+      if (!messageId) throw new Error("The engine did not provide an active spell prompt.");
+      const keep = prompt.getByRole("button", { name: "Keep", exact: true });
+      const play = page.getByRole("button", { name: "Play Gut Shot" }).first();
+      const pass = prompt.getByRole("button", { name: "Pass priority", exact: true });
+      if (await keep.isVisible()) {
+        await keep.click();
+      } else if (await prompt.getAttribute("data-web-prompt") === "startingPlayer") {
+        await prompt.getByRole("button", { name: username, exact: true }).click();
+      } else if (!cast && await play.isVisible()) {
+        const text = await player.locator("span").first().textContent();
+        const life = text?.match(/^Life (\d+)/);
+        if (!life) throw new Error(`The engine did not provide the player's life total: ${text}`);
+        initialLife = Number(life[1]);
+        cast = true;
+        await play.click();
+      } else if (cast && !paidLife && /Pay 2 life instead of/i.test(await prompt.textContent() ?? "")) {
+        paidLife = true;
+        await prompt.getByRole("button", { name: "Yes", exact: true }).click();
+      } else if (cast && !selectedTarget && await prompt.getByRole("button", { name: username, exact: true }).isVisible()) {
+        selectedTarget = true;
+        await prompt.getByRole("button", { name: username, exact: true }).click();
+      } else if (await pass.isVisible()) {
+        await pass.click();
+      } else {
+        throw new Error(`Unsupported engine spell prompt: ${await prompt.textContent()}`);
+      }
+      await expect(prompt).not.toHaveAttribute("data-message-id", messageId, { timeout: 30_000 });
+      await expect(prompt).toBeVisible({ timeout: 30_000 });
+    }
+
+    expect(cast).toBe(true);
+    expect(paidLife).toBe(true);
+    expect(selectedTarget).toBe(true);
+    expect(initialLife).not.toBeNull();
+    await expect(player.locator("details").filter({ has: page.getByText(/^Graveyard \(/) })).toContainText("Gut Shot");
+    const result = await player.locator("span").first().textContent();
+    const finalLife = result?.match(/^Life (\d+)/);
+    if (!finalLife || initialLife === null) throw new Error(`The engine did not provide the resolved life total: ${result}`);
+    expect(Number(finalLife[1])).toBe(initialLife - 3);
+    await page.getByRole("button", { name: "Concede" }).click();
+    await expect(page.locator("#view-play .play-toolbar").first()).toContainText("Game ended", { timeout: 60_000 });
+  } finally {
+    const deleted = await page.request.delete(`/api/decks/${deckId}`, { headers: { "x-mana-vault": "1" } });
+    expect(deleted.status()).toBe(200);
+  }
+});
+
 test("finishes a real engine game without conceding through the native Play UI", async ({ page }) => {
   test.skip(!process.env.MANAVAULT_PLAYMAT_URL, "requires the private Playmat integration service");
   test.setTimeout(300_000);
