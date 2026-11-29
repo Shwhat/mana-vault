@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState, type DragEvent, type FormEvent, type ReactNode } from "react";
 import { request } from "../api";
 import { Icon } from "../icons";
+import { CardFrame } from "../components/CardFrame";
 import {
   addManualToken, attachManualCard, canAttachManualCard, changeManualCounter, changeManualTotal, copyManualCard, drawManualCards, moveManualCard,
   nextManualTurn, playManualCard, shuffleManualLibrary, startManualGame, toggleManualTap, type ManualCard, type ManualGame, type ManualZone,
@@ -123,6 +124,30 @@ function cardPicture(card: Pick<ManualCard, "name" | "imageUrl" | "custom" | "to
   return card.imageUrl
     ? <img src={card.imageUrl} alt={card.name} draggable={false} />
     : <span className="playcardname">{card.name}{card.custom && <small>Custom</small>}{card.token && <small>Token</small>}</span>;
+}
+
+function PublicManualCards({ title, cards, attachmentName }: {
+  title: string;
+  cards: readonly ManualCard[];
+  attachmentName: (id: string) => string;
+}) {
+  return <section className="play-public-zone" aria-label={title}>
+    <h4>{title} ({cards.length})</h4>
+    {!cards.length && <p className="note">Empty</p>}
+    <div className="play-card-row">{cards.map((card) => <article className={`play-card play-public-card${card.tapped ? " tapped" : ""}`} key={card.id}>
+      <CardFrame section="deck" pieces={{}} picture={<div className="pocket">
+        {!card.faceDown && card.imageUrl
+          ? <img src={card.imageUrl} alt={card.name} loading="lazy" draggable={false} />
+          : <span className="pocketname">{card.faceDown ? "Face down" : card.name}</span>}
+      </div>} />
+      <div className="play-card-actions">{card.tapped ? "Tapped · " : ""}{card.faceDown ? "Face down" : card.name}
+        {Object.entries(card.counters).map(([name, count]) => ` · ${name}: ${count}`)}
+        {card.attachedTo && ` · Attached to ${attachmentName(card.attachedTo)}`}
+        {!card.faceDown && card.token && <span className="badge">Token</span>}
+        {!card.faceDown && card.custom && <span className="badge">Custom</span>}
+      </div>
+    </article>)}</div>
+  </section>;
 }
 
 const MANUAL_COUNTERS = ["+1/+1", "-1/-1", "loyalty", "charge", "custom"] as const;
@@ -402,6 +427,7 @@ function ManualTable({ deckId }: { deckId: string }) {
   const [libraryError, setLibraryError] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [boardSeat, setBoardSeat] = useState("all");
 
   const copyInviteCode = async (code: string) => {
     try {
@@ -446,6 +472,7 @@ function ManualTable({ deckId }: { deckId: string }) {
     setShowLibrary(false);
     setLibraryQuery("");
     setLibrary(null);
+    setBoardSeat("all");
   }, [table?.id]);
 
   useEffect(() => {
@@ -641,8 +668,17 @@ function ManualTable({ deckId }: { deckId: string }) {
         {table.status === "active" && <>
           {table.role === "spectator" && <p className="note">You are watching this table. Spectators cannot change the game.</p>}
           {table.lastRandom && <p role="status">Result {table.lastRandom.number}: Seat {table.lastRandom.seat + 1} ({table.players.find((player) => player.seat === table.lastRandom?.seat)?.name}) {table.lastRandom.kind === "coin" ? "flipped a coin" : `rolled ${table.lastRandom.kind}`}: {table.lastRandom.value}</p>}
-          <div className="play-player-row">
-            {table.players.map((player) => <section className="play-player" key={player.seat}>
+          <div className="play-toolbar">
+            <label>Player boards <select aria-label="Player boards" value={boardSeat} onChange={(event) => {
+              const seat = event.target.value;
+              if (seat === "all" || table.players.some((player) => String(player.seat) === seat)) setBoardSeat(seat);
+            }}>
+              <option value="all">All players</option>
+              {table.players.map((player) => <option key={player.seat} value={player.seat}>Seat {player.seat + 1}: {player.name}</option>)}
+            </select></label>
+          </div>
+          <div className="play-player-row" aria-label="Public player boards">
+            {table.players.filter((player) => boardSeat === "all" || String(player.seat) === boardSeat).map((player) => <section className="play-player" key={player.seat} aria-label={`Seat ${player.seat + 1}: ${player.name}`}>
               <b>{player.name}{player.seat === table.activeSeat ? " · Active" : ""}{player.conceded ? " · Conceded" : player.lost ? " · Reported loss" : ""}</b>
               <span>Life {player.life} · Poison {player.poison} · Energy {player.energy} · Hand {player.handCount} · Library {player.libraryCount}</span>
               {Object.entries(player.commanderDamage).map(([from, amount]) => <span key={from}>Commander damage from seat {Number(from) + 1}: {amount}</span>)}
@@ -653,11 +689,12 @@ function ManualTable({ deckId }: { deckId: string }) {
                   disabled={pendingBottom || (player.commanderDamage[String(own.seat)] ?? 0) <= 0}
                   onClick={() => void act({ type: "commanderDamage", targetSeat: player.seat, delta: -1 })}>- Commander damage</button>
               </div>}
-              <div className="play-card-row">{player.command.map((card) => <div className="engine-card" key={card.id}>{card.name}</div>)}
-                {player.battlefield.map((card) => <div className="engine-card" key={card.id}>{card.tapped ? "Tapped · " : ""}{card.name}
-                  {Object.entries(card.counters).map(([name, count]) => ` · ${name}: ${count}`)}{card.attachedTo && ` · Attached to ${attachmentName(card.attachedTo)}`}</div>)}</div>
-              <span>Graveyard: {player.graveyard.length ? player.graveyard.map((card) => card.name).join(", ") : "Empty"}</span>
-              <span>Exile: {player.exile.length ? player.exile.map((card) => card.name).join(", ") : "Empty"}</span>
+              <PublicManualCards title="Command zone" cards={player.command} attachmentName={attachmentName} />
+              <PublicManualCards title="Battlefield" cards={player.battlefield} attachmentName={attachmentName} />
+              {(["graveyard", "exile"] as const).map((zone) => <details key={zone}>
+                <summary>{zone === "graveyard" ? "Graveyard" : "Exile"} ({player[zone].length})</summary>
+                <PublicManualCards title={zone === "graveyard" ? "Graveyard" : "Exile"} cards={player[zone]} attachmentName={attachmentName} />
+              </details>)}
             </section>)}
           </div>
           {own && !own.conceded && !own.lost && <>
