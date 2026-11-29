@@ -862,6 +862,7 @@ button.tag.badge{border:0;cursor:pointer;font:inherit;font-size:10.5px}
 .play-panel>h2{margin:4px 0 8px;font-size:17px}
 .play-panel>p{max-width:800px}
 .play-toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0}
+.play-invite-code{user-select:text}
 .play-toolbar .phpos{margin-left:auto}
 .play-totals{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:12px 0;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--panel)}
 .play-totals>span{display:flex;align-items:center;gap:6px}

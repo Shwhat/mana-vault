@@ -154,6 +154,41 @@ test("manual game history shows player-reported results and the saved deck snaps
   }
 });
 
+test("the host can select and copy a manual table invitation", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await signUp(page, "playinvite");
+  const deckId = await createCommanderDeck(page, "Invite Commander deck", "sol-ring");
+  await page.reload();
+  await page.locator("#modetabs .mtab", { hasText: "Play" }).click();
+  await page.getByLabel("Saved deck").selectOption(deckId);
+  await page.getByRole("tab", { name: "Multiplayer table" }).click();
+  await page.getByRole("button", { name: "Create two-player table" }).click();
+  const displayedCode = page.locator(".play-invite-code");
+  await expect(displayedCode).toBeVisible();
+  const inviteCode = await displayedCode.innerText();
+  await expect(displayedCode).toHaveCSS("user-select", "text");
+  await displayedCode.dblclick();
+  expect(await page.evaluate(() => window.getSelection()?.toString())).toBe(inviteCode);
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.getByRole("tab", { name: "Multiplayer table" }).click();
+  await expect(displayedCode).toHaveText(inviteCode);
+  await page.getByRole("button", { name: "Copy invite code" }).click();
+  await expect(page.getByText("Invite code copied", { exact: true })).toBeVisible();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(inviteCode);
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText: () => Promise.reject(new Error("Denied")) } });
+  });
+  await page.getByRole("button", { name: "Copy invite code" }).click();
+  await expect(page.getByText("Could not copy the invite code. Select it to copy manually.", { exact: true })).toBeVisible();
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, "clipboard", { configurable: true, value: undefined });
+  });
+  await page.getByRole("button", { name: "Copy invite code" }).click();
+  await expect(page.getByText("Could not copy the invite code. Select it to copy manually.", { exact: true })).toBeVisible();
+  await expect(displayedCode).toHaveText(inviteCode);
+});
+
 test("private manual Commander table plays shared cards without exposing opponents' hands", async ({ browser, page }) => {
   await page.setViewportSize({ width: 1440, height: 1400 });
   const otherContext = await browser.newContext();
@@ -179,12 +214,12 @@ test("private manual Commander table plays shared cards without exposing opponen
     const codeText = await page.getByText(/Invite code:/).textContent();
     const inviteCode = codeText?.replace("Invite code:", "").trim();
     if (!inviteCode) throw new Error("The new table did not display an invitation code.");
-
     await otherPage.locator("#modetabs .mtab", { hasText: "Play" }).click();
     await otherPage.getByLabel("Saved deck").selectOption(guestDeck);
     await otherPage.getByRole("tab", { name: "Multiplayer table" }).click();
     await otherPage.getByLabel("Invitation code").fill(inviteCode);
     await otherPage.getByRole("button", { name: "Join table" }).click();
+    await expect(otherPage.getByRole("button", { name: "Copy invite code" })).toHaveCount(0);
     await expect(page.getByRole("button", { name: "Start game" })).toBeEnabled();
     await page.getByRole("button", { name: "Start game" }).click();
 
@@ -210,6 +245,7 @@ test("private manual Commander table plays shared cards without exposing opponen
     await spectatorPage.getByLabel("Watch with code").fill(inviteCode);
     await spectatorPage.getByRole("button", { name: "Watch table" }).click();
     await expect(spectatorPage.getByText("You are watching this table. Spectators cannot change the game.")).toBeVisible();
+    await expect(spectatorPage.getByRole("button", { name: "Copy invite code" })).toHaveCount(0);
     await expect(spectatorPage.locator(".play-zone").filter({ has: spectatorPage.locator("h3", { hasText: "Hand" }) })).toHaveCount(0);
     await expect(spectatorPage.getByRole("button", { name: "Draw" })).toHaveCount(0);
     await expect(spectatorPage.getByRole("button", { name: "Search library" })).toHaveCount(0);

@@ -391,6 +391,7 @@ function ManualHistory({ deckId }: { deckId: string }) {
 }
 
 function ManualTable({ deckId }: { deckId: string }) {
+  const { flash } = useApp();
   const [table, setTable] = useState<SharedTable | null>(null);
   const [joinCode, setJoinCode] = useState("");
   const [watchCode, setWatchCode] = useState("");
@@ -401,6 +402,15 @@ function ManualTable({ deckId }: { deckId: string }) {
   const [libraryError, setLibraryError] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+
+  const copyInviteCode = async (code: string) => {
+    try {
+      await navigator.clipboard.writeText(code);
+      flash("Invite code copied");
+    } catch {
+      flash("Could not copy the invite code. Select it to copy manually.", "err");
+    }
+  };
 
   const refresh = async (id: string) => {
     const result = await request<{ table: SharedTable }>(`/api/play/manual/tables/${encodeURIComponent(id)}`);
@@ -558,6 +568,7 @@ function ManualTable({ deckId }: { deckId: string }) {
   };
 
   const own = table?.players.find((player) => player.hand !== undefined);
+  const inviteCode = table?.inviteCode;
   const pendingBottom = (own?.opening?.bottom ?? 0) > 0;
   const battlefield = table?.players.flatMap((player) => player.battlefield.map((card) => ({ card, player }))) ?? [];
   const attachmentName = (id: string) => {
@@ -605,7 +616,10 @@ function ManualTable({ deckId }: { deckId: string }) {
       {table && <>
         <div className="play-toolbar">
           <b>{table.status === "active" ? `Turn ${table.turn}` : table.status === "closed" ? "Game ended" : "Waiting for players"}</b>
-          {table.inviteCode && <span className="badge">Invite code: {table.inviteCode}</span>}
+          {inviteCode && <>
+            <span className="badge">Invite code: <span className="play-invite-code">{inviteCode}</span></span>
+            <button type="button" className="btn small" onClick={() => void copyInviteCode(inviteCode)}>Copy invite code</button>
+          </>}
           {table.status === "waiting" && table.inviteCode && <button type="button" className="btn small primary" onClick={() => void start()}
             disabled={table.players.length !== table.playerLimit}>Start game</button>}
           {table.inviteCode && <button type="button" className="btn small" onClick={() => void close()}>Close table</button>}
