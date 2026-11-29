@@ -809,7 +809,7 @@ test("casts and resolves a targeted spell in the real engine through the native 
     const result = await player.locator("span").first().textContent();
     const finalLife = result?.match(/^Life (\d+)/);
     if (!finalLife || initialLife === null) throw new Error(`The engine did not provide the resolved life total: ${result}`);
-    expect(Number(finalLife[1])).toBeLessThanOrEqual(initialLife - 3);
+    expect(Number(finalLife[1])).toBe(initialLife - 3);
     await page.getByRole("button", { name: "Concede" }).click();
     await expect(page.locator("#view-play .play-toolbar").first()).toContainText("Game ended", { timeout: 60_000 });
   } finally {

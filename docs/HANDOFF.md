@@ -3,7 +3,7 @@
 ## 0.57.1 (2026-11-28): Engine spell acceptance
 
 - Add an isolated real-engine browser scenario using a 40-card Freeform deck of Gut Shot to exercise casting, choosing a player target, paying life and observing the resolved spell. This does not cover ordinary mana payment, combat, all prompts or production deployment.
-- `PW_CHANNEL=chrome npm run test:all` passed locally: 444 server tests, 79 web tests, six shared-package tests, three guide tests and 136 browser tests; four optional server and three real-engine browser tests were skipped. The first isolated CI attempt exposed a test locator error before the spell was cast; its correction and delivery remain pending.
+- `PW_CHANNEL=chrome npm run test:all` passed locally: 444 server tests, 79 web tests, six shared-package tests, three guide tests and 136 browser tests; four optional server and three real-engine browser tests were skipped. The private-engine workflow passed on commit `bcf035a49850cec388e4c5ef930ea2001148f00b` after correcting a test locator. A stricter life-total assertion and final delivery remain pending.
 
 ## 0.57.0 (2026-11-28): Physical Library
 
