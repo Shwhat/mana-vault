@@ -4,10 +4,10 @@
 
 - Replace Library text-only cards with shared CardFrame pictures, standard pips and Grid/Binder/List styles. Grid sizing is shared with Collection and Search; phone and desktop keep separate layout choices.
 - Library roles are movable/hidden Card layout bubbles, with a new Library section and migration that preserves existing placements. Classification and location editing use the standard dialog; inventory, sharing and Android safeguards remain unchanged.
-- Scope custom-dialog completion to the original dialog so a late Library save cannot close a newly opened Card layout editor. The regression failed against the previous built UI, then all 13 focused Library/shared-layout browser tests passed after the fix.
+- Scope custom-dialog completion to the original dialog so a late Library save cannot close a newly opened Card layout editor. Notify rejected saves after their editor was dismissed. Both regressions failed against earlier built UIs, then all 14 focused Library/shared-layout browser cases passed.
 - Add `docs/tab-implementation-guide.md` as the design contract for future tabs and update affected About pages, Capabilities, README and the Physical Library guide.
-- Focused layout migration and all six Library browser cases passed. Full 0.57.4 validation passed with 444 server, 80 web, six shared-package, three wiki and 138 browser tests; four optional server and four real-engine browser cases skipped locally. All three PR workflows passed before a concurrent README-only main update was integrated; the resulting documentation passed release static checks. The existing Vite bundle-size warning remains. Final-head CI and exact-commit server/Android delivery results are tracked in PR #72.
-- Version 0.57.4 follows the concurrent 0.57.2 engine-test release in PR #70 and avoids 0.57.3 reserved by the draft combat-test PR #71. Library delivery is tracked in PR #72.
+- Focused layout migration and all seven Library browser cases passed. Full 0.57.4 validation passed with 444 server, 80 web, six shared-package, three wiki and 139 browser tests; four optional server and four real-engine browser cases skipped locally before integrating PR #71. The existing Vite bundle-size warning remains. Final integrated validation, final-head CI and exact-commit server/Android delivery results are tracked in PR #72.
+- Version 0.57.4 follows the concurrent engine-test releases 0.57.2 in PR #70 and 0.57.3 in PR #71. Library delivery is tracked in PR #72.
 
 ## 0.57.2 (2026-11-28): Engine mana acceptance
 

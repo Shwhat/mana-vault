@@ -201,14 +201,23 @@ function EntryEditor({ entry, collection, onSaved }: { entry: LibraryEntry; coll
   const [locations, setLocations] = useState<Array<{ label: string; quantity: string }>>(entry.library.locations.map((place) => ({ label: place.label, quantity: String(place.quantity) })));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const mounted = useRef(true);
+  useEffect(() => {
+    mounted.current = true;
+    return () => { mounted.current = false; };
+  }, []);
   const effective = automatic
     ? roleIds({ ...entry, library: { ...entry.library, classification: { ...original, roles: null } } })
     : roles;
   const run = async (apply: () => Promise<void>) => {
     setBusy(true); setError("");
     try { await apply(); await onSaved(); store.flash("Library entry saved"); }
-    catch (reason) { setError(reason instanceof Error ? reason.message : "Could not save Library entry."); }
-    finally { setBusy(false); }
+    catch (reason) {
+      const message = reason instanceof Error ? reason.message : "Could not save Library entry.";
+      if (mounted.current) setError(message);
+      else store.flash(message);
+    }
+    finally { if (mounted.current) setBusy(false); }
   };
   const saveClassification = () => run(async () => {
     const classification: Omit<LibraryClassification, "revision"> = {

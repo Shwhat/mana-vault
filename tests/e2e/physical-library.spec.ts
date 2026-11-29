@@ -172,33 +172,39 @@ test("Library uses shared card pictures and movable role bubbles in grid, binder
   await page.unrouteAll({ behavior: "wait" });
 });
 
-test("a completed Library save does not close a subsequently opened Card layout dialog", async ({ page }) => {
-  await signUp(page, "libdialog");
-  const main = (await (await page.request.get("/api/collections")).json())[0].id;
-  await page.request.post(`/api/collections/${main}/cards`, { headers, data: { cardId: "sol-ring", quantity: 1 } });
-  await modeTab(page, "Library");
-  await page.locator("#view-library").getByRole("button", { name: "Edit catalog entry", exact: true }).click();
-  const editor = page.locator("dialog#dlg .library-editor");
-  await editor.getByLabel("Use automatic role suggestions", { exact: true }).uncheck();
-  let release!: () => void;
-  const hold = new Promise<void>((resolve) => { release = resolve; });
-  await page.route("**/library/classification", async (route) => { await hold; await route.continue(); });
-  try {
-    const saving = page.waitForRequest((request) => request.url().endsWith("/library/classification"));
-    await editor.getByRole("button", { name: "Save classifications", exact: true }).click();
-    await saving;
-    await page.keyboard.press("Escape");
-    await menu(page, "View", "Card layout...");
-    const layout = page.locator("dialog#dlg .cleditor");
-    await expect(layout).toBeVisible();
-    release();
-    await expect(page.getByText("Library entry saved", { exact: true })).toBeVisible();
-    await expect(layout).toBeVisible();
-  } finally {
-    release();
-    await page.unrouteAll({ behavior: "wait" });
-  }
-});
+for (const rejected of [false, true]) {
+  test(`a ${rejected ? "rejected" : "completed"} Library save notifies without closing a subsequently opened Card layout dialog`, async ({ page }) => {
+    await signUp(page, `libdialog${rejected}`);
+    const main = (await (await page.request.get("/api/collections")).json())[0].id;
+    await page.request.post(`/api/collections/${main}/cards`, { headers, data: { cardId: "sol-ring", quantity: 1 } });
+    await modeTab(page, "Library");
+    await page.locator("#view-library").getByRole("button", { name: "Edit catalog entry", exact: true }).click();
+    const editor = page.locator("dialog#dlg .library-editor");
+    await editor.getByLabel("Use automatic role suggestions", { exact: true }).uncheck();
+    let release!: () => void;
+    const hold = new Promise<void>((resolve) => { release = resolve; });
+    await page.route("**/library/classification", async (route) => {
+      await hold;
+      if (rejected) await route.fulfill({ status: 409, contentType: "application/json", body: JSON.stringify({ error: "Library save rejected" }) });
+      else await route.continue();
+    });
+    try {
+      const saving = page.waitForRequest((request) => request.url().endsWith("/library/classification"));
+      await editor.getByRole("button", { name: "Save classifications", exact: true }).click();
+      await saving;
+      await page.keyboard.press("Escape");
+      await menu(page, "View", "Card layout...");
+      const layout = page.locator("dialog#dlg .cleditor");
+      await expect(layout).toBeVisible();
+      release();
+      await expect(page.getByText(rejected ? "Library save rejected" : "Library entry saved", { exact: true })).toBeVisible();
+      await expect(layout).toBeVisible();
+    } finally {
+      release();
+      await page.unrouteAll({ behavior: "wait" });
+    }
+  });
+}
 
 test("owner-controlled sharing updates collaborators and revocation removes private locations", async ({ page, browser }) => {
   await signUp(page, "libowner");

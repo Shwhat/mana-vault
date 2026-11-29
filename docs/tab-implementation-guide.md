@@ -77,6 +77,7 @@ Card layout applies to picture views; List keeps role bubbles in row metadata.
   on revocation. Explain when an access refresh closes an unsaved editor.
 - Scope asynchronous dialog completion to its original editor. A late save must
   not close another dialog the person opened after dismissing that editor.
+  Report write failures through a notification if their editor was dismissed.
 - Follow existing kept-scroll/pagination patterns where appropriate. Bound large
   renders; reset or clamp pages after filtering so valid results remain reachable.
 - Explicitly choose Android caching/queueing behavior. A connection-only operation
