@@ -1,9 +1,14 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { request } from "../api";
-import { confirmDialog } from "../components/Dialog";
+import { closeDialog, confirmDialog, customDialog } from "../components/Dialog";
+import { CardFrame } from "../components/CardFrame";
+import { cardGridColumns, LayoutRows, OptionsButton } from "../components/Options";
+import { CountPip, FinishPip, PricePip } from "../components/CardMarks";
+import { ManaCost } from "../components/GroupedList";
+import { Thumb } from "./Views";
 import { choices, Picker } from "../components/Picker";
 import { useApp } from "../store";
-import { conditionName, finishLabel, languageName } from "../types";
+import { conditionName, copyPrice, finishLabel, languageName } from "../types";
 import { finishName } from "../components/CardMarks";
 import { entryKey } from "../library-state";
 import {
@@ -20,11 +25,12 @@ export function PhysicalLibraryView() {
   const [error, setError] = useState("");
   const [filters, setFilters] = useState<LibraryFilters>(EMPTY_LIBRARY_FILTERS);
   const [limit, setLimit] = useState(60);
-  const [selected, setSelected] = useState<string | null>(null);
+  const [page, setPage] = useState(0);
+  const layout = store.phone ? store.prefs.libraryLayoutPhone : store.prefs.libraryLayout;
   const [settings, setSettings] = useState(false);
   const [notice, setNotice] = useState("");
   const editing = useRef(false);
-  editing.current = selected !== null || settings;
+  editing.current = settings;
   const generation = useRef(0);
   const reload = useCallback(async () => {
     const current = ++generation.current;
@@ -41,8 +47,9 @@ export function PhysicalLibraryView() {
   useEffect(() => {
     void reload();
     const changed = () => {
-      if (editing.current) setNotice("Library data changed or access was refreshed. Unsaved editors were closed; reopen them to review and reapply your changes.");
-      setSelected(null);
+      const entryEditor = document.querySelector("dialog#dlg .library-editor");
+      if (editing.current || entryEditor) setNotice("Library data changed or access was refreshed. Unsaved editors were closed; reopen them to review and reapply your changes.");
+      if (entryEditor) closeDialog();
       setData(null);
       void reload();
     };
@@ -55,6 +62,7 @@ export function PhysicalLibraryView() {
       document.removeEventListener("visibilitychange", visible);
     };
   }, [reload]);
+  useEffect(() => { setPage(0); setLimit(60); }, [filters, layout]);
   const collections = data?.collections ?? [];
   const collectionMap = useMemo(() => new Map(collections.map((collection) => [collection.id, collection])), [data]);
   const taxonomy = collections.find((collection) => collection.id === filters.collection)?.taxonomy ?? defaultTaxonomy();
@@ -66,7 +74,14 @@ export function PhysicalLibraryView() {
     return codeA.localeCompare(codeB) || a.name.localeCompare(b.name) || a.collection_name.localeCompare(b.collection_name);
   }), [data, filters, store.prefs.libraryMode, collectionMap]);
   const setFilter = (key: keyof LibraryFilters, value: string) => {
-    setFilters((current) => ({ ...current, [key]: value })); setLimit(60); setSelected(null);
+    setFilters((current) => ({ ...current, [key]: value })); setLimit(60);
+  };
+  const pages = Math.max(1, Math.ceil(entries.length / 9));
+  const currentPage = Math.min(page, pages - 1);
+  const shown = layout === "binder" ? entries.slice(currentPage * 9, currentPage * 9 + 9) : entries.slice(0, limit);
+  const edit = (entry: LibraryEntry, collection: LibraryCollection) => {
+    customDialog(`Library entry: ${entry.name}`, (close) => <EntryEditor entry={entry} collection={collection}
+      onSaved={async () => { close(); await reload(); }} />, 620, "Close");
   };
   const pick = (label: string, key: keyof LibraryFilters, options: Array<[string, string]>) => (
     <label>{label}<Picker label={label} value={filters[key]} options={choices(options)} onChange={(value) => setFilter(key, value)} /></label>
@@ -76,7 +91,12 @@ export function PhysicalLibraryView() {
       <header className="library-head">
         <h2>Physical Library</h2>
         <button type="button" className="btn" aria-expanded={settings} onClick={() => setSettings(!settings)}>Library settings</button>
-        <button type="button" className="btn" onClick={() => { setSelected(null); void reload(); }}>Refresh Library</button>
+        <button type="button" className="btn" onClick={() => void reload()}>Refresh Library</button>
+        <OptionsButton title="Library options">
+          <LayoutRows name="Library cards" layout={layout} size={store.prefs.librarySize}
+            onLayout={(value) => store.setPrefs(store.phone ? { libraryLayoutPhone: value } : { libraryLayout: value })}
+            onSize={(librarySize) => store.setPrefs({ librarySize })} />
+        </OptionsButton>
       </header>
       <p className="note">Browse owned cards across your collections. Filing codes are suggestions, not proof of a physical location. Wishlists are excluded.</p>
       {notice && <p role="status" className="note">{notice} <button type="button" className="btn small" onClick={() => setNotice("")}>Dismiss Library notice</button></p>}
@@ -96,44 +116,76 @@ export function PhysicalLibraryView() {
       {!data && !error && <p role="status">Loading Library...</p>}
       {data && <p role="status">{entries.reduce((total, entry) => total + entry.quantity, 0).toLocaleString()} copies in {entries.length.toLocaleString()} inventory rows</p>}
       {data && entries.length === 0 && <p>No cards match. Add cards to a collection or clear the Library filters.</p>}
-      <div className="library-catalog">
-        {entries.slice(0, limit).map((entry) => {
+      <div className={layout === "list" ? "list library-catalog" : layout === "binder" ? "binderarea" : "gridwrap"}>
+      <div className={layout === "list" ? "library-list" : layout === "binder" ? "binder library-catalog" : `cardgrid library-catalog size-${store.prefs.librarySize}`}
+        style={layout === "grid" ? { gridTemplateColumns: cardGridColumns(store.prefs.librarySize, store.phone) } : undefined}
+        role="listbox" aria-label="Physical Library cards">
+        {shown.map((entry) => {
           const collection = collectionMap.get(entry.collection_id);
           if (!collection) return null;
           const key = entryKey(entry);
           const code = filingCode(entry, collection, store.prefs.libraryMode);
           const effective = roleIds(entry);
           const roles = orderedTaxonomy(collection.taxonomy).filter((node) => effective.includes(node.id)).map((node) => node.id);
+          const badges = store.prefs.libraryMode !== "ccnc" && <div className="library-roles">
+            <span className="badge">{entry.library.classification.roles === null ? "Suggested roles (unverified): " : "Saved roles: "}</span>
+            {roles.length ? roles.map((id) => {
+              const node = collection.taxonomy.find((item) => item.id === id);
+              return <button type="button" className="badge tag" key={id} title={node?.label}
+                onClick={(event) => { event.stopPropagation(); setFilter("role", id); }}>{node?.code} {node?.label}</button>;
+            }) : <span className="badge">Unclassified</span>}
+          </div>;
+          const buttons = <div className="resbtns">
+            {collection.canEdit ? <button type="button" className="btn small" onClick={() => edit(entry, collection)}>Edit catalog entry</button>
+              : <span className="note">The owner has not shared Library data.</span>}
+            {store.deck && <button type="button" className="btn small" onClick={() => void store.addToDeck(entry.id, entry.name, undefined, { finish: finishName(entry.foil) })}>Add to {store.deck.name}</button>}
+          </div>;
+          const summary = <div className="rowsub library-summary">
+            <span>{entry.collection_name} | {entry.set_code.toUpperCase()} #{entry.collector_number}</span>
+            <span>Suggested filing: {code ?? "Unclassified / metadata unavailable"}</span>
+            {store.prefs.libraryTracking && <div className="library-locations">
+              <b>Recorded locations</b>
+              {entry.library.locations.map((place) => <span key={place.label}>{place.label}: {place.quantity}</span>)}
+              <span>Unallocated: {entry.quantity - entry.library.locations.reduce((total, place) => total + place.quantity, 0)}</span>
+            </div>}
+            {!!entry.decks?.length && <span>Linked decks: {entry.decks.map((deck) => `${deck.name} (${deck.quantity})`).join(", ")}. Links do not move physical cards.</span>}
+          </div>;
+          const picture = <button type="button" className="pocket" aria-label={entry.name}
+            title={`${entry.name}, ${entry.set_name} ${entry.collector_number}, ${entry.collection_name}`}
+            onClick={() => store.setCardPage(entry.id)}>
+            {entry.image_url ? <img src={entry.image_url} alt={entry.name} loading="lazy" draggable={false} /> : <span className="pocketname">{entry.name}</span>}
+          </button>;
+          const finish = <><FinishPip finish={entry.foil} promoTypes={entry.promo_types} />
+            {entry.condition !== "NM" && <span className="badge" title={conditionName(entry.condition)}>{entry.condition}</span>}
+            {entry.language !== "en" && <span className="badge" title={languageName(entry.language)}>{entry.language.toUpperCase()}</span>}
+            {entry.proxy && <span className="badge proxy">Proxy</span>}</>;
           return (
             <article key={key} className="library-card">
-              <div className="library-address"><b>Suggested filing: {code ?? "Unclassified / metadata unavailable"}</b><span>{entry.quantity} {entry.quantity === 1 ? "copy" : "copies"}</span></div>
-              <h3><button type="button" className="tag" onClick={() => store.setCardPage(entry.id)}>{entry.name}</button></h3>
-              <p>{entry.collection_name} | {entry.set_name} #{entry.collector_number} | {finishLabel(entry.foil, entry.promo_types)} | {conditionName(entry.condition)}, {languageName(entry.language)}{entry.proxy ? " | Proxy" : ""}</p>
-              <p>{entry.type_line} | Mana value: {entry.mana_value ?? "unknown"}</p>
-              {store.prefs.libraryMode !== "ccnc" && <p className="library-roles">
-                <span>{entry.library.classification.roles === null ? "Suggested roles (unverified): " : "Saved roles: "}</span>
-                {roles.length ? roles.map((id) => {
-                  const node = collection.taxonomy.find((item) => item.id === id);
-                  return <button type="button" className="badge tag" key={id} onClick={() => setFilter("role", id)}>{node?.code} {node?.label}</button>;
-                }) : "Unclassified"}
-              </p>}
-              {store.prefs.libraryTracking && <div className="library-locations">
-                <b>Recorded locations</b>
-                {entry.library.locations.map((place) => <span key={place.label}>{place.label}: {place.quantity}</span>)}
-                <span>Unallocated: {entry.quantity - entry.library.locations.reduce((total, place) => total + place.quantity, 0)}</span>
-              </div>}
-              {!!entry.decks?.length && <p>Linked decks: {entry.decks.map((deck) => `${deck.name} (${deck.quantity})`).join(", ")}. Links do not move physical cards.</p>}
-              <div className="library-buttons">
-                {collection.canEdit ? <button type="button" className="btn" aria-expanded={selected === key} onClick={() => setSelected(selected === key ? null : key)}>Edit catalog entry</button>
-                  : <span className="note">The owner has not shared Library data.</span>}
-                {store.deck && <button type="button" className="btn" onClick={() => void store.addToDeck(entry.id, entry.name, undefined, { finish: finishName(entry.foil) })}>Add to {store.deck.name}</button>}
-              </div>
-              {selected === key && collection.canEdit && <EntryEditor key={`${key}:${entry.library.revision}:${entry.library.classification.revision}`} entry={entry} collection={collection} onSaved={async () => { setSelected(null); await reload(); }} />}
+              {layout === "list" ? <div className="row">
+                <button type="button" className="tag" aria-label={entry.name} onClick={() => store.setCardPage(entry.id)}><Thumb url={entry.image_url} /></button>
+                <div className="rowmain">
+                  <div className="rowtitle"><b>{entry.name}</b><ManaCost cost={entry.mana_cost} />{finish}<CountPip count={entry.quantity} /></div>
+                  <div className="rowsub">{entry.type_line} | {finishLabel(entry.foil, entry.promo_types)} | {conditionName(entry.condition)}, {languageName(entry.language)}</div>
+                  {badges}{summary}
+                </div>
+                {buttons}
+              </div> : <CardFrame section="library" className="stackcell" picture={picture} after={summary} pieces={{
+                count: <CountPip count={entry.quantity} />, finish,
+                marks: entry.custom ? <span className="badge custom">Custom</span> : null,
+                price: <PricePip price={copyPrice(entry, store.prefs.currency)} />, roles: badges, buttons,
+              }} />}
             </article>
           );
         })}
+        {layout === "binder" && Array.from({ length: 9 - shown.length }, (_, index) => <div key={`empty-${index}`} className="pocket emptypocket" aria-hidden="true" />)}
       </div>
-      {entries.length > limit && <button type="button" className="btn" onClick={() => setLimit(limit + 60)}>Show more catalog cards</button>}
+      </div>
+      {layout === "binder" && <div className="binderpager">
+        <button type="button" className="btn small" disabled={currentPage === 0} onClick={() => setPage(currentPage - 1)}>Previous page</button>
+        <span>Page {currentPage + 1} of {pages}</span>
+        <button type="button" className="btn small" disabled={currentPage >= pages - 1} onClick={() => setPage(currentPage + 1)}>Next page</button>
+      </div>}
+      {layout !== "binder" && entries.length > limit && <button type="button" className="btn" onClick={() => setLimit(limit + 60)}>Show more catalog cards</button>}
     </section>
   );
 }
@@ -149,14 +201,23 @@ function EntryEditor({ entry, collection, onSaved }: { entry: LibraryEntry; coll
   const [locations, setLocations] = useState<Array<{ label: string; quantity: string }>>(entry.library.locations.map((place) => ({ label: place.label, quantity: String(place.quantity) })));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const mounted = useRef(true);
+  useEffect(() => {
+    mounted.current = true;
+    return () => { mounted.current = false; };
+  }, []);
   const effective = automatic
     ? roleIds({ ...entry, library: { ...entry.library, classification: { ...original, roles: null } } })
     : roles;
   const run = async (apply: () => Promise<void>) => {
     setBusy(true); setError("");
     try { await apply(); await onSaved(); store.flash("Library entry saved"); }
-    catch (reason) { setError(reason instanceof Error ? reason.message : "Could not save Library entry."); }
-    finally { setBusy(false); }
+    catch (reason) {
+      const message = reason instanceof Error ? reason.message : "Could not save Library entry.";
+      if (mounted.current) setError(message);
+      else store.flash(message);
+    }
+    finally { if (mounted.current) setBusy(false); }
   };
   const saveClassification = () => run(async () => {
     const classification: Omit<LibraryClassification, "revision"> = {

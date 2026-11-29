@@ -57,6 +57,12 @@ export function Segments<T extends string>({ label, value, options, onChange }: 
 export const LAYOUTS: Array<[CollectionLayout, string]> = [["grid", "Grid"], ["binder", "Binder"], ["list", "List"]];
 export const SIZES: Array<[GridSize, string]> = [["s", "Small"], ["m", "Medium"], ["l", "Large"]];
 
+export function cardGridColumns(size: GridSize, phone: boolean): string {
+  const widths: Record<GridSize, number> = { s: 120, m: 170, l: 240 };
+  const columns: Record<GridSize, number> = { s: 4, m: 3, l: 2 };
+  return phone ? `repeat(${columns[size]}, minmax(0, 1fr))` : `repeat(auto-fill, minmax(${widths[size]}px, 1fr))`;
+}
+
 /** Layout and card size rows for an Options panel. */
 export function LayoutRows({ layout, size, onLayout, onSize, name }: {
   layout: CollectionLayout; size: GridSize; onLayout: (value: CollectionLayout) => void; onSize: (value: GridSize) => void; name: string;

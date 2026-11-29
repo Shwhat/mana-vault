@@ -34,9 +34,10 @@ The server maintains a local card catalog, collection and deck data in SQLite, w
 
 ## Recent updates
 
-**Highlights through v0.57.2 (November 28, 2026)**
+**Highlights through v0.57.4 (November 28, 2026)**
 
 - **Physical Library (0.57.0):** organize owned cards using Decimal, CCNC or Hybrid filing, customize role and category codes, and optionally track actual physical locations.
+- **Shared Library cards (0.57.4):** use standard Grid/Binder/List card views and move or hide role bubbles through Card layout.
 - **Play workspace (0.30.0 and later):** offline manual solo, private two- and four-player Commander tables, invited spectators, optional Playmat Engine AI and expanded tabletop controls.
 - **Manual game history (0.49.0-0.52.0):** review player-reported outcomes, authorized deck snapshots, start and closure times, and elapsed duration when available.
 - **Engine AI (0.53.0-0.57.2):** resume active games after reload, view engine-provided zones and player totals, and add isolated real-engine acceptance scenarios for targeted spells and mana payments. Full combat, wider prompt coverage and production deployment remain unverified.
@@ -49,7 +50,7 @@ See the [complete release notes](https://github.com/Shwhat/mana-vault/wiki/relea
 | Feature | What you can do |
 | --- | --- |
 | **Collection management** | Organize binders, boxes and wishlists; track exact printings, finishes, conditions, languages, proxies and set completion. |
-| **Physical Library** | Browse accessible owned-card collections, assign roles, customize Decimal/CCNC/Hybrid filing suggestions and track actual copy locations with owner-controlled sharing. |
+| **Physical Library** | Browse owned collections in shared Grid/Binder/List card views with Decimal, CCNC or Hybrid filing suggestions, movable role bubbles, custom taxonomy order/codes and optional actual locations with owner-controlled sharing. Android Library requests require a connection. |
 | **Advanced card search** | Use supported Scryfall-style syntax locally or Scryfall online search, plus art and Oracle tags, pricing, card text and ownership filters. Browse grid, binder or list layouts. |
 | **Deck builder** | Build decks, link owned copies, identify missing cards, check format rules, view statistics and playtest opening hands. |
 | **Play workspace** | Test saved decks offline solo, host private manual Commander games for two or four players, invite spectators, review manual game history, or use optional Playmat Engine AI. |
@@ -82,6 +83,7 @@ Organize physical inventory without replacing your collections or changing saved
 | **Hybrid** | Decimal roles alongside CCNC filing suggestions; the default method. |
 
 - Search accessible owned inventory by card, rules text, set or recorded location. Wishlists are excluded and proxies are marked.
+- Browse standard card pictures in Grid, nine-pocket Binder pages or List rows. Move or hide role bubbles in picture views through **View > Card layout...**.
 - Edit role suggestions and customize category and role display order independently of physical filing codes. Code changes are previewed and validated, with stable role identities retained.
 - Optionally record quantities at actual physical locations separately from suggested filing addresses. Changing classifications never silently moves recorded locations.
 - Collection owners control sharing of private classifications, taxonomy and locations with collaborators. Owned Library data is included in backups.
@@ -306,6 +308,7 @@ Use **Administration → Storage and backups** to schedule and restore server ba
 | [Releases](https://github.com/Shwhat/mana-vault/releases) | Available Android APKs |
 | [Issues](https://github.com/Shwhat/mana-vault/issues) | Bug reports and feature requests |
 | [Project handoff](docs/HANDOFF.md) | Code map and development information |
+| [Tab implementation guide](docs/tab-implementation-guide.md) | Shared card design, controls, layout migrations and acceptance checklist for new tabs |
 
 The full guide is also available inside the application under **Help → About Mana Vault**.
 

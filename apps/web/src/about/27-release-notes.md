@@ -2,6 +2,13 @@
 
 The installed version is shown at the top of the in-app guide.
 
+## 0.57.4 (2026-11-28): Shared Library card design
+
+- Use standard card pictures and Grid, Binder and List layouts in Library instead of text-only catalog cards.
+- Move or hide role bubbles in Card layout, with a Library section, safe saved-layout migration and preserved classification/location data.
+- Use the standard editing dialog for Library classifications and allocations; add a reusable tab implementation/design guide in docs.
+- Keep a newly opened dialog intact when an earlier Library save finishes, and notify about rejected saves even if their editor was closed.
+
 ## 0.57.3 (2026-11-28): Engine combat acceptance
 
 - Add a private real-engine browser scenario for a creature attack and combat resolution. Broader combat interactions and production engine deployment remain unverified.
