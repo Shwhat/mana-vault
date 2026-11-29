@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   addManualToken, attachManualCard, changeManualCounter, changeManualTotal, copyManualCard, drawManualCards, moveManualCard,
-  nextManualTurn, playManualCard, shuffleManualLibrary, startManualGame, toggleManualTap,
+  nextManualTurn, playManualCard, removeManualToken, shuffleManualLibrary, startManualGame, toggleManualTap, untapManualBattlefield,
 } from "./manual-play";
 
 const cards = [
@@ -10,6 +10,35 @@ const cards = [
 ];
 
 describe("offline manual play", () => {
+  it("untaps the battlefield without changing turn, counters or face-down state", () => {
+    const game = startManualGame(cards, 0, () => 0.5);
+    const played = playManualCard(game, game.hand[0]!.id);
+    const id = played.battlefield[0]!.id;
+    const tapped = toggleManualTap(changeManualCounter(played, id, "charge", 1), id);
+    const faceDown = moveManualCard(tapped, id, "battlefield", "battlefield", { faceDown: true });
+    const untapped = untapManualBattlefield(faceDown);
+    expect(untapped.battlefield[0]).toMatchObject({ tapped: false, faceDown: true, counters: { charge: 1 } });
+    expect(untapped.turn).toBe(faceDown.turn);
+    expect(faceDown.battlefield[0]?.tapped).toBe(true);
+  });
+
+  it("removes only tokens and copies and clears their attachments without mutating earlier state", () => {
+    const game = startManualGame(cards, 0, () => 0.5);
+    const played = playManualCard(game, game.hand[0]!.id);
+    const token = addManualToken(played, "Wolf");
+    const id = token.battlefield[1]!.id;
+    const attached = attachManualCard(token, token.battlefield[0]!.id, id);
+    const removed = removeManualToken(attached, id, "battlefield");
+    expect(removed.battlefield).toHaveLength(1);
+    expect(removed.battlefield[0]?.attachedTo).toBeUndefined();
+    expect(attached.battlefield[0]?.attachedTo).toBe(id);
+    expect(removeManualToken(attached, attached.battlefield[0]!.id, "battlefield")).toBe(attached);
+    expect(removeManualToken(attached, "missing", "battlefield")).toBe(attached);
+    const library = moveManualCard(token, id, "battlefield", "library");
+    expect(removeManualToken(library, id, "library").library.some((card) => card.id === id)).toBe(false);
+    const copied = copyManualCard(played, played.battlefield[0]!.id);
+    expect(removeManualToken(copied, copied.battlefield[1]!.id, "battlefield").battlefield).toEqual(played.battlefield);
+  });
   it("deals a seven-card hand, keeps commanders separate, and never mutates the deck", () => {
     const game = startManualGame(cards, 0, () => 0.5);
     expect(game.hand).toHaveLength(7);

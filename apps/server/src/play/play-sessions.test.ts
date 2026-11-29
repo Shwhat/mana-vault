@@ -585,6 +585,55 @@ describe("authenticated Playmat sessions", () => {
     expect(drewBlue.statusCode).toBe(200);
     expect(drewBlue.json().table.players[1].hand.at(-1).id).toBe(blueId);
     let revision = drewBlue.json().table.revision;
+    const cleanupAction = async (action: Record<string, unknown>, cookie = firstCookie, status = 200) => {
+      const response = await app.inject({
+        method: "POST", url: actionsUrl, headers: { ...guard, cookie },
+        payload: { revision, action },
+      });
+      expect(response.statusCode).toBe(status);
+      if (status === 200) revision = response.json().table.revision;
+      return response.json().table;
+    };
+    const withToken = await cleanupAction({ type: "token", name: "Cleanup token" });
+    const tokenId = withToken.players[0].battlefield.at(-1).id;
+    const withOther = await cleanupAction({ type: "token", name: "Attached token" }, secondCookie);
+    const otherTokenId = withOther.players[1].battlefield.at(-1).id;
+    await cleanupAction({ type: "attach", cardId: otherTokenId, targetId: tokenId }, secondCookie);
+    await cleanupAction({ type: "tap", cardId: otherTokenId }, secondCookie);
+    await cleanupAction({ type: "tap", cardId: tokenId });
+    await cleanupAction({ type: "counter", cardId: tokenId, counter: "charge", delta: 1 });
+    const hiddenToken = await cleanupAction({ type: "faceDown", cardId: tokenId });
+    const untapped = await cleanupAction({ type: "untapAll", seat: 1 });
+    expect(untapped.activeSeat).toBe(hiddenToken.activeSeat);
+    expect(untapped.turn).toBe(hiddenToken.turn);
+    expect(untapped.players[0].battlefield.every((card: { tapped: boolean }) => !card.tapped)).toBe(true);
+    expect(untapped.players[0].battlefield.at(-1)).toMatchObject({ faceDown: true, counters: { charge: 1 } });
+    expect(untapped.players[1].battlefield.at(-1).tapped).toBe(true);
+    await cleanupAction({ type: "untapAll" }, thirdCookie, 404);
+    expect((await app.inject({
+      method: "POST", url: actionsUrl, headers: { ...guard, cookie: firstCookie },
+      payload: { revision: revision - 1, action: { type: "untapAll" } },
+    })).statusCode).toBe(409);
+    await cleanupAction({ type: "removeToken", cardId: tokenId, from: "battlefield" }, secondCookie, 400);
+    await cleanupAction({ type: "removeToken", cardId: blueId, from: "hand" }, secondCookie, 400);
+    await cleanupAction({ type: "removeToken", cardId: tokenId, from: "invalid" }, firstCookie, 400);
+    await cleanupAction({ type: "removeToken", cardId: tokenId, from: "battlefield" }, thirdCookie, 404);
+    const copy = await cleanupAction({ type: "copy", cardId: tokenId });
+    const copyId = copy.players[0].battlefield.at(-1).id;
+    const removed = await cleanupAction({ type: "removeToken", cardId: tokenId, from: "battlefield" });
+    expect(removed.players[0].battlefield.some((card: { id: string }) => card.id === tokenId)).toBe(false);
+    expect(removed.players[1].battlefield.at(-1).attachedTo).toBeUndefined();
+    await cleanupAction({ type: "removeToken", cardId: tokenId, from: "battlefield" }, firstCookie, 400);
+    for (const zone of ["graveyard", "exile", "library"]) {
+      await cleanupAction({ type: "move", cardId: copyId, from: zone === "graveyard" ? "battlefield" : zone === "exile" ? "graveyard" : "exile", to: zone });
+    }
+    await cleanupAction({ type: "removeToken", cardId: copyId, from: "library" });
+    await cleanupAction({ type: "removeToken", cardId: otherTokenId, from: "battlefield" }, secondCookie);
+    const observer = (await app.inject({
+      method: "GET", url: `/api/play/manual/tables/${waitingTable.id}`, headers: { cookie: thirdCookie },
+    })).json().table;
+    expect(JSON.stringify(observer)).not.toContain("Cleanup token");
+    expect(JSON.stringify(observer)).not.toContain("Red Hidden Card");
     for (const [index, kind] of (["d6", "d20", "coin"] as const).entries()) {
       const rolled = await app.inject({
         method: "POST", url: actionsUrl, headers: { ...guard, cookie: firstCookie },

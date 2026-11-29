@@ -1,5 +1,11 @@
 # Mana Vault handoff
 
+## 0.60.0 (2026-11-29): Manual table cleanup and filtering
+
+- Batch standalone own-battlefield untapping, removal of owned tokens and copies in manual zones with cross-player attachment cleanup, and public-board name filtering with counts/clear controls. Ordinary deck cards cannot be removed. Removal is immediate with no undo; saved decks and collections are unchanged.
+- Multiplayer actions retain account ownership, spectator rejection and revision conflict checks. Public filtering is local, retained through polling, and matches face-down cards only by the generic label, never private identities. Engine acceptance and production deployment remain unfinished.
+- Focused helper/type/server and affected browser validation passed, covering solo/multiplayer cleanup, ownership, cross-player attachment cleanup, spectator/public filtering, zone counts, hidden cards, polling and phone operation. `PW_CHANNEL=chrome npm run test:all` passed with 444 server, 83 web, six shared-package, three guide and 141 browser tests; four optional server and five real-engine browser cases were skipped locally. Screenshot generator tests/check, static/version tests and diff checks passed. New screenshots are registered but not captured. The existing Vite chunk-size warning remains. PR and exact-commit server/Android delivery are pending and will be recorded on the PR after verification.
+
 ## 0.59.0 (2026-11-29): Shared Play boards
 
 - Batch three manual multiplayer improvements: public command-zone/battlefield pictures, expandable public graveyards/exile, and all-player/single-seat focus controls. Spectators use the same read-only overview. Face-down cards stay anonymous there; owner controls still identify them.

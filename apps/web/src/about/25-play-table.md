@@ -22,6 +22,8 @@ In manual solo and multiplayer games, use the **Drag** area on your own cards to
 
 On your battlefield cards, choose +1/+1, -1/-1, loyalty, charge or custom counters and add or remove them. Multiplayer boards show counters to players and spectators, including on face-down cards without revealing their identities. Counter totals can range from 0 to 999.
 
+Use **Untap all** in manual solo or multiplayer to untap only your battlefield without advancing the turn. Counters, attachments and face-down status are unchanged. Use **Remove token** on your tokens and copies in any manual zone, including library search, to remove them from the game; attachments pointing to the removed token are cleared, even on another player's battlefield. Ordinary deck cards cannot be removed this way. Token removal is immediate and has no undo. These actions do not update the saved deck or collection.
+
 Players can add or remove their own energy counters, from 0 to 999. Multiplayer energy totals are visible to players and spectators and persist when a player reloads. Existing active tables start at zero; players must adjust totals themselves.
 
 ## Manual solo
@@ -39,6 +41,8 @@ Each player sees their own hand, public battlefield and graveyard zones, and the
 The shared player boards show command-zone and battlefield card pictures when available, with names for cards without pictures, tapped status, counters and attachments. Face-down cards have no picture or identity in this overview; the owner's private controls still identify their own cards. Expand **Graveyard** or **Exile** on a board to browse its public cards. These public cards are read-only; use your own zone controls to move your cards.
 
 Use **Player boards** to switch between **All players** and one seat, including on a phone. This changes only your view, not the game or other players' screens. The selection stays while updates arrive, but resets when you reopen Play or switch tables. Spectators have the same public browsing and focus controls, without access to hands or libraries.
+
+Use **Filter public cards** to search names in the displayed command zones, battlefields, graveyards and exile. Matching ignores capitalization and surrounding spaces, shows matched counts alongside total zone counts, and does not change any cards. Face-down cards match only **Face down** in this overview, including for their owner. Hands, libraries and your separate action controls are not filtered. **Clear public filter** restores all public cards. The filter stays during table updates and resets when you reopen Play or switch tables.
 
 Add or remove commander damage attributed to your seat on an opponent's board to correct the tracked total. The table does not calculate commander damage or losses automatically.
 

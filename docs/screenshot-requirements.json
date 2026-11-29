@@ -13,6 +13,10 @@
     "0.59.0": {
       "reason": "Public multiplayer boards now show card pictures, expandable public zones and single-seat focus.",
       "screenshots": ["play-public-boards", "play-player-focus"]
+    },
+    "0.60.0": {
+      "reason": "Manual games offer standalone battlefield untapping and token removal; public boards offer a name filter with match counts.",
+      "screenshots": ["play-manual-cleanup", "play-public-filter"]
     }
   },
   "items": [
@@ -111,6 +115,22 @@
       "title": "Phone player-board focus",
       "capture": "Phone Play table focused on one seat with the Player boards selector and public card pictures.",
       "file": "docs/assets/screenshots/play-player-focus.png"
+    },
+    {
+      "id": "play-manual-cleanup",
+      "group": "Play workspace",
+      "priority": "High",
+      "title": "Manual battlefield cleanup",
+      "capture": "Manual Play with a tapped card, the Untap all button and an owned token with Remove token; use sample data.",
+      "file": "docs/assets/screenshots/play-manual-cleanup.png"
+    },
+    {
+      "id": "play-public-filter",
+      "group": "Play workspace",
+      "priority": "High",
+      "title": "Public player-board filtering",
+      "capture": "Public boards filtered by a sample card name with zone match counts and the Clear public filter button; include an expanded public graveyard.",
+      "file": "docs/assets/screenshots/play-public-filter.png"
     },
     {
       "id": "play-ai",

@@ -359,6 +359,19 @@ function applyAction(state: GameState, actorId: number, action: unknown): string
     const card = player.battlefield.find((item) => item.id === action.cardId);
     if (!card) return "Choose one of your battlefield cards.";
     card.tapped = !card.tapped;
+  } else if (type === "untapAll") {
+    for (const card of player.battlefield) card.tapped = false;
+  } else if (type === "removeToken") {
+    const from = action.from;
+    if (!ZONES.includes(from as Zone)) return "Choose a valid zone for your token.";
+    const cards = player[from as Zone];
+    const index = cards.findIndex((card) => card.id === action.cardId && card.token);
+    if (index < 0) return "Choose one of your tokens or copies.";
+    const [removed] = cards.splice(index, 1);
+    if (!removed) return "Choose one of your tokens or copies.";
+    for (const card of state.players.flatMap((item) => item.battlefield)) {
+      if (card.attachedTo === removed.id) delete card.attachedTo;
+    }
   } else if (type === "counter") {
     const card = player.battlefield.find((item) => item.id === action.cardId);
     const counter = typeof action.counter === "string" ? action.counter.trim().slice(0, 32) : "";

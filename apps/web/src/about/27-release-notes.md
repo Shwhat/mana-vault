@@ -2,6 +2,12 @@
 
 The installed version is shown at the top of the in-app guide.
 
+## 0.60.0 (2026-11-29): Manual table cleanup and filtering
+
+- Untap your entire battlefield in manual solo or multiplayer without changing the turn or other players' cards.
+- Remove your tokens and battlefield copies from manual zones. Removing a token clears attachments to it, including other players' attachments; ordinary deck cards cannot be removed this way. Removal has no undo.
+- Filter the shared public boards by card name on desktop or phone, with match counts and a clear button. Face-down cards match only "Face down", never their hidden names. Filtering is local and does not search hands or libraries.
+
 ## 0.59.0 (2026-11-29): Shared Play boards
 
 - Show public command-zone and battlefield card pictures with tapped status, counters and attachments.
