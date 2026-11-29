@@ -108,6 +108,8 @@ See the [Play table guide](https://github.com/Shwhat/mana-vault/wiki/play-table)
 
 ## Screenshots
 
+See the [live screenshot checklist](docs/SCREENSHOT-CHECKLIST.md) for views still needed on this front page.
+
 A look at the actual Mana Vault interface across desktop and Android. Select any screenshot to open the full-resolution image.
 
 ### Advanced card search and filters
@@ -307,6 +309,7 @@ Use **Administration → Storage and backups** to schedule and restore server ba
 | [Original technical reference](https://github.com/Shwhat/mana-vault/blob/4be2a97f0609f66beec7a928f69c5109c0ce16/README.md) | Archived v0.24.8 features, deployment, migration and Android builds |
 | [Releases](https://github.com/Shwhat/mana-vault/releases) | Available Android APKs |
 | [Issues](https://github.com/Shwhat/mana-vault/issues) | Bug reports and feature requests |
+| [Screenshot checklist](docs/SCREENSHOT-CHECKLIST.md) | Live backlog of missing screenshots and new release reviews |
 | [Project handoff](docs/HANDOFF.md) | Code map and development information |
 | [Tab implementation guide](docs/tab-implementation-guide.md) | Shared card design, controls, layout migrations and acceptance checklist for new tabs |
 

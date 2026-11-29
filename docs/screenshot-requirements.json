@@ -1,0 +1,359 @@
+{
+  "schemaVersion": 1,
+  "reviewedThrough": "0.57.4",
+  "releaseReviews": {},
+  "items": [
+    {
+      "id": "physical-library",
+      "group": "Physical Library",
+      "priority": "High",
+      "title": "Physical Library overview",
+      "capture": "Populated Library with standard card pictures, roles, filing suggestions and Grid layout.",
+      "file": "docs/assets/screenshots/physical-library.png"
+    },
+    {
+      "id": "library-settings",
+      "group": "Physical Library",
+      "priority": "High",
+      "title": "Library settings",
+      "capture": "Decimal, CCNC and Hybrid filing options.",
+      "file": "docs/assets/screenshots/library-settings.png"
+    },
+    {
+      "id": "library-taxonomy",
+      "group": "Physical Library",
+      "priority": "High",
+      "title": "Taxonomy customization",
+      "capture": "Category and role codes, ordering and classification.",
+      "file": "docs/assets/screenshots/library-taxonomy.png"
+    },
+    {
+      "id": "library-locations",
+      "group": "Physical Library",
+      "priority": "High",
+      "title": "Physical locations",
+      "capture": "Actual storage locations and allocated card quantities.",
+      "file": "docs/assets/screenshots/library-locations.png"
+    },
+    {
+      "id": "library-layouts",
+      "group": "Physical Library",
+      "priority": "High",
+      "title": "Library layout customization",
+      "capture": "Library Binder or List view and movable role bubbles in the Library Card layout settings.",
+      "file": "docs/assets/screenshots/library-layouts.png"
+    },
+    {
+      "id": "play-home",
+      "group": "Play workspace",
+      "priority": "High",
+      "title": "Play workspace home",
+      "capture": "Saved deck selection and all three gameplay modes.",
+      "file": "docs/assets/screenshots/play-home.png"
+    },
+    {
+      "id": "play-solo",
+      "group": "Play workspace",
+      "priority": "High",
+      "title": "Manual solo game",
+      "capture": "Populated battlefield, hand, library and player controls.",
+      "file": "docs/assets/screenshots/play-solo.png"
+    },
+    {
+      "id": "play-multiplayer",
+      "group": "Play workspace",
+      "priority": "High",
+      "title": "Four-player Commander game",
+      "capture": "Four occupied player seats with cards on the battlefield.",
+      "file": "docs/assets/screenshots/play-multiplayer.png"
+    },
+    {
+      "id": "play-ai",
+      "group": "Play workspace",
+      "priority": "High",
+      "title": "Engine AI game",
+      "capture": "Active game with phase, player totals, zones and a supported engine prompt.",
+      "file": "docs/assets/screenshots/play-ai.png"
+    },
+    {
+      "id": "play-history",
+      "group": "Play workspace",
+      "priority": "High",
+      "title": "Game history",
+      "capture": "Completed games, elapsed durations and deck results.",
+      "file": "docs/assets/screenshots/play-history.png"
+    },
+    {
+      "id": "play-spectator",
+      "group": "Play workspace",
+      "priority": "High",
+      "title": "Spectator mode",
+      "capture": "Public multiplayer battlefield from an invited spectator account.",
+      "file": "docs/assets/screenshots/play-spectator.png"
+    },
+    {
+      "id": "home",
+      "group": "Core app features",
+      "priority": "Medium",
+      "title": "Home dashboard",
+      "capture": "Recent collections, decks and trade activity.",
+      "file": "docs/assets/screenshots/home.png"
+    },
+    {
+      "id": "search-desktop",
+      "group": "Core app features",
+      "priority": "Medium",
+      "title": "Desktop card search",
+      "capture": "Full search workspace with populated results.",
+      "file": "docs/assets/screenshots/search-desktop.png"
+    },
+    {
+      "id": "deck-statistics",
+      "group": "Core app features",
+      "priority": "Medium",
+      "title": "Deck statistics",
+      "capture": "Mana curve, color distribution and card types.",
+      "file": "docs/assets/screenshots/deck-statistics.png"
+    },
+    {
+      "id": "deck-ownership",
+      "group": "Core app features",
+      "priority": "Medium",
+      "title": "Deck ownership",
+      "capture": "Owned and missing cards with collection links.",
+      "file": "docs/assets/screenshots/deck-ownership.png"
+    },
+    {
+      "id": "set-completion",
+      "group": "Core app features",
+      "priority": "Medium",
+      "title": "Set completion",
+      "capture": "Progress, owned cards and missing cards.",
+      "file": "docs/assets/screenshots/set-completion.png"
+    },
+    {
+      "id": "trade",
+      "group": "Core app features",
+      "priority": "Medium",
+      "title": "Trading workspace",
+      "capture": "Both sides of a populated trade with prices and balance.",
+      "file": "docs/assets/screenshots/trade.png"
+    },
+    {
+      "id": "trade-binder",
+      "group": "Core app features",
+      "priority": "Medium",
+      "title": "Trade binder",
+      "capture": "Cards available from another account.",
+      "file": "docs/assets/screenshots/trade-binder.png"
+    },
+    {
+      "id": "proxy-print",
+      "group": "Core app features",
+      "priority": "Medium",
+      "title": "Proxy printing",
+      "capture": "Print sheet preview and page configuration.",
+      "file": "docs/assets/screenshots/proxy-print.png"
+    },
+    {
+      "id": "purchases",
+      "group": "Core app features",
+      "priority": "Medium",
+      "title": "Purchase history",
+      "capture": "Purchases, sales and summary statistics.",
+      "file": "docs/assets/screenshots/purchases.png"
+    },
+    {
+      "id": "pack-opening",
+      "group": "Core app features",
+      "priority": "Medium",
+      "title": "Pack opening",
+      "capture": "Opened packs, pulled cards, cost and value.",
+      "file": "docs/assets/screenshots/pack-opening.png"
+    },
+    {
+      "id": "price-history",
+      "group": "Core app features",
+      "priority": "Medium",
+      "title": "Card price history",
+      "capture": "Historical prices across multiple stores.",
+      "file": "docs/assets/screenshots/price-history.png"
+    },
+    {
+      "id": "receipt-import",
+      "group": "Core app features",
+      "priority": "Medium",
+      "title": "Receipt recognition",
+      "capture": "Receipt import and matched cards or products (use a sample receipt).",
+      "file": "docs/assets/screenshots/receipt-import.png"
+    },
+    {
+      "id": "wiki-editor",
+      "group": "Core app features",
+      "priority": "Medium",
+      "title": "Wiki editor",
+      "capture": "A formatted deck guide with card links and images.",
+      "file": "docs/assets/screenshots/wiki-editor.png"
+    },
+    {
+      "id": "admin-database",
+      "group": "Administration and mobile",
+      "priority": "Lower",
+      "title": "Card database administration",
+      "capture": "Scryfall and MTGJSON download status.",
+      "file": "docs/assets/screenshots/admin-database.png"
+    },
+    {
+      "id": "admin-backup",
+      "group": "Administration and mobile",
+      "priority": "Lower",
+      "title": "Storage and backups",
+      "capture": "Scheduled backups and storage configuration (hide secrets and private paths).",
+      "file": "docs/assets/screenshots/admin-backup.png"
+    },
+    {
+      "id": "android-home",
+      "group": "Administration and mobile",
+      "priority": "Lower",
+      "title": "Android home screen",
+      "capture": "Mobile navigation and recent activity.",
+      "file": "docs/assets/screenshots/android-home.png"
+    },
+    {
+      "id": "android-library",
+      "group": "Administration and mobile",
+      "priority": "Lower",
+      "title": "Android Physical Library",
+      "capture": "Filing suggestions and physical inventory.",
+      "file": "docs/assets/screenshots/android-library.png"
+    },
+    {
+      "id": "android-deck",
+      "group": "Administration and mobile",
+      "priority": "Lower",
+      "title": "Android deck builder",
+      "capture": "Populated deck in the mobile layout.",
+      "file": "docs/assets/screenshots/android-deck.png"
+    },
+    {
+      "id": "android-play",
+      "group": "Administration and mobile",
+      "priority": "Lower",
+      "title": "Android Play workspace",
+      "capture": "Mobile gameplay controls.",
+      "file": "docs/assets/screenshots/android-play.png"
+    },
+    {
+      "id": "android-offline",
+      "group": "Administration and mobile",
+      "priority": "Lower",
+      "title": "Android offline mode",
+      "capture": "Offline status with accessible collection data.",
+      "file": "docs/assets/screenshots/android-offline.png"
+    },
+    {
+      "id": "light-theme",
+      "group": "Administration and mobile",
+      "priority": "Lower",
+      "title": "Light theme",
+      "capture": "A populated desktop workspace in light mode.",
+      "file": "docs/assets/screenshots/light-theme.png"
+    },
+    {
+      "id": "advanced-filters",
+      "group": "Previously showcased",
+      "priority": "Standard",
+      "title": "Advanced filters",
+      "capture": "Desktop advanced search filters.",
+      "file": "docs/assets/screenshots/advanced-filters.png"
+    },
+    {
+      "id": "android-mobile-search",
+      "group": "Previously showcased",
+      "priority": "Standard",
+      "title": "Android search",
+      "capture": "Mobile card search.",
+      "file": "docs/assets/screenshots/android-mobile-search.png"
+    },
+    {
+      "id": "collection-grid",
+      "group": "Previously showcased",
+      "priority": "Standard",
+      "title": "Collection grid",
+      "capture": "Populated collection grid.",
+      "file": "docs/assets/screenshots/collection-grid.png"
+    },
+    {
+      "id": "collection-binder",
+      "group": "Previously showcased",
+      "priority": "Standard",
+      "title": "Collection binder",
+      "capture": "Nine-card binder view.",
+      "file": "docs/assets/screenshots/collection-binder.png"
+    },
+    {
+      "id": "card-layout",
+      "group": "Previously showcased",
+      "priority": "Standard",
+      "title": "Card layout",
+      "capture": "Card display customization.",
+      "file": "docs/assets/screenshots/card-layout.png"
+    },
+    {
+      "id": "deck-builder",
+      "group": "Previously showcased",
+      "priority": "Standard",
+      "title": "Deck builder",
+      "capture": "Desktop deck-building workspace.",
+      "file": "docs/assets/screenshots/deck-builder.png"
+    },
+    {
+      "id": "preconstructed-decks",
+      "group": "Previously showcased",
+      "priority": "Standard",
+      "title": "Preconstructed decks",
+      "capture": "Precon selector.",
+      "file": "docs/assets/screenshots/preconstructed-decks.png"
+    },
+    {
+      "id": "android-scan-camera",
+      "group": "Previously showcased",
+      "priority": "Standard",
+      "title": "Android live scanner",
+      "capture": "Live card scanning.",
+      "file": "docs/assets/screenshots/android-scan-camera.png"
+    },
+    {
+      "id": "android-scan-results",
+      "group": "Previously showcased",
+      "priority": "Standard",
+      "title": "Android scan results",
+      "capture": "Scanned-card batch review.",
+      "file": "docs/assets/screenshots/android-scan-results.png"
+    },
+    {
+      "id": "card-maker",
+      "group": "Previously showcased",
+      "priority": "Standard",
+      "title": "Custom card maker",
+      "capture": "Live card design preview.",
+      "file": "docs/assets/screenshots/card-maker.png"
+    },
+    {
+      "id": "custom-sets",
+      "group": "Previously showcased",
+      "priority": "Standard",
+      "title": "Custom sets",
+      "capture": "Set editor and symbols.",
+      "file": "docs/assets/screenshots/custom-sets.png"
+    },
+    {
+      "id": "integrated-wiki",
+      "group": "Previously showcased",
+      "priority": "Standard",
+      "title": "Integrated wiki",
+      "capture": "Wiki navigation and content.",
+      "file": "docs/assets/screenshots/integrated-wiki.png"
+    }
+  ]
+}

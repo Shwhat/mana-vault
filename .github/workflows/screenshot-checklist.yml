@@ -1,0 +1,73 @@
+name: Screenshot checklist
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - README.md
+      - 'docs/assets/screenshots/**'
+      - 'docs/screenshot-requirements.json'
+      - 'docs/SCREENSHOT-CHECKLIST.md'
+      - 'scripts/screenshot-checklist*.mjs'
+      - 'apps/web/src/about/27-release-notes.md'
+      - '.github/workflows/screenshot-checklist.yml'
+  push:
+    branches: [main]
+    paths:
+      - README.md
+      - 'docs/assets/screenshots/**'
+      - 'docs/screenshot-requirements.json'
+      - 'docs/SCREENSHOT-CHECKLIST.md'
+      - 'scripts/screenshot-checklist*.mjs'
+      - 'apps/web/src/about/27-release-notes.md'
+      - '.github/workflows/screenshot-checklist.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test scripts/screenshot-checklist.test.mjs
+      - run: node scripts/screenshot-checklist.mjs
+
+  refresh:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: verify
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: screenshot-checklist-main
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Refresh checklist on main
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for attempt in 1 2 3; do
+            git fetch origin main
+            git reset --hard origin/main
+            node scripts/screenshot-checklist.mjs
+            git add docs/SCREENSHOT-CHECKLIST.md
+            if git diff --cached --quiet; then exit 0; fi
+            git commit -m "docs: refresh screenshot checklist"
+            if git push origin HEAD:main; then exit 0; fi
+          done
+          echo "Could not update main. Regenerate and commit the checklist in a PR." >&2
+          exit 1
