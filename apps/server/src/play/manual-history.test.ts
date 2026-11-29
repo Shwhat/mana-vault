@@ -97,6 +97,25 @@ it("retains a participant's manual result and original deck snapshot after datab
       method: "POST", url: `${tableUrl}/actions`, headers: { ...guard, cookie: outsider },
       payload: { revision: gained.json().table.revision, action: { type: "energy", delta: 1 } },
     })).statusCode).toBe(404);
+    await app.close();
+    appOpen = false;
+    database.close();
+    databaseOpen = false;
+    database = new DatabaseSync(databasePath);
+    databaseOpen = true;
+    app = await buildApp(database, root, undefined, undefined, options);
+    appOpen = true;
+    const resumed = await app.inject({ method: "GET", url: tableUrl, headers: { cookie: host } });
+    expect(resumed.statusCode).toBe(200);
+    expect(resumed.json().table).toMatchObject({ id: table.id, status: "active", revision: gained.json().table.revision });
+    expect(resumed.json().table.players[0].hand).toEqual(gained.json().table.players[0].hand);
+    expect(resumed.json().table.players[0].energy).toBe(1);
+    for (const cookie of [guest, outsider]) {
+      const view = await app.inject({ method: "GET", url: tableUrl, headers: { cookie } });
+      expect(view.statusCode).toBe(200);
+      expect(view.json().table.players[0].hand).toBeUndefined();
+      expect(view.json().table.players[0].libraryCount).toBe(resumed.json().table.players[0].libraryCount);
+    }
     const spent = await energyAction(gained.json().table.revision, -1);
     expect(spent.statusCode).toBe(200);
     expect(spent.json().table.players[0].energy).toBe(0);

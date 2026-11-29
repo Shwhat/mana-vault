@@ -76,11 +76,12 @@ async function engine(takeOverOnFirstDeckQuery = false, eventDelayMs = 0, reject
         if (eventDelayMs) setTimeout(emitStart, eventDelayMs);
         else emitStart();
       }
-      if (message.method === "gameJoin") {
+      if (message.method === "gameJoin" && result === true) {
+        const gameId = String(message.params[0]);
         const emitGameEvents = () => {
-          socket.send(JSON.stringify({ method: "GAME_INIT", objectId: "game-test", messageId: 2, data: { turn: 1 } }));
-          socket.send(JSON.stringify({ method: "GAME_ASK", objectId: "game-test", messageId: 3, data: { question: "Keep?" } }));
-          socket.send(JSON.stringify({ method: "GAME_UPDATE", objectId: "game-test", messageId: 4, data: { turn: 1 } }));
+          socket.send(JSON.stringify({ method: "GAME_INIT", objectId: gameId, messageId: 2, data: { turn: 1 } }));
+          socket.send(JSON.stringify({ method: "GAME_ASK", objectId: gameId, messageId: 3, data: { question: "Keep?" } }));
+          socket.send(JSON.stringify({ method: "GAME_UPDATE", objectId: gameId, messageId: 4, data: { turn: 1 } }));
           socket.send(JSON.stringify({ method: "CHATMESSAGE", objectId: "game-test", messageId: 5, data: { text: "not forwarded" } }));
           socket.send(JSON.stringify({ method: "UNRECOGNIZED_EVENT", objectId: "game-test", messageId: 6, data: { secret: true } }));
         };
@@ -93,10 +94,11 @@ async function engine(takeOverOnFirstDeckQuery = false, eventDelayMs = 0, reject
   return { url: `ws://127.0.0.1:${address.port}`, identities, calls, get connectionCount() { return connectionCount; } };
 }
 
-async function signedInApp(url?: string, timeoutMs = 1000) {
+async function signedInApp(url?: string, timeoutMs = 1000, disk = false) {
   const root = await mkdtemp(join(tmpdir(), "mana-vault-play-"));
   await writeFile(join(root, "index.html"), "<!doctype html><title>App</title>", "utf8");
-  const database = new DatabaseSync(":memory:");
+  const databasePath = join(root, "play.sqlite");
+  const database = new DatabaseSync(disk ? databasePath : ":memory:");
   const app = await buildApp(database, root, undefined, undefined, {
     passwordIterations: 1000,
     pictureDownloads: false,
@@ -105,7 +107,7 @@ async function signedInApp(url?: string, timeoutMs = 1000) {
   });
   cleanup.push(async () => {
     await app.close();
-    database.close();
+    if (database.isOpen) database.close();
     await rm(root, { recursive: true, force: true });
   });
   const guard = { "x-mana-vault": "1", "content-type": "application/json" };
@@ -116,7 +118,7 @@ async function signedInApp(url?: string, timeoutMs = 1000) {
     payload: { name: "player-one", password: "correct horse" },
   });
   const cookie = String(signup.headers["set-cookie"]).split(";")[0] ?? "";
-  return { app, database, guard, cookie };
+  return { app, database, guard, cookie, root, databasePath };
 }
 
 function names(value: unknown): string[] {
@@ -1181,6 +1183,56 @@ describe("authenticated Playmat sessions", () => {
     expect(engineServer.calls.some(({ identity, method }) => identity === playerIdentity && method === "disconnectSession")).toBe(true);
   });
 
+  it("records private interruption notices rather than restoring stale games after a database restart", async () => {
+    const engineServer = await engine();
+    const { app, database, guard, cookie, root, databasePath } = await signedInApp(engineServer.url, 1000, true);
+    cardInsertStatement(database).run("restart-card", "restart-oracle", "Restart Card", "", 0, "Artifact", "", "", "",
+      JSON.stringify({ standard: "legal" }), "tst", "Test Set", "1", "common", null, "2024-01-01", "Test Artist");
+    cardExtrasStatement(database).run("nonfoil", 0, 0, "restart-card");
+    const deck = await app.inject({ method: "POST", url: "/api/decks", headers: { ...guard, cookie }, payload: { name: "Restart deck", format: "standard" } });
+    expect((await app.inject({ method: "POST", url: `/api/decks/${deck.json().id}/cards`,
+      headers: { ...guard, cookie }, payload: { cardId: "restart-card", quantity: 1 } })).statusCode).toBe(201);
+    const game = await app.inject({ method: "POST", url: "/api/play/games", headers: { ...guard, cookie },
+      payload: { deckId: deck.json().id, gameType: "Two Player Duel", deckType: "Constructed" } });
+    expect(game.statusCode).toBe(200);
+    const old = (await app.inject({ method: "GET", url: "/api/play/events", headers: { cookie } })).json();
+    const other = await app.inject({ method: "POST", url: "/api/signup", headers: guard,
+      payload: { name: "restart-other", password: "correct horse" } });
+    const otherCookie = String(other.headers["set-cookie"]).split(";")[0] ?? "";
+    await app.close();
+    database.close();
+    const restartedDatabase = new DatabaseSync(databasePath);
+    const restarted = await buildApp(restartedDatabase, root, undefined, undefined,
+      { passwordIterations: 1000, pictureDownloads: false, mtgjsonSchedule: false, playmat: { url: engineServer.url, timeoutMs: 1000 } });
+    cleanup.unshift(async () => { await restarted.close(); restartedDatabase.close(); });
+    const current = await restarted.inject({ method: "GET",
+      url: `/api/play/events?after=${old.cursor}&stream=${old.stream}`, headers: { cookie } });
+    expect(current.statusCode).toBe(200);
+    expect(current.json()).toMatchObject({
+      reset: true, events: [], games: [], interruptedGames: [{ gameId: "game-test", reason: "server_restart" }],
+    });
+    expect(current.json().stream).not.toBe(old.stream);
+    expect(engineServer.connectionCount).toBe(1);
+    const active = await restarted.inject({ method: "GET", url: "/api/play/games/active", headers: { cookie } });
+    expect(active.json().games).toEqual([]);
+    expect(active.json().interruptedGames[0].interruptedAt).toMatch(/^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d$/);
+    expect(JSON.stringify(active.json())).not.toContain("test-restore-token");
+    const outsider = await restarted.inject({ method: "GET", url: "/api/play/games/active", headers: { cookie: otherCookie } });
+    expect(outsider.json().interruptedGames).toEqual([]);
+    expect((await restarted.inject({ method: "POST", url: "/api/logout", headers: { cookie, "x-mana-vault": "1" } })).statusCode).toBe(200);
+    const login = await restarted.inject({ method: "POST", url: "/api/login", headers: guard,
+      payload: { name: "player-one", password: "correct horse" } });
+    expect(login.statusCode).toBe(200);
+    const resumedCookie = String(login.headers["set-cookie"]).split(";")[0] ?? "";
+    expect((await restarted.inject({ method: "GET", url: "/api/play/games/active", headers: { cookie: resumedCookie } }))
+      .json().interruptedGames).toHaveLength(1);
+    expect((await restarted.inject({ method: "DELETE", url: "/api/play/games/game-test/interruption", headers: { ...guard, cookie: otherCookie }, payload: {} })).statusCode).toBe(404);
+    expect((await restarted.inject({ method: "POST", url: "/api/play/games/game-test/actions", headers: { ...guard, cookie: resumedCookie },
+      payload: { expectedMessageId: 3, expectedStream: old.stream, type: "sendPlayerBoolean", data: true } })).statusCode).toBe(404);
+    expect((await restarted.inject({ method: "DELETE", url: "/api/play/games/game-test/interruption", headers: { ...guard, cookie: resumedCookie }, payload: {} })).statusCode).toBe(200);
+    expect((await restarted.inject({ method: "GET", url: "/api/play/games/active", headers: { cookie: resumedCookie } })).json().interruptedGames).toEqual([]);
+  });
+
   it("starts a private AI game from an authorized immutable saved-deck snapshot", async () => {
     const engineServer = await engine(false, 10);
     const { app, database, guard, cookie } = await signedInApp(engineServer.url);
@@ -1248,6 +1300,30 @@ describe("authenticated Playmat sessions", () => {
     const retained = await app.inject({ method: "GET", url: "/api/play/games/active", headers: { cookie } });
     expect(retained.json().games[0].events.map(({ event }: { event: { method: string } }) => event.method))
       .toEqual(["GAME_ASK", "GAME_UPDATE"]);
+    const oldStream = retained.json().stream;
+    const resync = await app.inject({
+      method: "GET", url: `/api/play/events?after=${active.json().cursor}&stream=${oldStream}`, headers: { cookie },
+    });
+    expect(resync.headers["cache-control"]).toBe("no-store");
+    expect(resync.json().reset).toBe(true);
+    expect(resync.json().events.map(({ event }: { event: { method: string } }) => event.method)).toEqual(["GAME_ASK", "GAME_UPDATE"]);
+    activeSocket.terminate();
+    let recovered = resync;
+    await expect.poll(async () => {
+      recovered = await app.inject({
+        method: "GET", url: `/api/play/events?after=${retained.json().cursor}&stream=${oldStream}`, headers: { cookie },
+      });
+      return recovered.statusCode === 200 && recovered.json().stream !== oldStream;
+    }).toBe(true);
+    expect(recovered.statusCode).toBe(200);
+    expect(recovered.json().reset).toBe(true);
+    expect(recovered.json().stream).not.toBe(oldStream);
+    expect(recovered.json().events.some(({ id, event }: { id: number; event: { method: string } }) =>
+      id > retained.json().cursor && ["GAME_INIT", "GAME_UPDATE"].includes(event.method))).toBe(true);
+    expect((await app.inject({
+      method: "POST", url: "/api/play/games/game-test/actions", headers: { ...guard, cookie },
+      payload: { expectedMessageId: 3, expectedStream: oldStream, type: "sendPlayerBoolean", data: false },
+    })).statusCode).toBe(409);
     const nonPromptUpdate = await app.inject({
       method: "POST",
       url: "/api/play/games/game-test/actions",
@@ -1259,7 +1335,7 @@ describe("authenticated Playmat sessions", () => {
       method: "POST",
       url: "/api/play/games/game-test/actions",
       headers: { ...guard, cookie },
-      payload: { expectedMessageId: 3, type: "sendPlayerBoolean", data: false },
+      payload: { expectedMessageId: 3, expectedStream: recovered.json().stream, type: "sendPlayerBoolean", data: false },
     });
     expect(response.statusCode).toBe(200);
     expect(response.json()).toEqual({ accepted: true });

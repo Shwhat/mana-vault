@@ -530,6 +530,8 @@ test("reports engine update failures and preserves action errors until retried",
   let offline = false;
   let rejectAction = true;
   let polls = 0;
+  let promptId = 1;
+  const submitted: number[] = [];
   try {
     await page.route("**/api/play/**", async (route) => {
       const request = route.request();
@@ -547,12 +549,14 @@ test("reports engine update failures and preserves action errors until retried",
         if (offline) {
           await route.fulfill({ status: 503, json: { error: "The play engine is unavailable." } });
         } else {
-          const events = Number(url.searchParams.get("after")) === 0
-            ? [{ id: 1, event: { method: "GAME_SELECT", objectId: "outage-game", messageId: 1, data: { message: "Priority" } } }]
+          const reset = url.searchParams.get("resync") === "1";
+          const events = reset || Number(url.searchParams.get("after")) < promptId
+            ? [{ id: promptId, event: { method: "GAME_SELECT", objectId: "outage-game", messageId: promptId, data: { message: `Priority ${promptId}` } } }]
             : [];
-          await route.fulfill({ json: { events } });
+          await route.fulfill({ json: { events, reset, cursor: promptId, stream: `stream-${promptId}`, games: ["outage-game"] } });
         }
       } else if (url.pathname.endsWith("/actions")) {
+        submitted.push((JSON.parse(request.postData() ?? "{}") as { expectedMessageId: number }).expectedMessageId);
         await route.fulfill(rejectAction
           ? { status: 409, json: { error: "The action was rejected." } }
           : { json: {} });
@@ -579,13 +583,18 @@ test("reports engine update failures and preserves action errors until retried",
     await expect(toolbar).toContainText("Connection unavailable");
     await expect(page.getByRole("alert").filter({ hasText: "The play engine is unavailable." })).toContainText("Retrying game updates.");
     await expect(page.getByRole("alert").filter({ hasText: "The action was rejected." })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Pass priority", exact: true })).toBeDisabled();
+    expect(submitted).toEqual([1]);
     offline = false;
+    promptId = 2;
+    await page.getByRole("button", { name: "Retry connection", exact: true }).click();
     await expect(toolbar).toContainText("Connected");
     await expect(page.getByRole("alert").filter({ hasText: "The play engine is unavailable." })).toHaveCount(0);
     await expect(page.getByRole("alert").filter({ hasText: "The action was rejected." })).toBeVisible();
     rejectAction = false;
     await page.getByRole("button", { name: "Pass priority", exact: true }).click();
     await expect(page.getByRole("alert")).toHaveCount(0);
+    expect(submitted).toEqual([1, 2]);
   } finally {
     const deleted = await page.request.delete(`/api/decks/${deckId}`, { headers: { "x-mana-vault": "1" } });
     expect(deleted.status()).toBe(200);
@@ -629,6 +638,111 @@ test("resumes a fresh authorized engine prompt without a selected deck", async (
   await page.getByRole("button", { name: "Yes", exact: true }).click();
   await expect.poll(() => submitted).toEqual([2]);
 });
+
+test("holds game controls during an action and does not submit a repeated click", async ({ page }) => {
+  await signUp(page, "playenginepending");
+  let finishAction: (() => void) | undefined;
+  let finishOldPoll: (() => void) | undefined;
+  let holdNextPoll = false;
+  let promptId = 1;
+  let actions = 0;
+  const prompt = () => ({ id: promptId, event: { method: "GAME_ASK", objectId: "pending-game", messageId: promptId, data: { message: `Decision ${promptId}` } } });
+  await page.route("**/api/play/**", async (route) => {
+    const url = new URL(route.request().url());
+    if (url.pathname === "/api/play/status") await route.fulfill({ json: { enabled: true } });
+    else if (url.pathname === "/api/play/options") await route.fulfill({ json: { gameTypes: [], deckTypes: [] } });
+    else if (url.pathname === "/api/play/games/active") await route.fulfill({ json: { games: [{ gameId: "pending-game", events: [prompt()] }], cursor: promptId, stream: "pending-stream" } });
+    else if (url.pathname === "/api/play/events") {
+      if (holdNextPoll) {
+        holdNextPoll = false;
+        await new Promise<void>((resolve) => { finishOldPoll = resolve; });
+        await route.fulfill({ status: 503, json: { error: "An old poll failed.", recovery: "taken_over" } });
+      } else await route.fulfill({ json: {
+        events: Number(url.searchParams.get("after")) < promptId || url.searchParams.has("resync") ? [prompt()] : [],
+        stream: "pending-stream",
+      } });
+    }
+    else if (url.pathname.endsWith("/actions")) {
+      actions += 1;
+      await new Promise<void>((resolve) => { finishAction = resolve; });
+      await route.fulfill({ json: { accepted: true } });
+    } else await route.continue();
+  });
+  await page.reload();
+  await page.locator("#modetabs .mtab", { hasText: "Play" }).click();
+  await page.getByRole("button", { name: "Resume engine game pending-game" }).click();
+  const yes = page.getByRole("button", { name: "Yes", exact: true });
+  await expect(yes).toBeEnabled();
+  holdNextPoll = true;
+  await expect.poll(() => typeof finishOldPoll).toBe("function");
+  await yes.evaluate((button: HTMLButtonElement) => { button.click(); button.click(); });
+  await expect.poll(() => actions).toBe(1);
+  await expect(yes).toBeDisabled();
+  await expect(page.getByRole("button", { name: "Concede", exact: true })).toBeDisabled();
+  const oldPollFailed = page.waitForResponse((response) => new URL(response.url()).pathname === "/api/play/events" && response.status() === 503);
+  finishOldPoll?.();
+  await oldPollFailed;
+  promptId = 2;
+  finishAction?.();
+  await expect(page.locator(".play-prompt")).toContainText("Decision 2");
+  await expect(yes).toBeEnabled();
+  expect(actions).toBe(1);
+});
+
+for (const interruption of ["server_restart", "taken_over"] as const) {
+  test(`stops native recovery after ${interruption} and removes the old private view`, async ({ page }) => {
+    await signUp(page, `playstop${interruption}`);
+    let interrupted = false;
+    let dismissed = false;
+    let polls = 0;
+    const events = [
+      { id: 79, event: { method: "GAME_INIT", objectId: "stopped-game", messageId: 79,
+        data: { players: [], myHand: { private: { name: "Private recovery card" } }, turn: 1 } } },
+      { id: 80, event: { method: "GAME_ASK", objectId: "stopped-game", messageId: 80, data: { message: "Old decision" } } },
+    ];
+    const notices = () => interrupted && !dismissed && interruption === "server_restart"
+      ? [{ gameId: "stopped-game", reason: "server_restart", interruptedAt: "2026-11-29 10:00:00" }] : [];
+    await page.route("**/api/play/**", async (route) => {
+      const url = new URL(route.request().url());
+      if (url.pathname === "/api/play/status") await route.fulfill({ json: { enabled: true } });
+      else if (url.pathname === "/api/play/options") await route.fulfill({ json: { gameTypes: [], deckTypes: [] } });
+      else if (url.pathname === "/api/play/games/active") await route.fulfill({ json: {
+        games: interrupted ? [] : [{ gameId: "stopped-game", events }], cursor: interrupted ? 0 : 80,
+        stream: interrupted ? "new-server" : "old-server", interruptedGames: notices(),
+      } });
+      else if (url.pathname === "/api/play/events") {
+        polls += 1;
+        await route.fulfill(interrupted && interruption === "taken_over"
+          ? { status: 503, json: { error: "The engine session was signed in elsewhere. Automatic recovery has stopped.", recovery: "taken_over" } }
+          : { json: { events: interrupted ? [] : events, cursor: interrupted ? 0 : 80, reset: true,
+            games: interrupted ? [] : ["stopped-game"], stream: interrupted ? "new-server" : "old-server", interruptedGames: notices() } });
+      } else if (url.pathname.endsWith("/interruption")) {
+        dismissed = true;
+        await route.fulfill({ json: { dismissed: true } });
+      } else await route.continue();
+    });
+    await page.reload();
+    await page.locator("#modetabs .mtab", { hasText: "Play" }).click();
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.getByRole("button", { name: "Resume engine game stopped-game" }).click();
+    await expect(page.getByText("Private recovery card", { exact: true })).toBeVisible();
+    interrupted = true;
+    await expect(page.getByText("Recovery stopped", { exact: true })).toBeVisible();
+    await expect(page.getByRole("alert")).toContainText(interruption === "server_restart" ? "cannot be restored" : "signed in elsewhere");
+    await expect(page.getByText("Private recovery card", { exact: true })).toHaveCount(0);
+    await expect(page.locator(".play-prompt")).toHaveCount(0);
+    const stoppedPolls = polls;
+    await page.waitForTimeout(1500);
+    expect(polls).toBe(stoppedPolls);
+    expect(await page.locator("#view-play").evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true);
+    await page.getByRole("button", { name: "Return to Play setup", exact: true }).click();
+    if (interruption === "server_restart") {
+      await expect(page.getByText("Interrupted engine game stopped-game", { exact: true })).toBeVisible();
+      await page.getByRole("button", { name: "Dismiss interruption notice", exact: true }).click();
+      await expect(page.getByText("Interrupted engine game stopped-game", { exact: true })).toHaveCount(0);
+    }
+  });
+}
 
 test("plays a saved-deck engine game through the native Play UI", async ({ page }) => {
   test.skip(!process.env.MANAVAULT_PLAYMAT_URL, "requires the private Playmat integration service");
@@ -711,6 +825,30 @@ test("plays a saved-deck engine game through the native Play UI", async ({ page 
     await expect(page.getByText("Retrying game updates.", { exact: false })).toHaveCount(0);
     const gameId = await page.locator("#view-play .play-toolbar b").first().textContent();
     if (!gameId) throw new Error("The engine game did not have an ID.");
+    if (process.env.MANAVAULT_PLAYMAT_RECONNECT_TEST === "1") {
+      const oldSession = await (await page.request.get("/api/play/games/active")).json();
+      const oldMessage = Number(await prompt.getAttribute("data-message-id"));
+      expect((await page.request.post("/api/test/play-transport", {
+        headers: { "x-mana-vault": "1" }, data: { mode: "offline" },
+      })).status()).toBe(200);
+      try {
+        await expect(page.getByText("Connection unavailable", { exact: true })).toBeVisible({ timeout: 30_000 });
+        await expect(page.getByRole("button", { name: "Concede", exact: true })).toBeDisabled();
+      } finally {
+        expect((await page.request.post("/api/test/play-transport", {
+          headers: { "x-mana-vault": "1" }, data: { mode: "online" },
+        })).status()).toBe(200);
+      }
+      await page.getByRole("button", { name: "Retry connection", exact: true }).click();
+      await expect(page.getByText("Connected", { exact: true })).toBeVisible({ timeout: 30_000 });
+      await expect(page.getByRole("button", { name: "Concede", exact: true })).toBeEnabled({ timeout: 30_000 });
+      const restored = await (await page.request.get("/api/play/games/active")).json();
+      expect(restored.stream).not.toBe(oldSession.stream);
+      expect((await page.request.post(`/api/play/games/${gameId}/actions`, {
+        headers: { "x-mana-vault": "1" },
+        data: { expectedMessageId: oldMessage, expectedStream: oldSession.stream, type: "sendPlayerBoolean", data: false },
+      })).status()).toBe(409);
+    }
     await page.reload();
     await page.locator("#modetabs .mtab", { hasText: "Play" }).click();
     await page.getByRole("button", { name: `Resume engine game ${gameId}` }).click();

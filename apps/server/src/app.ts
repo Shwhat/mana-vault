@@ -315,7 +315,7 @@ export async function buildApp(
     stopPlaySessionSweep?.();
     await playSessions?.disconnectAll((userId, error) => {
       app.log.error({ userId, error }, "Could not close Playmat session");
-    });
+    }, true);
   });
   applySettings();
 

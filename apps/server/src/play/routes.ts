@@ -3,12 +3,13 @@ import type { DatabaseSync } from "node:sqlite";
 import { DeckSnapshotError, snapshotDeck } from "./deck-snapshot.js";
 import { convertDeckSnapshot, verifyEngineLookups, type EngineLookupCard } from "./deck-converter.js";
 import type { PlaymatConnection } from "./playmat-connection.js";
-import { PlaySessionManager } from "./play-sessions.js";
+import { PlaySessionManager, PlaySessionTakenOverError } from "./play-sessions.js";
 
 function fail(reply: FastifyReply, request: FastifyRequest, error: unknown) {
   request.log.error({ error }, "Playmat request failed");
   return reply.code(503).send({
-    error: "The play engine is unavailable. Try again later.",
+    error: error instanceof PlaySessionTakenOverError ? error.message : "The play engine is unavailable. Try again later.",
+    ...(error instanceof PlaySessionTakenOverError ? { recovery: "taken_over" } : {}),
     ...(process.env.NODE_ENV === "test" && error instanceof Error ? { detail: error.message } : {}),
   });
 }
@@ -83,13 +84,22 @@ export function registerPlayRoutes(
     reply.header("Cache-Control", "no-store");
     try {
       if (sessions.activeGames(userId).length) await sessions.connectionFor(userId);
-      return { games: sessions.activeGames(userId), cursor: sessions.latestEventId(userId) };
+      return { games: sessions.activeGames(userId), cursor: sessions.latestEventId(userId), stream: sessions.eventStream(userId),
+        interruptedGames: sessions.interruptedGames(userId) };
     } catch (error) {
       return fail(reply, request, error);
     }
   });
 
-  app.get<{ Querystring: { after?: string } }>("/api/play/events", async (request, reply) => {
+  app.delete<{ Params: { gameId: string } }>("/api/play/games/:gameId/interruption", async (request, reply) => {
+    if (!sessions) return unavailable(reply);
+    const userId = request.user?.id;
+    if (!userId) return reply.code(401).send({ error: "Sign in to use the play engine." });
+    if (!sessions.dismissInterruptedGame(userId, request.params.gameId)) return reply.code(404).send({ error: "Interrupted game not found." });
+    return { dismissed: true };
+  });
+
+  app.get<{ Querystring: { after?: string; stream?: string; resync?: string } }>("/api/play/events", async (request, reply) => {
     if (!sessions) return unavailable(reply);
     const userId = request.user?.id;
     if (!userId) return reply.code(401).send({ error: "Sign in to use the play engine." });
@@ -97,9 +107,19 @@ export function registerPlayRoutes(
     if (!Number.isSafeInteger(afterId) || afterId < 0) {
       return reply.code(400).send({ error: "The event cursor must be a non-negative integer." });
     }
+    const { stream, resync } = request.query;
+    if ((stream !== undefined && (typeof stream !== "string" || stream.length > 100)) || (resync !== undefined && resync !== "1")) {
+      return reply.code(400).send({ error: "Choose a valid game synchronization request." });
+    }
+    reply.header("Cache-Control", "no-store");
     try {
-      await sessions.connectionFor(userId);
-      return { events: sessions.eventsFor(userId, afterId) };
+      if (sessions.activeGames(userId).length || !sessions.interruptedGames(userId).length) await sessions.connectionFor(userId);
+      const reset = resync === "1" || (stream !== undefined && stream !== sessions.eventStream(userId))
+        || afterId > sessions.latestEventId(userId) || sessions.cursorExpired(userId, afterId);
+      const events = reset ? sessions.snapshotEvents(userId) : sessions.eventsFor(userId, afterId);
+      return { events, reset, stream: sessions.eventStream(userId),
+        cursor: reset ? sessions.latestEventId(userId) : events.at(-1)?.id ?? afterId,
+        games: sessions.activeGames(userId).map(({ gameId }) => gameId), interruptedGames: sessions.interruptedGames(userId) };
     } catch (error) {
       return fail(reply, request, error);
     }
@@ -282,23 +302,29 @@ export function registerPlayRoutes(
 
   app.post<{
     Params: { gameId: string };
-    Body: { expectedMessageId?: unknown; type?: unknown; data?: unknown };
+    Body: { expectedMessageId?: unknown; expectedStream?: unknown; type?: unknown; data?: unknown };
   }>("/api/play/games/:gameId/actions", async (request, reply) => {
     if (!sessions) return unavailable(reply);
     const userId = request.user?.id;
     if (!userId) return reply.code(401).send({ error: "Sign in to use the play engine." });
     const gameId = request.params.gameId;
     if (!sessions.ownsGame(userId, gameId)) return reply.code(404).send({ error: "Game not found." });
-    const { expectedMessageId, type, data } = request.body ?? {};
+    const { expectedMessageId, expectedStream, type, data } = request.body ?? {};
     if (typeof expectedMessageId !== "number" || !Number.isSafeInteger(expectedMessageId) || expectedMessageId < 0) {
       return reply.code(400).send({ error: "Provide the current game message id." });
+    }
+    if (expectedStream !== undefined && (typeof expectedStream !== "string" || expectedStream.length > 100)) {
+      return reply.code(400).send({ error: "Provide the current game synchronization id." });
     }
     const response = playerResponse(type, data);
     if (!response) return reply.code(400).send({ error: "Choose a valid supported game response." });
     let claimed = false;
+    let claimedStream = "";
     try {
       const connection = await sessions.connectionFor(userId);
-      if (!sessions.ownsGame(userId, gameId) || !sessions.claimGameMessage(userId, gameId, expectedMessageId)) {
+      claimedStream = sessions.eventStream(userId);
+      if ((expectedStream !== undefined && expectedStream !== claimedStream) || !sessions.ownsGame(userId, gameId)
+        || !sessions.claimGameMessage(userId, gameId, expectedMessageId)) {
         return reply.code(409).send({ error: "The game state changed. Refresh the game before responding." });
       }
       claimed = true;
@@ -321,14 +347,14 @@ export function registerPlayRoutes(
           break;
       }
       if (result !== true) {
-        sessions.finishGameMessage(userId, gameId, expectedMessageId, false);
+        sessions.finishGameMessage(userId, gameId, expectedMessageId, false, claimedStream);
         return reply.code(409).send({ error: "The engine did not accept that response." });
       }
-      sessions.finishGameMessage(userId, gameId, expectedMessageId, true);
+      sessions.finishGameMessage(userId, gameId, expectedMessageId, true, claimedStream);
       if (response.type === "sendPlayerAction" && response.data === "CONCEDE") sessions.unregisterGame(userId, gameId);
       return { accepted: true };
     } catch (error) {
-      if (claimed) sessions.finishGameMessage(userId, gameId, expectedMessageId, false);
+      if (claimed) sessions.finishGameMessage(userId, gameId, expectedMessageId, false, claimedStream);
       return fail(reply, request, error);
     }
   });

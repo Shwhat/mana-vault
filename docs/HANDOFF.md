@@ -1,5 +1,13 @@
 # Mana Vault handoff
 
+## 0.61.0 (2026-11-29): Engine recovery and restart boundaries
+
+- Batch native outage/synchronization/pending-action control gating, duplicate-click prevention, explicit retry and backoff, and fresh-snapshot resynchronization with connection-generation checks. Rejoining waits for fresh engine state. Session takeover stops automatic recovery and clears the old private view.
+- Persist only user-owned engine game markers and interruption timestamps. Application restarts turn active markers into private, dismissible interruption notices with no inferred win/loss. Restore tokens and private state are not persisted; active engine-game restoration after server/engine restarts remains unsupported. Return to setup does not concede.
+- Disk-backed tests verify active manual-table recovery, private hands and spectator isolation after an application/database restart. A test-only loopback transport proxy in the isolated browser runner exercises a real private-engine outage and rejoin; it is not part of the production server and publishes no engine port.
+- Full Chrome-channel `npm run test:all` passed: 445 server, 83 web, six shared-package, three guide and 144 browser tests. Four optional live-engine server tests and five real-engine browser cases skip locally because no private engine is exposed here. Screenshot generator, its four tests and `--check` passed; the two new captures remain outstanding rather than claimed complete. Diff/version checks passed.
+- Isolated engine CI, merge and exact-commit server/Android publication are pending at this commit. The release PR records their final verified delivery evidence. Engine-process restart recovery and production deployment are not claimed.
+
 ## 0.60.0 (2026-11-29): Manual table cleanup and filtering
 
 - Batch standalone own-battlefield untapping, removal of owned tokens and copies in manual zones with cross-player attachment cleanup, and public-board name filtering with counts/clear controls. Ordinary deck cards cannot be removed. Removal is immediate with no undo; saved decks and collections are unchanged.
