@@ -2,6 +2,10 @@
 
 The installed version is shown at the top of the in-app guide.
 
+## 0.58.1 (2026-11-29): Play invitation copying
+
+- Select a hosted table's invitation code or copy it with the new button. If clipboard access fails, a message explains that the code can be copied manually.
+
 ## 0.58.0 (2026-11-28): Manual library ordering
 
 - In manual solo and multiplayer library search, place a selected card on top or bottom without moving it through another zone. Multiplayer searches remain private and sorted.

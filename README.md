@@ -34,12 +34,13 @@ The server maintains a local card catalog, collection and deck data in SQLite, w
 
 ## Recent updates
 
-**Highlights through v0.58.0 (November 28, 2026)**
+**Highlights through v0.58.1 (November 29, 2026)**
 
 - **Physical Library (0.57.0):** organize owned cards using Decimal, CCNC or Hybrid filing, customize role and category codes, and optionally track actual physical locations.
 - **Shared Library cards (0.57.4):** use standard Grid/Binder/List card views and move or hide role bubbles through Card layout.
 - **Play workspace (0.30.0 and later):** offline manual solo, private two- and four-player Commander tables, invited spectators, optional Playmat Engine AI and expanded tabletop controls.
 - **Manual library ordering (0.58.0):** place a selected card already in your library on its top or bottom in solo and multiplayer play.
+- **Play invitations (0.58.1):** select or copy a hosted table's invitation code.
 - **Manual game history (0.49.0-0.52.0):** review player-reported outcomes, authorized deck snapshots, start and closure times, and elapsed duration when available.
 - **Engine AI (0.53.0-0.57.2):** resume active games after reload, view engine-provided zones and player totals, and add isolated real-engine acceptance scenarios for targeted spells and mana payments. Full combat, wider prompt coverage and production deployment remain unverified.
 - **Trades and Home (0.25.0):** browse other accounts' trade binders, choose trade source and destination collections, and see recent decks, collections and trade activity.

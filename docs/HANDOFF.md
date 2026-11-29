@@ -1,5 +1,10 @@
 # Mana Vault handoff
 
+## 0.58.1 (2026-11-29): Play invitation copying
+
+- Hosted manual table invitation codes can be selected and copied with a button. Clipboard errors are reported and leave manual selection available. The host-only invitation visibility is unchanged.
+- Focused browser coverage verified selection, clipboard success and failure, narrow-screen copying, and non-host privacy. `PW_CHANNEL=chrome npm run test:all` passed with 444 server, 81 web, six shared-package, three guide and 140 browser tests; four optional server and five real-engine browser cases were skipped locally. Screenshot checks passed. The existing Vite chunk-size warning remains. PR and delivery are pending.
+
 ## 0.58.0 (2026-11-28): Manual library ordering
 
 - Library search in manual solo and private multiplayer allows placing a selected library card on top or bottom without changing zones. Multiplayer search stays sorted and private; the table still requires a current revision and rejects spectators and other players' cards.

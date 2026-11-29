@@ -30,7 +30,7 @@ Choose a saved deck and select **Manual solo**. **New manual game** shuffles the
 
 ## Multiplayer Commander
 
-Choose a saved deck that has at least one card in its Commander zone. Select **Multiplayer table**, then create a two- or four-player table. Share the invitation code with the players you want to invite. A signed-in player needs a Commander deck to join. The host can start when every seat is filled.
+Choose a saved deck that has at least one card in its Commander zone. Select **Multiplayer table**, then create a two- or four-player table. Share the invitation code with the players you want to invite. The host can select it manually or use **Copy invite code**; if clipboard access is unavailable, select the code to copy it instead. A signed-in player needs a Commander deck to join. The host can start when every seat is filled.
 
 At a new table, choose **Mulligan** to shuffle your hand into your library and draw up to seven cards. The first multiplayer Commander mulligan is free. After each later mulligan, choose one card to put on the library bottom for each mulligan after the first; once the required cards are chosen, the hand is kept. You can mulligan again instead of choosing those cards, up to eight times. **Keep hand** accepts a hand with no cards pending. Other game actions close your own mulligan option, and ending the first turn closes it for everyone; dice and coin flips do not. A turn cannot end while any player still has cards to put on the bottom. The choice is private and survives reconnecting. Existing games started before this feature do not have mulligan controls.
 

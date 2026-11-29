@@ -5,6 +5,10 @@
     "0.58.0": {
       "reason": "Manual library search now offers top and bottom placement for a selected library card.",
       "screenshots": ["play-library-ordering"]
+    },
+    "0.58.1": {
+      "reason": "Hosted manual tables now offer a selectable invitation code and copy button.",
+      "screenshots": ["play-invitation"]
     }
   },
   "items": [
@@ -79,6 +83,14 @@
       "title": "Four-player Commander game",
       "capture": "Four occupied player seats with cards on the battlefield.",
       "file": "docs/assets/screenshots/play-multiplayer.png"
+    },
+    {
+      "id": "play-invitation",
+      "group": "Play workspace",
+      "priority": "High",
+      "title": "Manual table invitation",
+      "capture": "A waiting table with the host's selectable invitation code and Copy invite code button; use a sample code.",
+      "file": "docs/assets/screenshots/play-invitation.png"
     },
     {
       "id": "play-ai",
