@@ -4,9 +4,9 @@
 
 Live backlog for the [GitHub front page](../README.md).
 
-**32 screenshots outstanding / 12 covered.**
+**33 screenshots outstanding / 12 covered.**
 
-Latest release in the notes: **v0.57.4**.
+Latest release in the notes: **v0.58.0**.
 
 A screenshot disappears from this list when its registered image exists in the repository and is embedded in the README. A file upload or a text link alone does not count. If an image or its embed is removed, the item returns.
 
@@ -24,6 +24,7 @@ A screenshot disappears from this list when its registered image exists in the r
 
 - [ ] **Play workspace home** (High) - Saved deck selection and all three gameplay modes. Expected: `docs/assets/screenshots/play-home.png`.
 - [ ] **Manual solo game** (High) - Populated battlefield, hand, library and player controls. Expected: `docs/assets/screenshots/play-solo.png`.
+- [ ] **Manual library ordering** (High) - Manual library search with a selected card's Move to menu offering Library top and bottom. Expected: `docs/assets/screenshots/play-library-ordering.png`.
 - [ ] **Four-player Commander game** (High) - Four occupied player seats with cards on the battlefield. Expected: `docs/assets/screenshots/play-multiplayer.png`.
 - [ ] **Engine AI game** (High) - Active game with phase, player totals, zones and a supported engine prompt. Expected: `docs/assets/screenshots/play-ai.png`.
 - [ ] **Game history** (High) - Completed games, elapsed durations and deck results. Expected: `docs/assets/screenshots/play-history.png`.

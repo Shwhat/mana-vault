@@ -18,7 +18,7 @@ Player boards show mana pools and player counters, such as poison or energy, whe
 
 Manual play is a tabletop helper, not a rules engine. Players resolve spells, priority, combat, triggers and other Magic rules themselves. Playing cards never changes the saved deck or collection.
 
-In manual solo and multiplayer games, use the **Drag** area on your own cards to drag them between zones, or use each card's **Move to** selector, including on touch devices. The selector offers the top or bottom of the library; the Library drop target places cards on the bottom. Open library search to move cards out of your library. Changing zones clears counters, and leaving the battlefield clears attachments. During a solo mulligan, choose the required cards to put on the bottom before moving other cards from hand.
+In manual solo and multiplayer games, use the **Drag** area on your own cards to drag them between zones, or use each card's **Move to** selector, including on touch devices. The selector offers the top or bottom of the library; the Library drop target places cards on the bottom. Open library search to move cards out of your library or put a selected card already there on its top or bottom. Changing zones clears counters, and leaving the battlefield clears attachments. During a solo mulligan, choose the required cards to put on the bottom before moving other cards from hand.
 
 On your battlefield cards, choose +1/+1, -1/-1, loyalty, charge or custom counters and add or remove them. Multiplayer boards show counters to players and spectators, including on face-down cards without revealing their identities. Counter totals can range from 0 to 999.
 

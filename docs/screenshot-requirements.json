@@ -1,7 +1,12 @@
 {
   "schemaVersion": 1,
   "reviewedThrough": "0.57.4",
-  "releaseReviews": {},
+  "releaseReviews": {
+    "0.58.0": {
+      "reason": "Manual library search now offers top and bottom placement for a selected library card.",
+      "screenshots": ["play-library-ordering"]
+    }
+  },
   "items": [
     {
       "id": "physical-library",
@@ -58,6 +63,14 @@
       "title": "Manual solo game",
       "capture": "Populated battlefield, hand, library and player controls.",
       "file": "docs/assets/screenshots/play-solo.png"
+    },
+    {
+      "id": "play-library-ordering",
+      "group": "Play workspace",
+      "priority": "High",
+      "title": "Manual library ordering",
+      "capture": "Manual library search with a selected card's Move to menu offering Library top and bottom.",
+      "file": "docs/assets/screenshots/play-library-ordering.png"
     },
     {
       "id": "play-multiplayer",

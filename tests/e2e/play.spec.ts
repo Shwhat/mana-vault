@@ -234,6 +234,20 @@ test("private manual Commander table plays shared cards without exposing opponen
     await expect(page.getByRole("button", { name: "Put Sol Ring into hand" })).toHaveCount(0);
     await page.getByLabel("Filter library").fill("Sol Ring");
     await expect(page.getByRole("button", { name: "Put Sol Ring into hand" })).toHaveCount(2);
+    for (const [destination, position] of [["library-top", "top"], ["library", "bottom"]] as const) {
+      const refreshedLibrary = page.waitForResponse((response) =>
+        response.request().method() === "GET" && /\/api\/play\/manual\/tables\/[^/]+\/library$/.test(new URL(response.url()).pathname));
+      const actionResponse = page.waitForResponse((response) =>
+        response.request().method() === "POST" && /\/api\/play\/manual\/tables\/[^/]+\/actions$/.test(new URL(response.url()).pathname));
+      await page.getByLabel("Move Sol Ring from library").first().selectOption(destination);
+      const action = await actionResponse;
+      expect(action.status()).toBe(200);
+      expect(action.request().postDataJSON().action).toMatchObject({ type: "move", from: "library", to: "library", position });
+      expect((await refreshedLibrary).status()).toBe(200);
+      await expect(page.getByLabel("Move Sol Ring from library")).toHaveCount(2);
+    }
+    await expect(otherPage.locator("#view-play")).not.toContainText("Sol Ring");
+    await expect(spectatorPage.locator("#view-play")).not.toContainText("Sol Ring");
     await page.getByRole("button", { name: "Put Sol Ring into hand" }).first().click();
     await expect(hostHand.locator(".playcardname")).toHaveCount(8);
     await expect(page.getByRole("button", { name: "Put Sol Ring into hand" })).toHaveCount(1);
@@ -503,7 +517,11 @@ test("plays an original custom card offline and in a completed manual game", asy
     await expect(soloWolf).toContainText("loyalty: 1");
     await soloWolf.getByRole("button", { name: "Remove counter from Wolf" }).click();
     await expect(soloWolf).not.toContainText("loyalty: 1");
-    await battlefield.getByLabel("Move Wolf from battlefield").selectOption("library-top");
+    await battlefield.getByLabel("Move Wolf from battlefield").selectOption("library");
+    await hand.getByLabel(`Move ${customName} from hand`).first().selectOption("library");
+    await page.getByLabel("Search library").fill("");
+    await page.getByLabel(`Move ${customName} from library`).selectOption("library");
+    await page.getByLabel("Move Wolf from library").selectOption("library-top");
     await page.getByRole("button", { name: "Draw" }).click();
     await expect(hand.getByText("Wolf", { exact: false })).toBeVisible();
     await hand.getByLabel("Move Wolf from hand").selectOption("battlefield");

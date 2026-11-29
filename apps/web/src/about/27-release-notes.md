@@ -2,6 +2,10 @@
 
 The installed version is shown at the top of the in-app guide.
 
+## 0.58.0 (2026-11-28): Manual library ordering
+
+- In manual solo and multiplayer library search, place a selected card on top or bottom without moving it through another zone. Multiplayer searches remain private and sorted.
+
 ## 0.57.4 (2026-11-28): Shared Library card design
 
 - Use standard card pictures and Grid, Binder and List layouts in Library instead of text-only catalog cards.

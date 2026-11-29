@@ -1,5 +1,10 @@
 # Mana Vault handoff
 
+## 0.58.0 (2026-11-28): Manual library ordering
+
+- Library search in manual solo and private multiplayer allows placing a selected library card on top or bottom without changing zones. Multiplayer search stays sorted and private; the table still requires a current revision and rejects spectators and other players' cards.
+- Focused offline and server tests and both affected browser scenarios passed. `PW_CHANNEL=chrome npm run test:all` passed with 444 server, 81 web, six shared-package, three guide and 139 browser tests; four optional server and five real-engine browser cases were skipped locally. Screenshot checks passed. The existing Vite chunk-size warning remains. PR and delivery are pending.
+
 ## 0.57.4 (2026-11-28): Shared Library card design
 
 - Replace Library text-only cards with shared CardFrame pictures, standard pips and Grid/Binder/List styles. Grid sizing is shared with Collection and Search; phone and desktop keep separate layout choices.

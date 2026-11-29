@@ -303,10 +303,12 @@ function applyAction(state: GameState, actorId: number, action: unknown): string
     const cardId = action.cardId;
     const from = type === "move" ? action.from : "hand";
     const to = type === "move" ? action.to : "battlefield";
-    if (typeof cardId !== "string" || !ZONES.includes(from as Zone) || !ZONES.includes(to as Zone) || from === to) {
+    const reorderLibrary = from === "library" && to === "library";
+    if (typeof cardId !== "string" || !ZONES.includes(from as Zone) || !ZONES.includes(to as Zone) || (from === to && !reorderLibrary)) {
       return "Choose a valid card and destination.";
     }
-    if (action.position !== undefined && (to !== "library" || (action.position !== "top" && action.position !== "bottom"))) {
+    if ((reorderLibrary || action.position !== undefined)
+      && (to !== "library" || (action.position !== "top" && action.position !== "bottom"))) {
       return "Choose the top or bottom of your library.";
     }
     const source = player[from as Zone];
@@ -314,15 +316,17 @@ function applyAction(state: GameState, actorId: number, action: unknown): string
     if (index < 0) return "That card is not in your zone.";
     const [card] = source.splice(index, 1);
     if (!card) return "That card is not in your zone.";
-    card.counters = {};
-    if (type === "playFaceDown") card.faceDown = true;
-    if (to !== "battlefield") {
-      card.faceDown = false;
-      card.tapped = false;
-      delete card.attachedTo;
-      if (from === "battlefield") {
-        for (const other of state.players.flatMap((item) => item.battlefield)) {
-          if (other.attachedTo === card.id) delete other.attachedTo;
+    if (!reorderLibrary) {
+      card.counters = {};
+      if (type === "playFaceDown") card.faceDown = true;
+      if (to !== "battlefield") {
+        card.faceDown = false;
+        card.tapped = false;
+        delete card.attachedTo;
+        if (from === "battlefield") {
+          for (const other of state.players.flatMap((item) => item.battlefield)) {
+            if (other.attachedTo === card.id) delete other.attachedTo;
+          }
         }
       }
     }

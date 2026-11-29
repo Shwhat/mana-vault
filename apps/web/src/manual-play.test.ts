@@ -70,6 +70,20 @@ describe("offline manual play", () => {
     expect(deck[0]?.quantity).toBe(11);
   });
 
+  it("places selected library cards on top or bottom without changing prior state", () => {
+    const opening = startManualGame([{ ...cards[0]!, quantity: 11 }], 0, () => 0.5);
+    const ids = opening.library.map((card) => card.id);
+    const top = moveManualCard(opening, ids[2]!, "library", "library", { libraryPosition: "top" });
+    expect(top.library.map((card) => card.id)).toEqual([ids[2], ids[0], ids[1], ids[3]]);
+    expect(drawManualCards(top).hand.at(-1)?.id).toBe(ids[2]);
+    const bottom = moveManualCard(top, ids[0]!, "library", "library", { libraryPosition: "bottom" });
+    expect(bottom.library.map((card) => card.id)).toEqual([ids[2], ids[1], ids[3], ids[0]]);
+    expect(opening.library.map((card) => card.id)).toEqual(ids);
+    expect(moveManualCard(opening, "missing", "library", "library", { libraryPosition: "top" })).toBe(opening);
+    const single = { ...opening, library: [opening.library[0]!] };
+    expect(moveManualCard(single, ids[0]!, "library", "library", { libraryPosition: "bottom" }).library).toEqual(single.library);
+  });
+
   it("moves a battlefield card to the bottom of the library and resets battlefield state", () => {
     const opening = startManualGame(cards, 0, () => 0.5);
     const played = playManualCard(opening, opening.hand[0]!.id);
