@@ -130,12 +130,14 @@ export class PlaySessionManager {
             remaining?.delete(gameId);
             continue;
           }
-          const cursor = this.latestEventId(userId);
           const joined = await restored.call("gameJoin", gameId, restored.sessionId);
           if (joined !== true) throw new Error("Playmat could not restore the active game");
-          await this.waitForEvent(userId, cursor, (event) =>
-            event.kind === "event" && event.objectId === gameId && (GAME_STATE_EVENTS.has(event.method) || event.method === "GAME_OVER"),
-          this.options.timeoutMs ?? 15_000);
+          // Restored login can publish the new stream's state before the idempotent gameJoin.
+          if (!this.#gameSnapshots.get(userId)?.get(gameId)?.state && this.ownsGame(userId, gameId)) {
+            await this.waitForEvent(userId, 0, (event) =>
+              event.kind === "event" && event.objectId === gameId && (GAME_STATE_EVENTS.has(event.method) || event.method === "GAME_OVER"),
+            this.options.timeoutMs ?? 15_000);
+          }
           remaining?.delete(gameId);
         }
         if (this.#connections.get(userId) !== reconnecting) {

@@ -24,7 +24,7 @@ afterEach(async () => {
 });
 
 async function engine(takeOverOnFirstDeckQuery = false, eventDelayMs = 0, rejectLogin: () => boolean = () => false,
-  joinGame?: (gameId: string) => Promise<boolean>) {
+  joinGame?: (gameId: string) => Promise<boolean>, restoreGamesBeforeJoin: readonly string[] = []) {
   const server = new WebSocketServer({ host: "127.0.0.1", port: 0 });
   servers.push(server);
   await new Promise<void>((resolve) => server.once("listening", resolve));
@@ -35,6 +35,14 @@ async function engine(takeOverOnFirstDeckQuery = false, eventDelayMs = 0, reject
     connectionCount += 1;
     const identity = String(request.headers["x-mana-vault-user"] ?? "");
     identities.set(identity, socket);
+    let restoredLogin = false;
+    const emitGameEvents = (gameId: string) => {
+      socket.send(JSON.stringify({ method: "GAME_INIT", objectId: gameId, messageId: 2, data: { turn: 1 } }));
+      socket.send(JSON.stringify({ method: "GAME_ASK", objectId: gameId, messageId: 3, data: { question: "Keep?" } }));
+      socket.send(JSON.stringify({ method: "GAME_UPDATE", objectId: gameId, messageId: 4, data: { turn: 1 } }));
+      socket.send(JSON.stringify({ method: "CHATMESSAGE", objectId: "game-test", messageId: 5, data: { text: "not forwarded" } }));
+      socket.send(JSON.stringify({ method: "UNRECOGNIZED_EVENT", objectId: "game-test", messageId: 6, data: { secret: true } }));
+    };
     socket.on("message", async (raw) => {
       const message = JSON.parse(raw.toString()) as { id: number; method: string; params: unknown[] };
       calls.push({ identity, method: message.method, params: message.params });
@@ -68,6 +76,10 @@ async function engine(takeOverOnFirstDeckQuery = false, eventDelayMs = 0, reject
           cardNumber, expansionSetCode: setCode,
         }))
         : results[message.method] ?? [];
+      if (message.method === "connectUser") {
+        restoredLogin = result === true && typeof message.params[3] === "string" && message.params[3].length > 0;
+        if (restoredLogin) for (const gameId of restoreGamesBeforeJoin) emitGameEvents(gameId);
+      }
       socket.send(JSON.stringify({ jsonrpc: "2.0", id: message.id, result }));
       if (message.method === "matchStart") {
         const emitStart = () => socket.send(JSON.stringify({
@@ -76,17 +88,11 @@ async function engine(takeOverOnFirstDeckQuery = false, eventDelayMs = 0, reject
         if (eventDelayMs) setTimeout(emitStart, eventDelayMs);
         else emitStart();
       }
-      if (message.method === "gameJoin" && result === true) {
+      if (message.method === "gameJoin" && result === true
+        && !(restoredLogin && restoreGamesBeforeJoin.includes(String(message.params[0])))) {
         const gameId = String(message.params[0]);
-        const emitGameEvents = () => {
-          socket.send(JSON.stringify({ method: "GAME_INIT", objectId: gameId, messageId: 2, data: { turn: 1 } }));
-          socket.send(JSON.stringify({ method: "GAME_ASK", objectId: gameId, messageId: 3, data: { question: "Keep?" } }));
-          socket.send(JSON.stringify({ method: "GAME_UPDATE", objectId: gameId, messageId: 4, data: { turn: 1 } }));
-          socket.send(JSON.stringify({ method: "CHATMESSAGE", objectId: "game-test", messageId: 5, data: { text: "not forwarded" } }));
-          socket.send(JSON.stringify({ method: "UNRECOGNIZED_EVENT", objectId: "game-test", messageId: 6, data: { secret: true } }));
-        };
-        if (eventDelayMs) setTimeout(emitGameEvents, eventDelayMs);
-        else emitGameEvents();
+        if (eventDelayMs) setTimeout(() => emitGameEvents(gameId), eventDelayMs);
+        else emitGameEvents(gameId);
       }
     });
   });
@@ -1046,6 +1052,36 @@ describe("authenticated Playmat sessions", () => {
     expect(engineServer.calls.filter(({ method }) => method === "gameJoin").map(({ params }) => params[0]))
       .toEqual(["game-one", "game-two", "game-two"]);
     expect(engineServer.connectionCount).toBe(2);
+  });
+
+  it("accepts fresh restored-login snapshots for every game before idempotent rejoining", async () => {
+    const gameIds = ["game-one", "game-two"];
+    const engineServer = await engine(false, 0, () => false, undefined, gameIds);
+    const { database } = await signedInApp(engineServer.url);
+    const userId = Number(database.prepare("SELECT id FROM users WHERE name = 'player-one'").get()?.id);
+    const sessions = new PlaySessionManager(database, { url: engineServer.url, timeoutMs: 1000 });
+    cleanup.unshift(() => sessions.disconnectAll((_id, error) => { throw error; }));
+    const original = await sessions.connectionFor(userId);
+    for (const gameId of gameIds) {
+      sessions.registerGame(userId, gameId);
+      await original.call("gameJoin", gameId, original.sessionId);
+    }
+    await vi.waitFor(() => expect(sessions.activeGames(userId).every((game) =>
+      game.events.some(({ event }) => event.method === "GAME_UPDATE"))).toBe(true));
+    const oldCursor = sessions.latestEventId(userId);
+    const oldStream = sessions.eventStream(userId);
+    engineServer.identities.values().next().value?.terminate();
+    await vi.waitFor(() => expect(original.isClosed).toBe(true));
+    await sessions.connectionFor(userId);
+    expect(sessions.eventStream(userId)).not.toBe(oldStream);
+    const games = sessions.activeGames(userId);
+    expect(games.map(({ gameId }) => gameId)).toEqual(gameIds);
+    for (const game of games) {
+      expect(game.events.some(({ event }) => event.method === "GAME_UPDATE")).toBe(true);
+      expect(game.events.every(({ id }) => id > oldCursor)).toBe(true);
+    }
+    expect(engineServer.calls.filter(({ method }) => method === "gameJoin").map(({ params }) => params[0]))
+      .toEqual([...gameIds, ...gameIds]);
   });
 
   it("waits for game rejoining before returning a restored connection to concurrent callers", async () => {
