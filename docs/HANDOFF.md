@@ -1,13 +1,13 @@
 # Mana Vault handoff
 
-## 0.57.3 (2026-11-28): Shared Library card design
+## 0.57.4 (2026-11-28): Shared Library card design
 
 - Replace Library text-only cards with shared CardFrame pictures, standard pips and Grid/Binder/List styles. Grid sizing is shared with Collection and Search; phone and desktop keep separate layout choices.
 - Library roles are movable/hidden Card layout bubbles, with a new Library section and migration that preserves existing placements. Classification and location editing use the standard dialog; inventory, sharing and Android safeguards remain unchanged.
 - Scope custom-dialog completion to the original dialog so a late Library save cannot close a newly opened Card layout editor. The regression failed against the previous built UI, then all 13 focused Library/shared-layout browser tests passed after the fix.
 - Add `docs/tab-implementation-guide.md` as the design contract for future tabs and update affected About pages, Capabilities, README and the Physical Library guide.
 - Focused layout migration and Library browser tests passed. Full 0.57.3 validation passed with 444 server, 80 web, six shared-package, three wiki and 138 browser tests; four optional server and three real-engine browser cases skipped locally before integrating PR #70. The existing Vite bundle-size warning remains. Final target-branch validation and PR/merge/exact-commit delivery are pending.
-- Version 0.57.3 follows the concurrent 0.57.2 engine-test release in PR #70.
+- Version 0.57.4 follows the concurrent 0.57.2 engine-test release in PR #70 and avoids 0.57.3 reserved by the draft combat-test PR #71. Library delivery is tracked in PR #72.
 
 ## 0.57.2 (2026-11-28): Engine mana acceptance
 

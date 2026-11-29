@@ -240,7 +240,7 @@ Actual locations may be recorded separately when the user enables tracking.
 
 ## Implementation status
 
-The 0.57.3 design alignment uses shared card pictures and Grid/Binder/List views,
+The 0.57.4 design alignment uses shared card pictures and Grid/Binder/List views,
 with role bubbles positioned in Card layout and standard editing dialogs. Follow
 [the tab design guide](tab-implementation-guide.md) for future presentation changes.
 
