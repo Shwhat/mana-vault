@@ -43,3 +43,28 @@ test("Vault action colors maintain contrast in light and dark sign-in", async ({
     expect((high! + 0.05) / (low! + 0.05)).toBeGreaterThanOrEqual(4.5);
   }
 });
+
+test("PWA replaces a legacy install cache and serves the new art offline", async ({ page }) => {
+  await page.goto("/login");
+  await page.evaluate(async () => {
+    const cache = await caches.open("mana-vault-shell-v3");
+    await cache.put("/manifest.webmanifest", new Response(JSON.stringify({ name: "Mana Vault", id: "/" })));
+  });
+  await signUp(page, "pwademo");
+  await expect.poll(() => page.evaluate(async () => {
+    const names = await caches.keys();
+    return !!navigator.serviceWorker.controller
+      && !names.includes("mana-vault-shell-v3")
+      && !!(await caches.match("/manifest.webmanifest", { cacheName: "mana-vault-shell-v4" }));
+  })).toBe(true);
+  await page.context().setOffline(true);
+  try {
+    const brand = await page.evaluate(async () => ({
+      manifest: await (await fetch("/manifest.webmanifest")).json(),
+      icon: await (await fetch("/icon-192.png")).ok,
+    }));
+    expect(brand).toMatchObject({ manifest: { name: "ManaWorks Vault", id: "/" }, icon: true });
+  } finally {
+    await page.context().setOffline(false);
+  }
+});
