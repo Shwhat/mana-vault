@@ -1,3 +1,4 @@
+import { APP_NAME } from "./brand.js";
 // ---------- printing proxies: page layout, the PDF, MakePlayingCards pictures and the MPC Autofill list ----------
 import { zipSync } from "fflate";
 import { fetchFile } from "./api";
@@ -295,7 +296,7 @@ export async function buildPdf(lines: PrintLine[], sheet: SheetSettings, progres
   const layout = layoutPages(lines, sheet);
   const pdf = await PDFDocument.create();
   pdf.setTitle("Proxies");
-  pdf.setCreator("Mana Vault");
+  pdf.setCreator(APP_NAME);
   const embedded = new Map<string, Awaited<ReturnType<typeof pdf.embedJpg>>>();
   const distinct = [...new Map(layout.pages.flat().map((slot) => [`${slot.cardId}:${slot.face}`, slot])).values()];
   let done = 0;

@@ -1,4 +1,5 @@
-// ---------- the card maker's card pictures: Mana Vault's own frames drawn on a canvas ----------
+import { APP_NAME } from "./brand.js";
+// ---------- the card maker's card pictures: ManaWorks Vault's own frames drawn on a canvas ----------
 // A card is drawn in a 745 x 1040 layout (the size of Scryfall's full pictures) and saved at twice that size.
 import { RULES_FONT, TITLE_FONT } from "./card-fonts";
 
@@ -612,7 +613,7 @@ function infoLine(ctx: CanvasRenderingContext2D, info: CardInfo) {
   ctx.fillText(`${info.collectorNumber || "1"} ${rarityLetter}   ${info.setCode.toUpperCase()}`, 50, HEIGHT - 28);
   if (info.artist) ctx.fillText(`Illus. ${info.artist}`, 210, HEIGHT - 28);
   ctx.textAlign = "right";
-  ctx.fillText("Mana Vault custom card", WIDTH - 50, HEIGHT - 28);
+  ctx.fillText(`${APP_NAME} custom card`, WIDTH - 50, HEIGHT - 28);
 }
 
 /** The legendary crown: a band over the name bar with five points, in the frame's colors (gold-trimmed always). */

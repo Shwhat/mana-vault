@@ -3,13 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#2b3442">
-<title>Mana Vault - Sign in</title>
+<meta name="theme-color" content="#101D2B">
+<title>ManaWorks Vault - Sign in</title>
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/brand.css">
 <link rel="manifest" href="/manifest.webmanifest">
 <style>
-:root { --bg: #e9ebee; --card: #fff; --fg: #1d232c; --muted: #5d6775; --line: #c9ced6; --acc: #1f5fbf; --err: #b3261e; }
-@media (prefers-color-scheme: dark) { :root { --bg: #1b1f25; --card: #22272e; --fg: #e3e7ec; --muted: #9aa5b3; --line: #3a424d; --acc: #5b9bff; --err: #f28b82; } }
+:root { --bg: #e9ebee; --card: #fff; --fg: #1d232c; --muted: #5d6775; --line: #c9ced6; --acc: var(--brand-blue-ink); --err: #b3261e; }
+@media (prefers-color-scheme: dark) { :root { --bg: var(--brand-obsidian); --card: #22272e; --fg: var(--brand-white); --muted: #9aa5b3; --line: #3a424d; --acc: var(--brand-blue); --err: #f28b82; } }
 * { box-sizing: border-box; }
 body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: var(--bg); color: var(--fg); font: 14px/1.4 "Segoe UI", system-ui, -apple-system, Arial, sans-serif; padding: 16px; }
 .card { width: 100%; max-width: 360px; background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 28px 28px 22px; }
@@ -32,7 +33,7 @@ input:focus { outline: 2px solid var(--acc); outline-offset: -1px; }
 </head>
 <body>
 <form class="card" id="f" autocomplete="on">
-  <div class="brand"><img src="/icon.svg" alt=""><h1>Mana Vault</h1></div>
+  <div class="brand"><img src="/icon.svg" alt=""><h1>ManaWorks Vault</h1></div>
   <div class="tabs" id="tabs"><button type="button" data-t="in" class="on">Sign in</button><button type="button" data-t="up">Create account</button></div>
   <label for="name">User name</label>
   <input id="name" name="username" autocomplete="username" autocapitalize="none" required autofocus>
@@ -66,7 +67,7 @@ fetch('/api/config').then(r => r.json()).then(c => {
   if (!c.signup) $('tabs').classList.add('hidden');
   if (c.signupMode === 'invite') $('invx').classList.remove('hidden');
   if (c.minPasswordLength) $('pwhint').textContent = `At least ${c.minPasswordLength} characters.`;
-  if (c.serverName) document.title = `${c.serverName} - Mana Vault`;
+  if (c.serverName) document.title = `${c.serverName} - ${document.querySelector(".brand h1").textContent}`;
 }).catch(() => {});
 $('f').onsubmit = async e => {
   e.preventDefault();

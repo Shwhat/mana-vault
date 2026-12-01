@@ -1,3 +1,4 @@
+import { APP_NAME } from "../brand.js";
 // ---------- screens and windows that only the Android app has ----------
 import { Icon } from "../icons";
 import { useEffect, useState, type FormEvent } from "react";
@@ -22,9 +23,9 @@ async function checkServer(text: string): Promise<ServerInfo> {
     const response = await fetch(`${server}/api/health`, { credentials: "omit" });
     health = (await response.json()) as typeof health;
   } catch {
-    throw new Error("No Mana Vault server answered at that address.");
+    throw new Error(`No ${APP_NAME} server answered at that address.`);
   }
-  if (health.status !== "ok") throw new Error("No Mana Vault server answered at that address.");
+  if (health.status !== "ok") throw new Error(`No ${APP_NAME} server answered at that address.`);
   const config = await fetch(`${server}/api/config`, { credentials: "omit" }).then((response) => response.json() as Promise<{ signup?: boolean }>).catch(() => ({ signup: false }));
   return { server, version: health.version ?? null, signup: !!config.signup };
 }
@@ -47,7 +48,7 @@ export function AppSignIn({ onDone }: { onDone: () => void }) {
     try {
       setInfo(await checkServer(address));
     } catch (reason) {
-      setMessage(reason instanceof Error ? reason.message : "No Mana Vault server answered at that address.");
+      setMessage(reason instanceof Error ? reason.message : `No ${APP_NAME} server answered at that address.`);
     }
     setBusy(false);
   };
@@ -84,7 +85,7 @@ export function AppSignIn({ onDone }: { onDone: () => void }) {
     <div className="appsign">
       {!info ? (
         <form className="appcard" onSubmit={connect}>
-          <div className="appbrand"><span className="brand" aria-hidden="true">M</span><h1>Mana Vault</h1></div>
+          <div className="appbrand"><img className="brand" src="/icon.svg" alt="" /><h1>{APP_NAME}</h1></div>
           <label htmlFor="server">Server address</label>
           <input id="server" value={address} onChange={(event) => setAddress(event.target.value)} autoCapitalize="none" autoCorrect="off"
             inputMode="url" placeholder="https://vault.example.com" required autoFocus />
@@ -93,7 +94,7 @@ export function AppSignIn({ onDone }: { onDone: () => void }) {
         </form>
       ) : (
         <form className="appcard" onSubmit={signIn}>
-          <div className="appbrand"><span className="brand" aria-hidden="true">M</span><h1>Mana Vault</h1></div>
+          <div className="appbrand"><img className="brand" src="/icon.svg" alt="" /><h1>{APP_NAME}</h1></div>
           <p className="note">{info.server}{info.version ? ` (version ${info.version})` : ""}</p>
 
           {info.signup && (
@@ -240,7 +241,7 @@ export async function checkForUpdate(always = false): Promise<void> {
   if (version && newerVersion(version, APP_VERSION)) {
     customDialog("Update available", () => (
       <div>
-        <p>Your server runs Mana Vault {version}. This phone has {APP_VERSION}.</p>
+        <p>Your server runs {APP_NAME} {version}. This phone has {APP_VERSION}.</p>
         <p><a className="lnk" href={apiUrl(latest!.url)} target="_blank" rel="noreferrer">Download the app for {version}</a></p>
       </div>
     ), 400);

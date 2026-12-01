@@ -44,7 +44,7 @@ The left side, from top to bottom:
 
 Click a page to open it; the small arrow before a page hides or shows the pages under it. Each section heading hides or shows the section.
 
-**About Mana Vault** is a built-in, read-only guide page at the bottom of My pages when first added. It shows the guide included with the current app version. Drag it or use **Move to...** to put it elsewhere in the tree. It cannot be deleted; move it out before deleting a parent page. A Markdown export includes a link to the guide rather than a copy of its text.
+**About ManaWorks Vault** is a built-in, read-only guide page at the bottom of My pages when first added. It shows the guide included with the current app version. Drag it or use **Move to...** to put it elsewhere in the tree. It cannot be deleted; move it out before deleting a parent page. A Markdown export includes a link to the guide rather than a copy of its text.
 
 ## Editing a page
 

@@ -49,7 +49,7 @@ describe("custom sets", () => {
   it("takes an SVG symbol, changes its code on every card and checks the code is free", async () => {
     const { call } = await server();
     expect((await call("POST", "/api/custom/sets", { code: "abc", name: "Alpha", symbol: dataUrl(SVG) })).statusCode).toBe(201);
-    expect((await call("POST", "/api/custom/sets", { code: "abd", name: "Bad", symbol: dataUrl("<svg><script/></svg>") })).json().error).toBe("This SVG has no drawing Mana Vault can use");
+    expect((await call("POST", "/api/custom/sets", { code: "abd", name: "Bad", symbol: dataUrl("<svg><script/></svg>") })).json().error).toBe("This SVG has no drawing ManaWorks Vault can use");
     const card = (await call("POST", "/api/custom/cards", { card: customCard("abc", "Test Card"), picture: PNG })).json() as { id: string };
     const symbol = await call("GET", "/api/custom/sets/abc/symbol");
     expect(symbol.headers["content-security-policy"]).toContain("default-src 'none'");

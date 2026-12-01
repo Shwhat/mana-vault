@@ -1,3 +1,4 @@
+import { APP_NAME } from "./brand.js";
 // ---------- actions: every command is defined once and called by name from menus, tabs, buttons and keys ----------
 import { addCard, addCardToWishlist } from "./components/AddButtons";
 import { cardLayoutDialog } from "./components/CardFrame";
@@ -443,7 +444,7 @@ export function useActions(store: Store): Record<string, Action> {
         label: "Keyboard shortcuts", short: "Shortcuts", icon: "keyboard",
         run: () => customDialog("Keyboard shortcuts", () => <ShortcutList actions={actions} />, 460),
       },
-      about: { label: "About Mana Vault", short: "About", icon: "info", run: () => store.openAbout() },
+      about: { label: `About ${APP_NAME}`, short: "About", icon: "info", run: () => store.openAbout() },
       password: {
         label: "Change password...", short: "Password", icon: "key",
         run: () => dialog("Change password", [
@@ -503,7 +504,7 @@ export function useActions(store: Store): Record<string, Action> {
             const wifiOnly = values.wifiOnly === true;
             const result = await native().setNotifications({ enabled, wifiOnly }).catch(() => ({ granted: false }));
             if (enabled && !result.granted) {
-              store.flash("Notifications are not allowed for Mana Vault in the Android settings.", "err");
+              store.flash(`Notifications are not allowed for ${APP_NAME} in the Android settings.`, "err");
               await saveSettings({ notifications: false, wifiOnly });
               return;
             }

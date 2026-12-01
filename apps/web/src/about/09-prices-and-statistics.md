@@ -1,6 +1,6 @@
 # Prices and statistics
 
-Mana Vault shows a price for each printing, the value of every collection and deck, and statistics with bar charts for a collection or a deck.
+ManaWorks Vault shows a price for each printing, the value of every collection and deck, and statistics with bar charts for a collection or a deck.
 
 ## Where prices come from
 
@@ -34,7 +34,7 @@ A buylist price is what a store pays for a card. The buylist of a card is the hi
 
 ## Price history
 
-Each card database update saves the day's Scryfall prices of every printing whose price changed since the last saved day. Each day's MTGJSON prices are saved the same way for every store: a day is kept only when it differs from the day before, and a day already saved is never changed. Mana Vault's own history older than 90 days is kept.
+Each card database update saves the day's Scryfall prices of every printing whose price changed since the last saved day. Each day's MTGJSON prices are saved the same way for every store: a day is kept only when it differs from the day before, and a day already saved is never changed. ManaWorks Vault's own history older than 90 days is kept.
 
 The first time, an admin can download MTGJSON's last 90 days of every store's prices (Administration, Card database, MTGJSON), so the charts start with history; see [Administration](/about/administration).
 

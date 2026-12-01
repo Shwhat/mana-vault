@@ -81,7 +81,7 @@ public class ManaVaultPlugin extends Plugin {
 
     private static final int MAX_SHARED = 20 * 1024 * 1024;
 
-    /** A file or text another app shared with Mana Vault, as name, type and base64 data; null for any other start. */
+    /** A file or text another app shared with ManaWorks Vault, as name, type and base64 data; null for any other start. */
     private JSObject readShared(Intent intent) {
         if (intent == null || !Intent.ACTION_SEND.equals(intent.getAction())) return null;
         try {

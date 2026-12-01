@@ -248,7 +248,6 @@ const media = typeof window !== "undefined" ? window.matchMedia("(prefers-color-
 export function applyTheme(theme: Theme) {
   const dark = theme === "dark" || (theme === "system" && !!media?.matches);
   document.documentElement.dataset.theme = dark ? "dark" : "light";
-  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", dark ? "#15181d" : "#2b3442");
 }
 
 export function watchSystemTheme(getTheme: () => Theme) {

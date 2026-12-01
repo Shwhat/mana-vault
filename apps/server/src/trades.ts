@@ -1,3 +1,4 @@
+import { APP_NAME } from "./brand.js";
 // ---------- trades: saved trades, completing them, proposals between accounts, wishlist matches and the shared trade binder ----------
 import { tradeDone, tradeReopened, type TradeSide } from "./copy-events.js";
 import { randomBytes, randomUUID } from "node:crypto";
@@ -498,5 +499,5 @@ body{margin:0;font:14px/1.4 "Segoe UI",system-ui,-apple-system,Arial,sans-serif;
 main{max-width:1000px;margin:0 auto;padding:16px}h1{font-size:20px;margin:6px 0 4px}p{color:var(--muted)}
 table{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line)}th,td{padding:5px 8px;border-bottom:1px solid var(--line);text-align:left}
 th{font-size:12px;color:var(--muted)}td:first-child,td:last-child{font-variant-numeric:tabular-nums}
-</style></head><body><main><h1>${escape(title)}</h1>${body}<p>Shared from Mana Vault.</p></main></body></html>`;
+</style></head><body><main><h1>${escape(title)}</h1>${body}<p>Shared from ${APP_NAME}.</p></main></body></html>`;
 }

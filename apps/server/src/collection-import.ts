@@ -1,3 +1,4 @@
+import { APP_NAME } from "./brand.js";
 import { parse } from "csv-parse/sync";
 import type { DatabaseSync } from "node:sqlite";
 import { type Condition, type CopyKey, type FinishCode, readCondition, readFlag, readLanguage } from "./copies.js";
@@ -6,7 +7,7 @@ type CsvRow = Record<string, string>;
 
 /** The files a collection can be imported from. Detection picks one; the person can choose another. */
 export const IMPORT_FORMATS = {
-  manavault: "Mana Vault CSV",
+  manavault: `${APP_NAME} CSV`,
   moxfield: "Moxfield CSV",
   manabox: "ManaBox CSV",
   archidekt: "Archidekt CSV",

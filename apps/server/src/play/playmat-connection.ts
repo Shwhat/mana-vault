@@ -1,3 +1,4 @@
+import { APP_NAME } from "../brand.js";
 import { randomUUID } from "node:crypto";
 import WebSocket, { type RawData } from "ws";
 import {
@@ -168,7 +169,7 @@ export class PlaymatConnection {
       if (disconnected !== true) throw new Error("Playmat did not confirm session logout");
     } finally {
       this.#restoreToken = null;
-      this.#socket.close(1000, "Mana Vault session ended");
+      this.#socket.close(1000, `${APP_NAME} session ended`);
     }
   }
 

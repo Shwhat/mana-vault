@@ -1,3 +1,4 @@
+import { APP_NAME } from "./brand.js";
 import { StrictMode, useEffect, useRef, useState } from "react";
 import { useNarrow } from "./narrow";
 import { createRoot } from "react-dom/client";
@@ -189,7 +190,7 @@ async function openShared(store: Store, file: { name: string; type: string; data
     if (answer === "receipt") await purchaseFromReceipt(store, new File([bytes], file.name, { type: file.type }));
     return;
   }
-  store.flash(`${file.name} cannot be opened in Mana Vault`, "err");
+  store.flash(`${file.name} cannot be opened in ${APP_NAME}`, "err");
 }
 
 /** The Android app: the sign-in screen until this phone is signed in, then the app with sync. */
@@ -204,7 +205,7 @@ function AppRoot() {
   useEffect(() => {
     if (ready === "app") startSync();
   }, [ready]);
-  if (ready === "loading") return <div className="bootmsg">Loading Mana Vault</div>;
+  if (ready === "loading") return <div className="bootmsg" role="status"><img src="/icon.svg" width="24" height="24" alt="" />Loading {APP_NAME}</div>;
   if (ready === "signin") return <AppSignIn onDone={() => window.location.reload()} />;
   return <WebRoot />;
 }
@@ -223,11 +224,11 @@ function WebRoot() {
         setBoot({ user, prefs });
       })
       .catch((reason: unknown) => {
-        if (!(reason instanceof SignedOutError)) setError(reason instanceof Error ? reason.message : "Mana Vault could not start.");
+        if (!(reason instanceof SignedOutError)) setError(reason instanceof Error ? reason.message : `${APP_NAME} could not start.`);
       });
   }, []);
   if (error) return <div className="bootmsg err">{error} <button type="button" className="btn" onClick={() => window.location.reload()}>Try again</button></div>;
-  if (!boot) return <div className="bootmsg">Loading Mana Vault</div>;
+  if (!boot) return <div className="bootmsg" role="status"><img src="/icon.svg" width="24" height="24" alt="" />Loading {APP_NAME}</div>;
   return <App user={boot.user} prefs={boot.prefs} />;
 }
 

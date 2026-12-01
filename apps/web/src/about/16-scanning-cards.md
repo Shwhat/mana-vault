@@ -135,7 +135,7 @@ The set filter stays on until it is changed.
 ## Requirements and limits
 
 - The camera needs a secure connection (HTTPS) or a local address such as localhost. Without it, cards can still be added by name.
-- The first scan on a device loads the text recognition files (about 7 MB) from the Mana Vault server; the browser keeps them for later scans. No internet connection is needed.
+- The first scan on a device loads the text recognition files (about 7 MB) from the ManaWorks Vault server; the browser keeps them for later scans. No internet connection is needed.
 - Recognition reads English card text. Cards in other languages are found by their set code and collector number when the information line can be read.
 - The scanner pauses while a window, the picker, the settings, the card page or the scanned list sheet is open, and while the page is hidden.
 
@@ -151,7 +151,7 @@ The set filter stays on until it is changed.
 | Not in set: card name (SET) | The card is from a set outside the set filter; it was not added |
 | Text recognition could not start: reason | The text recognition files could not load. Reload the page; if it continues, check that the server is up to date |
 | Scanning stopped for a moment: reason | A read or the match on the server failed; scanning tries again by itself |
-| Camera access is unavailable. Open Mana Vault over HTTPS (or localhost), or add cards by name. | The page is not on a secure connection, or the browser has no camera support |
+| Camera access is unavailable. Open ManaWorks Vault over HTTPS (or localhost), or add cards by name. | The page is not on a secure connection, or the browser has no camera support |
 | Camera permission was denied. Allow camera access in your browser settings, or add cards by name. | Camera access was refused |
 | No camera was found. Add cards by name instead. | The device has no camera |
 | Could not start camera: reason | The camera failed to open, for example because another app is using it |

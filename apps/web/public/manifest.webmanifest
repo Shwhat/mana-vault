@@ -1,14 +1,14 @@
 {
-  "name": "Mana Vault",
-  "short_name": "Mana Vault",
+  "name": "ManaWorks Vault",
+  "short_name": "Vault",
   "description": "A local-first Magic: The Gathering collection manager.",
   "id": "/",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#e9ebee",
-  "theme_color": "#2b3442",
+  "background_color": "#101D2B",
+  "theme_color": "#101D2B",
   "icons": [
     {
       "src": "/icon-192.png",

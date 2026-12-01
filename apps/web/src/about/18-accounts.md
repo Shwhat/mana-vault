@@ -1,6 +1,6 @@
 # Accounts and access
 
-Every visit to Mana Vault needs a signed-in account. This page covers sign-in, accounts, passwords, sessions and devices. Signing in the Android app is described in [Android app](/about/android-app).
+Every visit to ManaWorks Vault needs a signed-in account. This page covers sign-in, accounts, passwords, sessions and devices. Signing in the Android app is described in [Android app](/about/android-app).
 
 ## Sign-in page
 
@@ -8,8 +8,8 @@ Visitors who are not signed in are sent to the sign-in page. It has two tabs:
 
 | Tab | Fields | Result |
 |---|---|---|
-| Sign in | User name, Password | Opens Mana Vault |
-| Create account | User name, Password, Repeat password, and Invite code when sign-up is by invite | Creates the account and opens Mana Vault |
+| Sign in | User name, Password | Opens ManaWorks Vault |
+| Create account | User name, Password, Repeat password, and Invite code when sign-up is by invite | Creates the account and opens ManaWorks Vault |
 
 The Create account tab is hidden when sign-up is closed. An admin sets sign-up to open, invite codes or closed in Administration; the first account on a new server can always be created, and becomes the admin. The hint under the password shows the minimum length the admin set.
 
@@ -24,7 +24,7 @@ The Create account tab is hidden when sign-up is closed. An admin sets sign-up t
 
 All accounts on one server share the card database. Each account has its own collections and decks; another account sees them only after you send or share them (see [Sending and sharing](/about/sending-and-sharing)). Each account also keeps its own preferences: theme, Add as foil, target zone, target collection, open collection, panel layout, saved workspaces and the last open deck.
 
-When Mana Vault is updated from a version before 0.2.0, the collection and decks that everyone shared become the oldest account's, with the collection named Main collection. Every new account starts with an empty Main collection.
+When ManaWorks Vault is updated from a version before 0.2.0, the collection and decks that everyone shared become the oldest account's, with the collection named Main collection. Every new account starts with an empty Main collection.
 
 ## Sessions
 

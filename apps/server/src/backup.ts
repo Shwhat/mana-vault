@@ -1,3 +1,4 @@
+import { APP_NAME } from "./brand.js";
 import { cleanSvg } from "./svg.js";
 import { type NotesBackup, notesBackup, restoreNotes } from "./notes.js";
 import { purchaseBackup, restorePurchases } from "./purchases.js";
@@ -52,7 +53,7 @@ type BackupCustomCard = {
   tokens: string; price_usd: number | null; price_usd_foil: number | null; price_eur: number | null; price_eur_foil: number | null;
 };
 
-/** The Mana Vault version running (from the server's package.json). Since 0.17.1 a backup is marked with the version that made it. */
+/** The ManaWorks Vault version running (from the server's package.json). Since 0.17.1 a backup is marked with the version that made it. */
 export const APP_VERSION = (JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")) as { version: string }).version;
 
 /** -1, 0 or 1 as version a is older than, equal to or newer than version b (X.Y.Z). */
@@ -67,7 +68,7 @@ export function compareVersions(a: string, b: string): number {
 
 export interface ManaVaultBackup {
   format: "mana-vault-backup";
-  /** The Mana Vault version that made the backup (0.17.1 and later). Older backups hold a number 1 to 7; once read, the number is kept as the layout. */
+  /** The ManaWorks Vault version that made the backup (0.17.1 and later). Older backups hold a number 1 to 7; once read, the number is kept as the layout. */
   version: string | 5 | 6 | 7;
   createdAt: string;
   cards: BackupCard[];
@@ -450,11 +451,11 @@ function layoutOf(backup: ManaVaultBackup): number {
 
 function validateBackup(value: unknown): ManaVaultBackup {
   if (!isRecord(value) || value.format !== "mana-vault-backup") throw new Error("Unsupported backup file format or version");
-  // since 0.17.1 a backup names the Mana Vault version that made it; a backup from a newer version is refused
+  // since 0.17.1 a backup names the ManaWorks Vault version that made it; a backup from a newer version is refused
   if (typeof value.version === "string") {
     if (!/^\d+\.\d+\.\d+$/.test(value.version)) throw new Error("Unsupported backup file format or version");
     if (compareVersions(value.version, APP_VERSION) > 0) {
-      throw new Error(`This backup was made by Mana Vault ${value.version}. Update this server (${APP_VERSION}) to ${value.version} or later to restore it.`);
+      throw new Error(`This backup was made by ${APP_NAME} ${value.version}. Update this server (${APP_VERSION}) to ${value.version} or later to restore it.`);
     }
     value = { ...value, version: 7 };
   } else if (![1, 2, 3, 4, 5, 6, 7].includes(Number(value.version))) {

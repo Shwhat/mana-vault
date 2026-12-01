@@ -1,3 +1,4 @@
+import { APP_NAME, LEGACY_ABOUT_TITLE } from "./brand.js";
 // ---------- notes and the Wiki (0.22.0): pages of markdown in trees, on decks, on collections and on their own ----------
 import { randomUUID } from "node:crypto";
 import type { FastifyInstance, FastifyReply } from "fastify";
@@ -144,6 +145,19 @@ const READABLE = `p.deleted_at IS NULL AND (
   (p.item_id IS NULL AND p.owner_id = :me)
   OR (p.kind = 'deck' AND p.item_id IN (SELECT id FROM decks WHERE owner_id = :me UNION SELECT item_id FROM members WHERE kind = 'deck' AND user_id = :me))
   OR (p.kind = 'collection' AND p.item_id IN (SELECT id FROM collections WHERE owner_id = :me UNION SELECT item_id FROM members WHERE kind = 'collection' AND user_id = :me)))`;
+
+const ABOUT_TITLE = `About ${APP_NAME}`;
+const ABOUT_BODY = `[Open the ${ABOUT_TITLE} guide](/about)\n`;
+// Recognize only the original generated text on built-in pages. Keep the stored values for rollback and links.
+const LEGACY_ABOUT_BODY = `[Open the ${LEGACY_ABOUT_TITLE} guide](/about)\n`;
+
+function displayTitle(row: Row) {
+  return row.builtin === "about" && row.title === LEGACY_ABOUT_TITLE ? ABOUT_TITLE : String(row.title);
+}
+
+function displayBody(row: Row) {
+  return row.builtin === "about" && row.body === LEGACY_ABOUT_BODY ? ABOUT_BODY : String(row.body);
+}
 
 type Page = {
   id: string; owner_id: number; kind: NoteKind | null; item_id: string | null; parent_id: string | null; title: string; body: string;
@@ -326,7 +340,7 @@ export function notesTree(database: DatabaseSync, userId: number) {
   if (!database.prepare("SELECT 1 FROM note_pages WHERE owner_id = ? AND builtin = 'about' AND deleted_at IS NULL").get(userId)) {
     const position = Number(database.prepare("SELECT COALESCE(MAX(position), 0) + 1 AS position FROM note_pages WHERE owner_id = ? AND parent_id IS NULL AND item_id IS NULL AND deleted_at IS NULL").get(userId)!.position);
     database.prepare("INSERT INTO note_pages (id, owner_id, title, body, position, updated_by, builtin) VALUES (?, ?, ?, ?, ?, ?, 'about')")
-      .run(randomUUID(), userId, "About Mana Vault", "[Open the About Mana Vault guide](/about)\n", position, userId);
+      .run(randomUUID(), userId, ABOUT_TITLE, ABOUT_BODY, position, userId);
   }
   const rows = database.prepare(
     `SELECT p.id, p.title, p.kind, p.item_id, p.parent_id, p.position, p.updated_at, p.version, p.builtin, p.body = '' AS empty, u.name AS by_name,
@@ -345,7 +359,7 @@ export function notesTree(database: DatabaseSync, userId: number) {
     const parentId = (row.parent_id as string | null) ?? null;
     const top = itemId !== null && parentId === null;
     return {
-      id: String(row.id), title: top && kind && itemId ? nameOf(kind, itemId) ?? String(row.title) : String(row.title), kind, itemId, parentId,
+      id: String(row.id), title: top && kind && itemId ? nameOf(kind, itemId) ?? displayTitle(row) : displayTitle(row), kind, itemId, parentId,
       position: Number(row.position), updatedAt: String(row.updated_at), updatedBy: String(row.by_name ?? ""), version: Number(row.version),
       pinned: Number(row.pinned) === 1, empty: Number(row.empty) === 1, top, builtin: typeof row.builtin === "string" ? row.builtin : null,
     };
@@ -366,15 +380,15 @@ export function notesTree(database: DatabaseSync, userId: number) {
 
 function pageDetail(database: DatabaseSync, page: Page, userId: number) {
   const top = isTop(page);
-  const title = top && page.kind && page.item_id ? itemName(database, page.kind, page.item_id) ?? page.title : page.title;
+  const title = top && page.kind && page.item_id ? itemName(database, page.kind, page.item_id) ?? page.title : displayTitle(page);
   const backlinks = database.prepare(
-    `SELECT p.id, p.title, p.kind, p.item_id, p.parent_id FROM note_pages p WHERE ${READABLE} AND p.id != :id AND instr(lower(p.body), lower(:link)) > 0 ORDER BY p.title COLLATE NOCASE`,
-  ).all({ me: userId, id: page.id, link: `[[${title}]]` }).map((row) => {
+    `SELECT p.id, p.title, p.kind, p.item_id, p.parent_id FROM note_pages p WHERE ${READABLE} AND p.id != :id AND (instr(lower(p.body), lower(:link)) > 0 OR instr(lower(p.body), lower(:storedLink)) > 0) ORDER BY p.title COLLATE NOCASE`,
+  ).all({ me: userId, id: page.id, link: `[[${title}]]`, storedLink: `[[${page.builtin === "about" && title === ABOUT_TITLE ? LEGACY_ABOUT_TITLE : title}]]` }).map((row) => {
     const rowTop = row.item_id !== null && row.parent_id === null;
     return { id: String(row.id), title: rowTop ? itemName(database, row.kind as NoteKind, String(row.item_id)) ?? String(row.title) : String(row.title) };
   });
   return {
-    id: page.id, title, body: page.body, kind: page.kind, itemId: page.item_id, parentId: page.parent_id, position: page.position, version: page.version,
+    id: page.id, title, body: displayBody(page), kind: page.kind, itemId: page.item_id, parentId: page.parent_id, position: page.position, version: page.version,
     updatedAt: page.updated_at, updatedBy: userName(database, page.updated_by), createdAt: page.created_at, top, backlinks,
     pinned: !!database.prepare("SELECT 1 FROM note_pins WHERE user_id = ? AND page_id = ?").get(userId, page.id), builtin: page.builtin,
   };
@@ -383,13 +397,14 @@ function pageDetail(database: DatabaseSync, page: Page, userId: number) {
 export function searchNotes(database: DatabaseSync, userId: number, query: string) {
   const words = query.toLowerCase().split(/\s+/).filter(Boolean).slice(0, 8);
   if (!words.length) return [];
-  const rows = database.prepare(`SELECT p.id, p.title, p.body, p.kind, p.item_id, p.parent_id FROM note_pages p WHERE ${READABLE}`).all({ me: userId });
+  const rows = database.prepare(`SELECT p.id, p.title, p.body, p.kind, p.item_id, p.parent_id, p.builtin FROM note_pages p WHERE ${READABLE}`).all({ me: userId });
   const found: Array<{ id: string; title: string; snippet: string; score: number }> = [];
   for (const row of rows) {
     const top = row.item_id !== null && row.parent_id === null;
-    const title = top ? itemName(database, row.kind as NoteKind, String(row.item_id)) ?? String(row.title) : String(row.title);
-    const text = plainText(String(row.body));
-    const hay = `${title} ${text}`.toLowerCase();
+    const title = top ? itemName(database, row.kind as NoteKind, String(row.item_id)) ?? displayTitle(row) : displayTitle(row);
+    const text = plainText(displayBody(row));
+    const legacyTitle = row.builtin === "about" && row.title === LEGACY_ABOUT_TITLE ? LEGACY_ABOUT_TITLE : "";
+    const hay = `${title} ${text} ${legacyTitle}`.toLowerCase();
     if (!words.every((word) => hay.includes(word))) continue;
     const inTitle = words.filter((word) => title.toLowerCase().includes(word)).length;
     found.push({ id: String(row.id), title, snippet: snippet(text, words), score: inTitle * 10 + (title.toLowerCase() === query.toLowerCase() ? 100 : 0) });
@@ -688,10 +703,10 @@ export function registerNoteRoutes(app: FastifyInstance, database: DatabaseSync)
     if (!page) return missing(reply);
     if (isTop(page)) return reply.code(400).send({ error: "The top page of a deck or collection cannot be deleted. Clear its text instead." });
     const lift = request.query.children === "lift";
-    if (page.builtin === "about") return reply.code(400).send({ error: "The built-in About Mana Vault page cannot be deleted." });
+    if (page.builtin === "about") return reply.code(400).send({ error: `The built-in ${ABOUT_TITLE} page cannot be deleted.` });
     const removing = lift ? [page.id] : [page.id, ...descendants(database, page.id)];
     if (removing.some((id) => database.prepare("SELECT 1 FROM note_pages WHERE id = ? AND builtin = 'about'").get(id))) {
-      return reply.code(400).send({ error: "Move the About Mana Vault page elsewhere before deleting its parent." });
+      return reply.code(400).send({ error: `Move the ${ABOUT_TITLE} page elsewhere before deleting its parent.` });
     }
     const deleted: string[] = [page.id];
     const lifted: Array<{ id: string; parentId: string | null; position: number }> = [];
@@ -849,7 +864,7 @@ export function registerNoteRoutes(app: FastifyInstance, database: DatabaseSync)
     } else ids = tree.pages.map((page) => page.id);
     const pages = ids.map((id) => pageOf(database, id, userId)).filter((page): page is Page => !!page).map((page) => {
       const meta = tree.pages.find((item) => item.id === page.id);
-      return { id: page.id, title: meta?.title ?? page.title, parentId: page.parent_id, kind: page.kind, itemId: page.item_id, position: page.position, body: page.body };
+      return { id: page.id, title: meta?.title ?? page.title, parentId: page.parent_id, kind: page.kind, itemId: page.item_id, position: page.position, body: displayBody(page) };
     });
     return { pages, items: tree.items };
   });

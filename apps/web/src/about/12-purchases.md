@@ -46,7 +46,7 @@ Each kind shows as a badge in the history, so the history can be filtered by it.
 | Bought from, Sold to or on, Traded with | A place, up to 120 characters | No | Empty | Places on the server are offered while typing. A name that is not in the list is added as a new place when the entry is saved (shown as **New place** under the field) |
 | Note | Text, up to 1000 characters | No | Empty | Shown in the history and found by the find box |
 
-Amounts are what you type; Mana Vault does not change them. Every amount is 0 or more.
+Amounts are what you type; ManaWorks Vault does not change them. Every amount is 0 or more.
 
 ## Purchases
 

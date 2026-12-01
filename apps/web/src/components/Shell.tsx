@@ -1,3 +1,4 @@
+import { APP_NAME } from "../brand.js";
 // ---------- application shells: the desktop layout and the phone layout ----------
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { Action } from "../actions";
@@ -146,11 +147,11 @@ export function PhoneShell({ actions }: { actions: Record<string, Action> }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [store.view]);
 
-  const title = store.cardPage ? "Card" : store.scannerOpen ? "Scan" : store.view === "deck" && store.deck ? store.deck.name : "Mana Vault";
+  const title = store.cardPage ? "Card" : store.scannerOpen ? "Scan" : store.view === "deck" && store.deck ? store.deck.name : APP_NAME;
   return (
     <div id="app" className="phone">
       <div id="pbar">
-        <span className="brand" aria-hidden="true">M</span>
+        <img className="brand" src="/icon.svg" alt="" />
         <span className="ptitle">{title}</span>
         {isApp() && <SyncChip />}
         <UndoButtons actions={actions} phone />

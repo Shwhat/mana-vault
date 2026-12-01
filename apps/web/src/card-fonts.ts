@@ -1,4 +1,4 @@
-// ---------- card fonts (0.17.0): free fonts with open licenses (SIL Open Font License), bundled with Mana Vault and
+// ---------- card fonts (0.17.0): free fonts with open licenses (SIL Open Font License), bundled with ManaWorks Vault and
 // close to the printed card look. Crimson Pro for rules and flavor text, Merriweather Sans for names, type lines and
 // power and toughness. ----------
 import rulesRegular from "@fontsource/crimson-pro/files/crimson-pro-latin-400-normal.woff2?url";

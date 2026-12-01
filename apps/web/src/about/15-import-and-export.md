@@ -1,6 +1,6 @@
 # Import and export
 
-Mana Vault reads collection files from Mana Vault, Moxfield, ManaBox, Archidekt, Deckbox and TCGplayer, plain text lists, and decklists. It writes the same formats. Backups are covered in [Storage and backups](/about/storage-and-backups).
+ManaWorks Vault reads collection files from ManaWorks Vault, Moxfield, ManaBox, Archidekt, Deckbox and TCGplayer, plain text lists, and decklists. It writes the same formats. Backups are covered in [Storage and backups](/about/storage-and-backups).
 
 ## The Import window
 
@@ -17,7 +17,7 @@ Mana Vault reads collection files from Mana Vault, Moxfield, ManaBox, Archidekt,
 | Purchase prices | When the file has purchase prices: **One purchase for this import** (the default), **One purchase per date added** or **Do not record a purchase**; see [Purchases](/about/purchases) |
 | Import | Adds the matched rows. Skipped rows are never imported |
 
-1. Choose what to import into and the file. Mana Vault checks every row without changing anything and shows the preview.
+1. Choose what to import into and the file. ManaWorks Vault checks every row without changing anything and shows the preview.
 2. When the detected format is wrong, choose another; the preview runs again.
 3. Choose **Import**, or **Cancel**. All skipped rows are listed in the Import review panel.
 4. Imported cards are added to existing counts. Running the same import twice adds the cards twice. Imports cannot be undone.
@@ -28,7 +28,7 @@ Mana Vault reads collection files from Mana Vault, Moxfield, ManaBox, Archidekt,
 |---|---|
 | Starts with a count, such as `4 Lightning Bolt`, or has one column | Plain text list |
 | Has a ManaBox ID column | ManaBox CSV |
-| Has Scryfall ID, Finish, Proxy and Trade columns | Mana Vault CSV |
+| Has Scryfall ID, Finish, Proxy and Trade columns | ManaWorks Vault CSV |
 | Has Product ID or Simple Name, or Printing with Set Code | TCGplayer CSV |
 | Has Edition Code with Finish, or Date Added with Edition Name | Archidekt CSV |
 | Has Edition Code, Card Number, Artist Proof or Printing Id | Deckbox CSV |
@@ -88,7 +88,7 @@ Deckbox files carry no store id, so they are matched by name, set and number as 
 | Item | Choices |
 |---|---|
 | Export | Whole collection: name (the open collection); Filtered cards (the rows shown under the collection's search box and filter tags); Selected cards (the picked rows); Missing cards (a collection with a completion rule and linked sets); Deck: name (the open deck). Only the choices that apply are offered |
-| Format | Mana Vault CSV, Moxfield CSV, ManaBox CSV, Archidekt CSV, Deckbox CSV, TCGplayer CSV, Plain text list. A deck exported as a Plain text list ends with its description (its top notes page) as lines starting with `//` under `// Notes` |
+| Format | ManaWorks Vault CSV, Moxfield CSV, ManaBox CSV, Archidekt CSV, Deckbox CSV, TCGplayer CSV, Plain text list. A deck exported as a Plain text list ends with its description (its top notes page) as lines starting with `//` under `// Notes` |
 
 **Export** downloads name.csv (or name.txt for a plain text list); in the Android app the share sheet opens. Missing cards are named "collection-name-missing".
 
@@ -96,7 +96,7 @@ Deckbox files carry no store id, so they are matched by name, set and number as 
 
 | Format | Columns |
 |---|---|
-| Mana Vault CSV | Quantity, Trade, Name, Set code, Collector number, Finish (normal, foil, etched), Condition (code), Language (code), Proxy, Purchase price, Purchase currency, Added, Misprint, Altered, Signed, Scryfall ID. Every detail Mana Vault keeps; importing it again gives the same rows |
+| ManaWorks Vault CSV | Quantity, Trade, Name, Set code, Collector number, Finish (normal, foil, etched), Condition (code), Language (code), Proxy, Purchase price, Purchase currency, Added, Misprint, Altered, Signed, Scryfall ID. Every detail ManaWorks Vault keeps; importing it again gives the same rows |
 | Moxfield CSV | Count, Tradelist Count, Name, Edition (set code), Condition (Near Mint and so on), Language (name), Foil (foil, etched or empty), Tags, Last Modified, Collector Number, Alter, Proxy (True or False), Purchase Price |
 | ManaBox CSV | Name, Set code, Set name, Collector number, Foil (normal, foil, etched), Rarity, Quantity, ManaBox ID (empty), Scryfall ID, Purchase price, Misprint, Altered, Signed, Condition (near_mint and so on), Language (code), Proxy, Purchase price currency, Added |
 | Archidekt CSV | Quantity, Name, Finish (Normal, Foil, Etched), Condition, Date Added, Language, Purchase Price, Tags, Edition Name, Edition Code, Collector Number, Scryfall ID |

@@ -1,7 +1,7 @@
-// The service worker makes Mana Vault installable. Pages always come from the server, so sign-in and
+// The service worker makes ManaWorks Vault installable. Pages always come from the server, so sign-in and
 // updates take effect at once; only the icons and manifest are kept for offline use.
-const CACHE_NAME = "mana-vault-shell-v3";
-const STATIC_FILES = ["/manifest.webmanifest", "/icon.svg", "/icon-192.png", "/icon-512.png"];
+const CACHE_NAME = "mana-vault-shell-v4";
+const STATIC_FILES = ["/manifest.webmanifest", "/brand.css", "/icon.svg", "/icon-192.png", "/icon-512.png"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(STATIC_FILES)));

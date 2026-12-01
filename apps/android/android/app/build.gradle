@@ -2,7 +2,7 @@ apply plugin: 'com.android.application'
 
 import groovy.json.JsonSlurper
 
-// The app has the same version as Mana Vault (package.json at the repository root).
+// The app has the same version as ManaWorks Vault (package.json at the repository root).
 def manaVaultVersion = new JsonSlurper().parse(file('../../../../package.json')).version
 def versionParts = manaVaultVersion.tokenize('.').collect { it as int }
 def manaVaultVersionCode = versionParts[0] * 10000 + versionParts[1] * 100 + versionParts[2]

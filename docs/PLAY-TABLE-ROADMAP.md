@@ -70,7 +70,7 @@ persistent opaque engine identity mapping, conversion of immutable deck
 snapshots to exact-printing engine deck lists, authenticated routes, prompt
 freshness checks and account session cleanup. A Compose `play` profile builds
 the pinned engine source on a private internal network with no published
-engine ports. A live test completed an AI game using a saved Mana Vault deck.
+engine ports. A live test completed an AI game using a saved ManaWorks Vault deck.
 The Compose profile, unpublished ports, live hidden-state behavior and trusted
 peer spoof rejection passed PR CI on commit
 `8a84091713ab617128b1f51989f5b47a4030ca1b`. Production deployment and
@@ -80,7 +80,7 @@ remain pending.
 
 | Files | Implemented scope and remaining gate |
 | --- | --- |
-| `apps/server/src/play/engine-identity.ts`, `app.ts`, `admin.ts` | Persist an opaque engine name per Mana Vault user, manage server-side sessions and close them on account or last-device revocation. The spoofed trusted-header boundary passed PR CI; production deployment remains unverified. |
+| `apps/server/src/play/engine-identity.ts`, `app.ts`, `admin.ts` | Persist an opaque engine name per ManaWorks Vault user, manage server-side sessions and close them on account or last-device revocation. The spoofed trusted-header boundary passed PR CI; production deployment remains unverified. |
 | `apps/server/src/play/playmat-connection.ts`, `play-sessions.ts`, `routes.ts`, `packages/playmat-protocol/src/rpc.ts`, `apps/web/src/views/PlayView.tsx` | Server-only WebSocket client, RPC allowlist, authenticated game routes, per-user event queues, prompt freshness and takeover refusal. The Engine AI UI can choose hand or battlefield objects exposed by `canPlayObjects` during `GAME_SELECT`; deployment and broader prompt coverage remain incomplete. |
 | `apps/server/src/play/manual-routes.ts`, `apps/web/src/views/PlayView.tsx` | Server-authoritative manual table membership and state for two or four players, per-player hidden-zone projection, invitation-code read-only spectators, offline solo mode, a first native workspace and participant-only manual game history. Full manual interactions, verified win rates and engine-game analytics are not implemented. |
 | `apps/server/src/play/deck-converter.ts`, `routes.ts` | Convert authorized immutable snapshots, verify exact printings, validate against the live engine and start the human-plus-AI match. A real game and hidden-state isolation passed CI; production deployment remains unverified. |

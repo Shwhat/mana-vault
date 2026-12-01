@@ -1,3 +1,4 @@
+import { APP_NAME } from "./brand.js";
 // ---------- Administration: accounts, sign-up, devices, security, backups, server, activity ----------
 import { randomBytes } from "node:crypto";
 import { createReadStream, createWriteStream, existsSync, mkdirSync, readdirSync, rmSync, statSync, statfsSync } from "node:fs";
@@ -498,13 +499,13 @@ export function registerAdminRoutes(app: FastifyInstance, context: AdminContext)
       const check = new DatabaseSync(pending, { readOnly: true });
       try {
         const ok = check.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'users'").get();
-        if (!ok) throw new Error("not a Mana Vault backup");
+        if (!ok) throw new Error(`not a ${APP_NAME} backup`);
       } finally {
         check.close();
       }
     } catch {
       rmSync(pending, { force: true });
-      return reply.code(400).send({ error: "That file is not a Mana Vault server backup." });
+      return reply.code(400).send({ error: `That file is not a ${APP_NAME} server backup.` });
     }
     log(request, "Restore", request.query.from ?? "uploaded file");
     if (context.exitAfterRestore) setTimeout(() => process.exit(0), 800).unref();

@@ -4,7 +4,7 @@
 
 Live backlog for the [GitHub front page](../README.md).
 
-**40 screenshots outstanding / 12 covered.**
+**43 screenshots outstanding / 11 covered.**
 
 Latest release in the notes: **v0.61.0**.
 
@@ -63,6 +63,12 @@ A screenshot disappears from this list when its registered image exists in the r
 - [ ] **Android Play workspace** (Lower) - Mobile gameplay controls. Expected: `docs/assets/screenshots/android-play.png`.
 - [ ] **Android offline mode** (Lower) - Offline status with accessible collection data. Expected: `docs/assets/screenshots/android-offline.png`.
 - [ ] **Light theme** (Lower) - A populated desktop workspace in light mode. Expected: `docs/assets/screenshots/light-theme.png`.
+
+### Previously showcased
+
+- [ ] **Android search** (Standard) - Recapture with ManaWorks Vault chrome and sample data. Mobile card search. Expected: `docs/assets/screenshots/vault-android-mobile-search.png`.
+- [ ] **Android live scanner** (Standard) - Recapture with ManaWorks Vault chrome and sample data. Live card scanning. Expected: `docs/assets/screenshots/vault-android-scan-camera.png`.
+- [ ] **Android scan results** (Standard) - Recapture with ManaWorks Vault chrome and sample data. Scanned-card batch review. Expected: `docs/assets/screenshots/vault-android-scan-results.png`.
 
 ## New release notes awaiting screenshot review
 

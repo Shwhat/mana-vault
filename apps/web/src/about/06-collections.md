@@ -119,7 +119,7 @@ Rows that are not regular, near mint or English show the difference after the se
 
 ## Change printing
 
-**Change printing...** in an entry's right-click menu changes the printing of its copies, for a card that was added as the wrong printing, or their finish, such as switching to the foil version. Choose the printing and finish in the printing chooser. With more than one copy, **How many to change** (all by default) changes only that many; the rest stay, so two copies can become one regular and one foil. The copies keep their count, condition, language, proxy mark, number for trade and copy details. When the collection already has a row of the new printing with the same finish, condition, language and proxy, the rows are merged. Free copies change first. When copies linked to a deck change, Mana Vault asks "A copy that changes is in deck name. Change the deck too?":
+**Change printing...** in an entry's right-click menu changes the printing of its copies, for a card that was added as the wrong printing, or their finish, such as switching to the foil version. Choose the printing and finish in the printing chooser. With more than one copy, **How many to change** (all by default) changes only that many; the rest stay, so two copies can become one regular and one foil. The copies keep their count, condition, language, proxy mark, number for trade and copy details. When the collection already has a row of the new printing with the same finish, condition, language and proxy, the rows are merged. Free copies change first. When copies linked to a deck change, ManaWorks Vault asks "A copy that changes is in deck name. Change the deck too?":
 
 | Answer | What happens |
 |---|---|

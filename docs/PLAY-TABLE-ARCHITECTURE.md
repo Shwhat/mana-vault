@@ -12,7 +12,7 @@ assessment covers phase 1 of [the specification](MANA-VAULT-PLAY-TABLE-SPEC.md).
 
 ## Baseline
 
-- Mana Vault 0.25.0 has a Fastify server, SQLite, a React web app and a
+- ManaWorks Vault 0.25.0 has a Fastify server, SQLite, a React web app and a
   Capacitor Android client. Before the foundation slice, the root npm
   workspace included only `apps/*`, and the Dockerfile copied only the server
   and web workspaces. The slice adds shared `packages/*` workspaces.
@@ -38,12 +38,12 @@ an image digest built from this commit, or build the pinned source, before
 claiming a working engine. Record the image, platform, configuration and
 observed engine version in the live test results.
 
-| Area | Evidence from the pinned source | Mana Vault status |
+| Area | Evidence from the pinned source | ManaWorks Vault status |
 | --- | --- | --- |
-| Transport | [WebSocket API](https://github.com/arcanite24/playmat/blob/7bd086f7a390846cad7b397b762d8b5c84da332e/docs/WebSocketAPI.md): JSON-RPC 2.0 positional parameters, separate pushed events, connection-bound sessions | Discovery responses parsed against a test-only engine; no Mana Vault game transport |
+| Transport | [WebSocket API](https://github.com/arcanite24/playmat/blob/7bd086f7a390846cad7b397b762d8b5c84da332e/docs/WebSocketAPI.md): JSON-RPC 2.0 positional parameters, separate pushed events, connection-bound sessions | Discovery responses parsed against a test-only engine; no ManaWorks Vault game transport |
 | Health and discovery | API documents `ping`, `getServerState`, `getGameTypes`, `getPlayerTypes` and `getDeckTypes`; [Compose](https://github.com/arcanite24/playmat/blob/7bd086f7a390846cad7b397b762d8b5c84da332e/ops/web/docker-compose.yml) uses loopback `/healthz` on 17173 | Test-only engine reported healthy; discovery returned game types, player types and deck formats |
 | Decks | `lookupCards` accepts up to 500 entries, returns null for unknowns and may fall back to name; `deckValidate` requires a session | Printing preservation and zone mapping unverified; detect fallback explicitly |
-| AI and matches | API documents table creation, joining a human or AI seat, starting a match and responding to prompts; upstream has a [live headless AI test](https://github.com/arcanite24/playmat/blob/7bd086f7a390846cad7b397b762d8b5c84da332e/Mage.Web.Client/src/core/headless/headlessGame.live.test.ts) | Upstream headless test passed against the test-only engine with its sample deck; no Mana Vault game completed |
+| AI and matches | API documents table creation, joining a human or AI seat, starting a match and responding to prompts; upstream has a [live headless AI test](https://github.com/arcanite24/playmat/blob/7bd086f7a390846cad7b397b762d8b5c84da332e/Mage.Web.Client/src/core/headless/headlessGame.live.test.ts) | Upstream headless test passed against the test-only engine with its sample deck; no ManaWorks Vault game completed |
 | Reconnect | Restore token changes at each login; the API documents takeover close code 4001 and `signedInElsewhere` | Window, restore and logout behavior unverified; do not auto-reconnect after takeover |
 | Game state | Full views by default; optional diffs need sequence/base tracking and resync | Start with snapshots; hidden-state isolation unverified |
 | Deployment | [Server Dockerfile](https://github.com/arcanite24/playmat/blob/7bd086f7a390846cad7b397b762d8b5c84da332e/ops/web/Dockerfile.server) uses Java 17 by default and an `xmage` user; upstream Compose does not publish engine ports | Image, resources, amd64/arm64 behavior and recovery not verified locally |
@@ -52,11 +52,11 @@ The pinned [generated API](https://github.com/arcanite24/playmat/blob/7bd086f7a3
 and [RPC client](https://github.com/arcanite24/playmat/blob/7bd086f7a390846cad7b397b762d8b5c84da332e/Mage.Web.Client/src/core/rpc/RpcClient.ts)
 are useful references for typed methods, timeouts, pushed events and takeover
 handling. Their browser transport and unrestricted API are not an appropriate
-browser-to-engine security boundary for Mana Vault.
+browser-to-engine security boundary for ManaWorks Vault.
 
 ## Proposed identity and security boundary
 
-Mana Vault authenticates the user and authorizes every table, deck, action and
+ManaWorks Vault authenticates the user and authorizes every table, deck, action and
 spectator request. Its server owns one isolated engine connection per active
 player, sends only allowlisted operations, validates payloads and freshness,
 and forwards only that player's authorized view and prompts. Never expose the
@@ -79,16 +79,16 @@ not validate Playmat's trusted-header boundary, production networking or
 engine event privacy.
 
 Candidate identity bridge: enable engine authentication and trusted-header SSO,
-with a private engine network and only the Mana Vault server trusted to provide
+with a private engine network and only the ManaWorks Vault server trusted to provide
 the identity header. Generate and persist a stable, opaque engine name per
-Mana Vault account, using Playmat's documented 3 to 14 letters, digits and
-underscore constraint; do not use or transmit the user's Mana Vault password.
+ManaWorks Vault account, using Playmat's documented 3 to 14 letters, digits and
+underscore constraint; do not use or transmit the user's ManaWorks Vault password.
 Use a dedicated fresh engine account database and a reserved namespace to avoid
 colliding with existing engine accounts or the engine owner. Fail closed if
 isolation, mapping or provisioning cannot be verified.
 
 The current server integration generates and persists an opaque, format-valid
-engine name for each enabled Mana Vault account and initializes the mapping
+engine name for each enabled ManaWorks Vault account and initializes the mapping
 table at app startup. Authenticated routes create and close per-user engine
 sessions, validate saved decks, start a human-plus-AI table, and return a
 filtered event queue with prompt-bound responses. Logout, account deletion,
@@ -120,7 +120,7 @@ game saving as unreliable; active-match recovery is not promised.
 ## Deck and deployment approach
 
 Take an immutable snapshot only after checking existing deck access. Preserve
-the Mana Vault printing and artwork independently of the engine's rules identity.
+the ManaWorks Vault printing and artwork independently of the engine's rules identity.
 Exclude maybeboard; map commander and sideboard only after checking the chosen
 engine format. Report every unsupported or ambiguous card and any name fallback
 before starting a match. Engine operations must not write deck or collection
@@ -137,7 +137,7 @@ has not been validated because no local container runtime is available. Set
 The initial Engine AI UI calls the authenticated server routes; the manual
 table routes do not depend on Playmat. The existing app port, Dockhand workflow
 and engine-disabled behavior must remain intact. The upstream server runs as
-its own user; do not assume its UID or volume permissions match Mana Vault's
+its own user; do not assume its UID or volume permissions match ManaWorks Vault's
 UID 65532. The upstream stack includes other services and a proxy; it is not a
 drop-in deployment for this repository. Updates and rollback need a verified
 image digest and compatible data backup.
@@ -155,7 +155,7 @@ workspace protocol encoder and parser for `ping`, `getServerState`,
 game over. The temporary server was stopped after testing.
 
 These results do not validate the unmodified listener, an engine image,
-Mana Vault deck mapping, user authentication, hidden-state isolation or
+ManaWorks Vault deck mapping, user authentication, hidden-state isolation or
 reconnection. In particular, the unauthenticated local test does not meet the
 phase 1 game gate, and a shared host cannot safely treat every local process
 as a trusted identity proxy.
@@ -170,7 +170,7 @@ Vault identity bridge; another local process using the trusted peer address
 could still impersonate an identity.
 
 A later session-local test engine used the integration routes and an exact
-M21 Island printing from a saved Mana Vault deck. The engine validated the
+M21 Island printing from a saved ManaWorks Vault deck. The engine validated the
 deck, started a human-versus-AI match, emitted a terminal event, and the
 saved deck snapshot matched its pre-game state. The test fixed an event wait
 race by delivering accepted game events to active server-side waiters. The

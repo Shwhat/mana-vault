@@ -30,7 +30,7 @@ function sleep(delay: number, signal: AbortSignal): Promise<void> {
   });
 }
 
-/** Search Scryfall without sending Mana Vault's local filters or ownership data. */
+/** Search Scryfall without sending ManaWorks Vault's local filters or ownership data. */
 export function createScryfallSearch(fetcher: SearchFetcher = fetch) {
   const cache = new Map<string, CacheEntry>();
   const pending = new Map<string, Pending>();

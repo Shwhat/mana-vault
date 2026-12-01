@@ -1,0 +1,40 @@
+{
+  "revision": "1.0",
+  "status": "owner-selected; public rollout gated pending clearance",
+  "brand": "ManaWorks",
+  "tagline": "Collect. Create. Organize. Build.",
+  "symbol": "Arcane Core",
+  "colors": {
+    "obsidian": "#101D2B",
+    "teal": "#83DFCA",
+    "gold": "#F1BE72",
+    "blue": "#9CB9EF",
+    "white": "#F4FAF9"
+  },
+  "workspaces": {
+    "vault": {
+      "name": "Vault",
+      "legacy": "Mana Vault",
+      "repo": "Shwhat/mana-vault",
+      "accent": "#9CB9EF",
+      "proposedSlug": "manaworks-vault"
+    },
+    "forge": {
+      "name": "Forge",
+      "legacy": "TopLabel",
+      "repo": "Shwhat/TopLabel",
+      "accent": "#F1BE72",
+      "proposedSlug": "manaworks-forge"
+    }
+  },
+  "builtinSymbols": [
+    {
+      "id": "brand-arcane-core",
+      "file": "symbols/arcane-core-black.svg"
+    },
+    {
+      "id": "brand-arcane-core-ring",
+      "file": "symbols/mana-ring-black.svg"
+    }
+  ]
+}

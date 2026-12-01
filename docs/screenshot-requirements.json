@@ -4,23 +4,36 @@
   "releaseReviews": {
     "0.58.0": {
       "reason": "Manual library search now offers top and bottom placement for a selected library card.",
-      "screenshots": ["play-library-ordering"]
+      "screenshots": [
+        "play-library-ordering"
+      ]
     },
     "0.58.1": {
       "reason": "Hosted manual tables now offer a selectable invitation code and copy button.",
-      "screenshots": ["play-invitation"]
+      "screenshots": [
+        "play-invitation"
+      ]
     },
     "0.59.0": {
       "reason": "Public multiplayer boards now show card pictures, expandable public zones and single-seat focus.",
-      "screenshots": ["play-public-boards", "play-player-focus"]
+      "screenshots": [
+        "play-public-boards",
+        "play-player-focus"
+      ]
     },
     "0.60.0": {
       "reason": "Manual games offer standalone battlefield untapping and token removal; public boards offer a name filter with match counts.",
-      "screenshots": ["play-manual-cleanup", "play-public-filter"]
+      "screenshots": [
+        "play-manual-cleanup",
+        "play-public-filter"
+      ]
     },
     "0.61.0": {
       "reason": "Native engine games disable stale controls during outages and show account-private restart interruption notices.",
-      "screenshots": ["play-engine-recovery", "play-engine-interruption"]
+      "screenshots": [
+        "play-engine-recovery",
+        "play-engine-interruption"
+      ]
     }
   },
   "items": [
@@ -349,16 +362,16 @@
       "group": "Previously showcased",
       "priority": "Standard",
       "title": "Advanced filters",
-      "capture": "Desktop advanced search filters.",
-      "file": "docs/assets/screenshots/advanced-filters.png"
+      "capture": "Recapture with ManaWorks Vault chrome and sample data. Desktop advanced search filters.",
+      "file": "docs/assets/screenshots/vault-advanced-filters.png"
     },
     {
       "id": "android-mobile-search",
       "group": "Previously showcased",
       "priority": "Standard",
       "title": "Android search",
-      "capture": "Mobile card search.",
-      "file": "docs/assets/screenshots/android-mobile-search.png"
+      "capture": "Recapture with ManaWorks Vault chrome and sample data. Mobile card search.",
+      "file": "docs/assets/screenshots/vault-android-mobile-search.png"
     },
     {
       "id": "collection-grid",
@@ -366,23 +379,23 @@
       "priority": "Standard",
       "title": "Collection grid",
       "capture": "Populated collection grid.",
-      "file": "docs/assets/screenshots/collection-grid.png"
+      "file": "docs/assets/screenshots/vault-collection-grid.png"
     },
     {
       "id": "collection-binder",
       "group": "Previously showcased",
       "priority": "Standard",
       "title": "Collection binder",
-      "capture": "Nine-card binder view.",
-      "file": "docs/assets/screenshots/collection-binder.png"
+      "capture": "Recapture with ManaWorks Vault chrome and sample data. Nine-card binder view.",
+      "file": "docs/assets/screenshots/vault-collection-binder.png"
     },
     {
       "id": "card-layout",
       "group": "Previously showcased",
       "priority": "Standard",
       "title": "Card layout",
-      "capture": "Card display customization.",
-      "file": "docs/assets/screenshots/card-layout.png"
+      "capture": "Recapture with ManaWorks Vault chrome and sample data. Card display customization.",
+      "file": "docs/assets/screenshots/vault-card-layout.png"
     },
     {
       "id": "deck-builder",
@@ -390,31 +403,31 @@
       "priority": "Standard",
       "title": "Deck builder",
       "capture": "Desktop deck-building workspace.",
-      "file": "docs/assets/screenshots/deck-builder.png"
+      "file": "docs/assets/screenshots/vault-deck-builder.png"
     },
     {
       "id": "preconstructed-decks",
       "group": "Previously showcased",
       "priority": "Standard",
       "title": "Preconstructed decks",
-      "capture": "Precon selector.",
-      "file": "docs/assets/screenshots/preconstructed-decks.png"
+      "capture": "Recapture with ManaWorks Vault chrome and sample data. Precon selector.",
+      "file": "docs/assets/screenshots/vault-preconstructed-decks.png"
     },
     {
       "id": "android-scan-camera",
       "group": "Previously showcased",
       "priority": "Standard",
       "title": "Android live scanner",
-      "capture": "Live card scanning.",
-      "file": "docs/assets/screenshots/android-scan-camera.png"
+      "capture": "Recapture with ManaWorks Vault chrome and sample data. Live card scanning.",
+      "file": "docs/assets/screenshots/vault-android-scan-camera.png"
     },
     {
       "id": "android-scan-results",
       "group": "Previously showcased",
       "priority": "Standard",
       "title": "Android scan results",
-      "capture": "Scanned-card batch review.",
-      "file": "docs/assets/screenshots/android-scan-results.png"
+      "capture": "Recapture with ManaWorks Vault chrome and sample data. Scanned-card batch review.",
+      "file": "docs/assets/screenshots/vault-android-scan-results.png"
     },
     {
       "id": "card-maker",
@@ -422,15 +435,15 @@
       "priority": "Standard",
       "title": "Custom card maker",
       "capture": "Live card design preview.",
-      "file": "docs/assets/screenshots/card-maker.png"
+      "file": "docs/assets/screenshots/vault-card-maker.png"
     },
     {
       "id": "custom-sets",
       "group": "Previously showcased",
       "priority": "Standard",
       "title": "Custom sets",
-      "capture": "Set editor and symbols.",
-      "file": "docs/assets/screenshots/custom-sets.png"
+      "capture": "Recapture with ManaWorks Vault chrome and sample data. Set editor and symbols.",
+      "file": "docs/assets/screenshots/vault-custom-sets.png"
     },
     {
       "id": "integrated-wiki",
@@ -438,7 +451,23 @@
       "priority": "Standard",
       "title": "Integrated wiki",
       "capture": "Wiki navigation and content.",
-      "file": "docs/assets/screenshots/integrated-wiki.png"
+      "file": "docs/assets/screenshots/vault-integrated-wiki.png"
+    },
+    {
+      "id": "vault-sign-in",
+      "group": "ManaWorks Vault identity",
+      "priority": "High",
+      "title": "Desktop sign-in",
+      "capture": "Light theme, empty sign-in fields and the Arcane Core mark.",
+      "file": "docs/assets/screenshots/vault-sign-in.png"
+    },
+    {
+      "id": "vault-mobile-registration",
+      "group": "ManaWorks Vault identity",
+      "priority": "High",
+      "title": "Mobile registration",
+      "capture": "Dark system appearance, 390 px viewport, empty registration fields and visible keyboard focus styling.",
+      "file": "docs/assets/screenshots/vault-mobile-registration.png"
     }
   ]
 }

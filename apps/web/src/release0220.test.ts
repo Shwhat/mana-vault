@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { strToU8, zipSync } from "fflate";
 import { linkedCards, linkedTitles, parseNote, tidy, writeNote } from "./notes-md";
 import { readMarkdownFiles, safeName } from "./notes-io";
+import { findByTitle, type PageMeta } from "./notes-state";
 import { exportText } from "./formats";
 
 const roundTrip = (text: string) => writeNote(parseNote(text));
@@ -35,6 +36,13 @@ describe("notes markdown", () => {
     expect(tidy("\n \n")).toBe("");
     expect(roundTrip("")).toBe("");
   });
+});
+
+it("resolves an old built-in guide link while honoring real pages with that title", () => {
+  const guide = { id: "guide", title: "About ManaWorks Vault", builtin: "about" } as PageMeta;
+  const note = { id: "note", title: "About Mana Vault", builtin: null } as PageMeta;
+  expect(findByTitle([guide], "About Mana Vault")).toBe(guide);
+  expect(findByTitle([guide, note], "About Mana Vault")).toBe(note);
 });
 
 describe("markdown import", () => {

@@ -1,4 +1,4 @@
-# Mana Vault: Integrated Play Table and MTG Rules Engine
+# ManaWorks Vault: Integrated Play Table and MTG Rules Engine
 
 **Status:** Proposed specification for GitHub Copilot. Not implemented or tested against a running engine.
 
@@ -6,9 +6,9 @@
 
 ## 1. Objective
 
-Expand Mana Vault into a comprehensive, self-hosted Magic: The Gathering platform with a native virtual play table, manual gameplay, automated rules enforcement, AI opponents, multiplayer Commander and deck performance analytics.
+Expand ManaWorks Vault into a comprehensive, self-hosted Magic: The Gathering platform with a native virtual play table, manual gameplay, automated rules enforcement, AI opponents, multiplayer Commander and deck performance analytics.
 
-Mana Vault remains the primary application, interface, authentication provider, card catalog, collection manager and deck management system. Users should not need a separate application, duplicate decks or a second user-facing login.
+ManaWorks Vault remains the primary application, interface, authentication provider, card catalog, collection manager and deck management system. Users should not need a separate application, duplicate decks or a second user-facing login.
 
 **Architectural decision:** Do not rewrite the comprehensive MTG rules engine in TypeScript. Use Playmat's existing XMage-based server for automated games, and build a lightweight TypeScript tabletop engine for manual play and offline goldfishing. Evaluate Forge only as a future option for custom card automation.
 
@@ -16,7 +16,7 @@ Mana Vault remains the primary application, interface, authentication provider, 
 
 | Project | Repository | Role | License |
 | --- | --- | --- | --- |
-| Mana Vault | https://github.com/Shwhat/mana-vault | Primary application and user experience | No license detected at review |
+| ManaWorks Vault | https://github.com/Shwhat/mana-vault | Primary application and user experience | No license detected at review |
 | Playmat | https://github.com/arcanite24/playmat | Web gameplay reference, WebSocket bridge and integration base | MIT |
 | XMage | https://github.com/magefree/mage | Automated rules, supported cards, AI and multiplayer | MIT |
 | Forge | https://github.com/Card-Forge/forge | Future declarative card scripting and alternative engine research | GPL-3.0 |
@@ -25,7 +25,7 @@ Playmat is already a fork of XMage. Do not deploy separate Playmat and XMage eng
 
 ### Playmat
 
-Inspect and selectively reuse compatible MIT-licensed components from `Mage.Web.Client/src/`, including `protocol/`, `core/` and relevant gameplay UI. Evaluate WebSocket communication, protocol types, game state handling, player decision prompts, battlefield interaction, priority, targeting, combat, stack rendering and reconnection. Adapt the visual design to Mana Vault rather than importing Playmat's entire application, separate collection system, account UI, deck manager or career mode.
+Inspect and selectively reuse compatible MIT-licensed components from `Mage.Web.Client/src/`, including `protocol/`, `core/` and relevant gameplay UI. Evaluate WebSocket communication, protocol types, game state handling, player decision prompts, battlefield interaction, priority, targeting, combat, stack rendering and reconnection. Adapt the visual design to ManaWorks Vault rather than importing Playmat's entire application, separate collection system, account UI, deck manager or career mode.
 
 API documentation: https://github.com/arcanite24/playmat/blob/master/docs/WebSocketAPI.md
 
@@ -37,7 +37,7 @@ Delegate card behavior, mana payments, casting and resolving spells, priority, t
 
 Evaluate Forge's declarative `.txt` card format and custom card architecture separately. Do not copy or distribute Forge code or scripts before reviewing GPL-3.0 obligations and applicable card-data rights. A separate service boundary does not automatically resolve all licensing questions. Do not make Forge a launch dependency or promise arbitrary Oracle-text execution.
 
-## 3. Current Mana Vault baseline
+## 3. Current ManaWorks Vault baseline
 
 Repository review found version `0.24.8` on `main`. Recheck the actual branch, version and files before implementation.
 
@@ -66,7 +66,7 @@ Relevant files:
 
 ```mermaid
 flowchart TD
-    UI[React / Android: Mana Vault Play workspace]
+    UI[React / Android: ManaWorks Vault Play workspace]
     LOCAL[Local manual engine / offline solo play]
     API[Fastify: authentication, lobby, sessions, deck mapping]
     DB[(SQLite: cards, decks, users, match metadata)]
@@ -182,11 +182,11 @@ Start with full game snapshots. Add state-diff support only after the basic inte
 
 ## 7. Docker and operations
 
-Add an optional `play-engine` service to the existing Compose deployment. Prefer a tested upstream image where suitable; otherwise build a pinned upstream revision. Maintain the existing Mana Vault host port and Dockhand workflow.
+Add an optional `play-engine` service to the existing Compose deployment. Prefer a tested upstream image where suitable; otherwise build a pinned upstream revision. Maintain the existing ManaWorks Vault host port and Dockhand workflow.
 
 - Pin tested engine releases or commits; document update and rollback procedure.
 - Use private Docker networking; do not publish raw engine or admin ports.
-- Proxy only authenticated and authorized gameplay operations through Mana Vault.
+- Proxy only authenticated and authorized gameplay operations through ManaWorks Vault.
 - Persist required engine configuration and data; document backup scope and recovery limitations.
 - Set health checks, configurable resource limits and clear engine status indicators.
 - Verify both amd64 and arm64 image availability and behavior; do not promise untested architectures.
@@ -196,10 +196,10 @@ Add an optional `play-engine` service to the existing Compose deployment. Prefer
 
 ## 8. Authentication, security and sessions
 
-Mana Vault accounts remain the authority for table membership. Evaluate Playmat's account provisioning, authentication, single sign-on and restore-token behavior before choosing the implementation.
+ManaWorks Vault accounts remain the authority for table membership. Evaluate Playmat's account provisioning, authentication, single sign-on and restore-token behavior before choosing the implementation.
 
-- No additional user-facing login; never transmit or reuse Mana Vault passwords in the engine.
-- Establish a secure, stable mapping between Mana Vault and engine identities; protect credentials and restore tokens server-side.
+- No additional user-facing login; never transmit or reuse ManaWorks Vault passwords in the engine.
+- Establish a secure, stable mapping between ManaWorks Vault and engine identities; protect credentials and restore tokens server-side.
 - Create isolated authorized engine sessions for each player. Do not share one privileged engine session across players.
 - Enforce table membership, ownership, private invitations, spectator permissions and existing deck access rules on every operation.
 - Validate actions, payload size, session ownership and action freshness; implement rate limits, idempotency or duplicate-action rejection where applicable.
@@ -211,11 +211,11 @@ Mana Vault accounts remain the authority for table membership. Evaluate Playmat'
 
 ## 9. Deck and card integration
 
-Launch games from saved Mana Vault decks. Mana Vault remains the source of truth for deck composition and visual presentation.
+Launch games from saved ManaWorks Vault decks. ManaWorks Vault remains the source of truth for deck composition and visual presentation.
 
-Map deck entries using Mana Vault card ID, Scryfall Oracle ID, card name, set code, collector number, quantity, deck zone and format. Preserve exact printings and selected art separately from engine rules identity. Validate mapping against engine card lookups and deck validation; handle alternate names, multiface cards, reprints and unsupported cards explicitly.
+Map deck entries using ManaWorks Vault card ID, Scryfall Oracle ID, card name, set code, collector number, quantity, deck zone and format. Preserve exact printings and selected art separately from engine rules identity. Validate mapping against engine card lookups and deck validation; handle alternate names, multiface cards, reprints and unsupported cards explicitly.
 
-Existing Mana Vault zones are `main`, `sideboard`, `commander` and `maybeboard`. Exclude maybeboard cards, map commander/sideboard semantics to the actual engine and selected format, and discover supported format identifiers rather than assuming the names match.
+Existing ManaWorks Vault zones are `main`, `sideboard`, `commander` and `maybeboard`. Exclude maybeboard cards, map commander/sideboard semantics to the actual engine and selected format, and discover supported format identifiers rather than assuming the names match.
 
 Create an immutable deck snapshot when starting a match. Do not silently drop unsupported cards, substitute unrelated cards or require ownership of physical cards to play. Display compatibility issues before launch and let the user correct the deck or choose manual mode. Gameplay must never alter saved decks, collection quantities or card ownership.
 
@@ -225,7 +225,7 @@ Create an immutable deck snapshot when starting a match. Do not silently drop un
 | --- | --- |
 | Solo playtest / goldfish | Local offline play; opening hands, mulligans, draws, mana curve, combos, zones, life and counters |
 | Manual table | Official cards, proxies and original custom cards; player-resolved rules; local solo or synchronized multiplayer |
-| Automated AI | Saved Mana Vault decks against XMage AI; engine-enforced rules |
+| Automated AI | Saved ManaWorks Vault decks against XMage AI; engine-enforced rules |
 | Automated multiplayer | Private online matches; 1v1 first, then four-player Commander |
 | Draft and sealed | Future limited formats, using verified integration with existing card and booster data |
 
@@ -250,7 +250,7 @@ Table interface:
 - Engine-driven choice, target, mana, ordering and ability selection dialogs.
 - Tokens, zone browsing, concede/restart controls as appropriate.
 - Desktop, tablet and Android layouts with touch-friendly controls and accessible keyboard navigation.
-- Existing Mana Vault themes, picture storage, menus, dockable panels and shared card components.
+- Existing ManaWorks Vault themes, picture storage, menus, dockable panels and shared card components.
 
 Suggested four-player layout: opponent boards across the top or around the table, player's battlefield in the main area, hand at the bottom, stack and game log in a collapsible side panel, turn/priority bar at the top. On smaller screens, support switching between opponent boards and expanding the stack and prompts.
 
@@ -265,7 +265,7 @@ Do not infer executable behavior from rules text alone. Future work can evaluate
 
 ## 13. Match history and analytics
 
-Store Mana Vault-owned metadata in SQLite: game and match IDs, player identities, immutable deck snapshots, deck IDs, format, mode, engine version, start/end times, duration, turn count, outcome, opponents and termination reason. Add reliable metrics and per-deck win rates where supported. Separate manual, AI and human multiplayer results.
+Store ManaWorks Vault-owned metadata in SQLite: game and match IDs, player identities, immutable deck snapshots, deck IDs, format, mode, engine version, start/end times, duration, turn count, outcome, opponents and termination reason. Add reliable metrics and per-deck win rates where supported. Separate manual, AI and human multiplayer results.
 
 Apply access controls and retention policies to history and replays. Store only authorized data. Distinguish network reconnection from recovery following an engine or server restart. Do not claim persistent active-game recovery until experimentally verified. Report interrupted matches honestly.
 
@@ -273,7 +273,7 @@ Apply access controls and retention policies to history and replays. Store only 
 
 | Phase | Deliverables | Acceptance gate |
 | --- | --- | --- |
-| 1: Technical integration | Architecture decision, pinned engine, shared contracts, secure sessions, deck mapping, minimal integration client | Complete one real automated game against AI with a saved Mana Vault deck |
+| 1: Technical integration | Architecture decision, pinned engine, shared contracts, secure sessions, deck mapping, minimal integration client | Complete one real automated game against AI with a saved ManaWorks Vault deck |
 | 2: Native gameplay | Play workspace, lobby, battlefield, prompts, stack, targeting, combat and turn controls | Complete a real game using the native UI without the separate Playmat client |
 | 3: Manual tabletop | Expanded goldfishing, custom cards, tokens, counters, offline solo and synchronized manual state | Complete a manual game including an original custom card; verify offline solo |
 | 4: Multiplayer Commander | Invitations, private lobbies, 1v1, four-player tables, spectators and reconnect | Complete private 1v1 and four-player Commander games; verify no hidden-state leaks |
@@ -290,16 +290,16 @@ Begin with a technical assessment, not a wholesale application rewrite.
 3. Propose the exact file plan and obtain approval under the existing project workflow before changing application code.
 4. Once authorized, scaffold `play-core` and `playmat-protocol` with typed contracts, tests and workspace/build integration.
 5. Establish an isolated development engine service and verify real health, connection, protocol compatibility and available formats.
-6. Implement secure per-user session mapping, card lookup and deck conversion/validation using one saved Mana Vault deck. Test unsupported cards and deck authorization.
+6. Implement secure per-user session mapping, card lookup and deck conversion/validation using one saved ManaWorks Vault deck. Test unsupported cards and deck authorization.
 7. Build a minimal integration harness that creates a table, adds the human and AI seats, starts a match, receives authorized game state, submits valid player responses and completes a real game.
 8. Test disconnect/reconnect, error handling, engine unavailability and hidden-information isolation. Do not treat mocked responses or a health check as proof of a completed real game.
 9. Report changed files, commands run, results, remaining limitations and whether Phase 1 acceptance criteria actually passed. Do not proceed to later phases without reviewing the result.
 
 ### Phase 1 acceptance criteria
 
-- Existing Mana Vault functionality remains operational without the engine.
+- Existing ManaWorks Vault functionality remains operational without the engine.
 - A pinned Playmat/XMage service runs and reports health.
-- Mana Vault users authenticate through a verified identity bridge without a duplicate login or password sharing.
+- ManaWorks Vault users authenticate through a verified identity bridge without a duplicate login or password sharing.
 - A saved deck maps correctly and validates against the engine; unsupported cards produce actionable errors.
 - A real AI game reaches a genuine engine-reported terminal result using the integration harness.
 - Player-authorized game views and prompts do not expose other players' hidden information.
@@ -326,15 +326,15 @@ Required checks include `npm run typecheck`, `npm test`, `npm run test:e2e` and 
 ## 17. Licensing and open decisions
 
 - Preserve MIT copyright and license notices for reused Playmat and XMage code; review dependency notices as well.
-- Mana Vault had no detected repository license at the time of review. The owner must decide whether to adopt MIT or another license; do not change licensing without approval.
+- ManaWorks Vault had no detected repository license at the time of review. The owner must decide whether to adopt MIT or another license; do not change licensing without approval.
 - Forge is GPL-3.0; review distribution, derivative-work, source availability and script-library obligations before any reuse. Obtain qualified legal advice if needed.
 - Card artwork, rules text and game trademarks have separate rights considerations. Software licenses do not automatically grant card-data or art rights.
 - Confirm the Playmat/XMage upstream maintenance strategy, supported Java runtime, supported Docker architectures, resource requirements and actual single sign-on/provisioning implementation.
-- Verify engine-format coverage, multiplayer UI behavior, AI support for desired formats, custom-art mapping and restart recovery. These are proposed capabilities, not already established facts for Mana Vault.
+- Verify engine-format coverage, multiplayer UI behavior, AI support for desired formats, custom-art mapping and restart recovery. These are proposed capabilities, not already established facts for ManaWorks Vault.
 
 ## 18. Final recommendation
 
-Use Playmat as the gameplay integration foundation, XMage as the automated rules engine, and Mana Vault as the unified native user experience. Keep a lightweight TypeScript manual tabletop for offline goldfishing and custom cards. Reserve Forge for a separately assessed future custom-rules integration.
+Use Playmat as the gameplay integration foundation, XMage as the automated rules engine, and ManaWorks Vault as the unified native user experience. Keep a lightweight TypeScript manual tabletop for offline goldfishing and custom cards. Reserve Forge for a separately assessed future custom-rules integration.
 
 Do not begin building a full TypeScript MTG rules engine unless a specific, demonstrated integration limitation makes it necessary.
 

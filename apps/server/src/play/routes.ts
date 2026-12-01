@@ -1,3 +1,4 @@
+import { APP_NAME } from "../brand.js";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import type { DatabaseSync } from "node:sqlite";
 import { DeckSnapshotError, snapshotDeck } from "./deck-snapshot.js";
@@ -237,7 +238,7 @@ export function registerPlayRoutes(
       }
 
       const table = record(await connection.call("roomCreateTable", connection.sessionId, roomIdValue, {
-        name: `Mana Vault: ${snapshot.name}`.slice(0, 100),
+        name: `${APP_NAME}: ${snapshot.name}`.slice(0, 100),
         gameType,
         deckType,
         winsNeeded: 1,
@@ -252,7 +253,7 @@ export function registerPlayRoutes(
       );
       if (humanJoined !== true) throw new Error("Playmat could not seat the player");
       const aiJoined = await connection.call(
-        "roomJoinTable", connection.sessionId, roomIdValue, tableId, "Mana Vault AI", "COMPUTER_MAD", 5, conversion.deck,
+        "roomJoinTable", connection.sessionId, roomIdValue, tableId, `${APP_NAME} AI`, "COMPUTER_MAD", 5, conversion.deck,
       );
       if (aiJoined !== true) throw new Error("Playmat could not seat the AI opponent");
 

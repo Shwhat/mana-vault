@@ -1,6 +1,6 @@
 # Glossary
 
-| Term | Meaning in Mana Vault |
+| Term | Meaning in ManaWorks Vault |
 |---|---|
 | Notes page | A page of formatted text, saved as markdown, attached to a deck, a collection or nothing |
 | Top page | The first notes page of a deck or collection, named after it. A deck's top page is its description |
