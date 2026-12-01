@@ -5,7 +5,10 @@
 <h1 align="center">Mana Vault</h1>
 <p align="center"><strong>A self-hosted Magic: The Gathering management platform.</strong></p>
 
+<p align="center"><a href="https://shwhat.github.io/mana-vault/"><strong>Official project website</strong></a></p>
+
 <p align="center">
+  <a href="https://github.com/Shwhat/mana-vault/actions/workflows/pages/pages-build-deployment"><img alt="GitHub Pages deployment status" src="https://github.com/Shwhat/mana-vault/actions/workflows/pages/pages-build-deployment/badge.svg?branch=main"></a>
   <a href="https://github.com/Shwhat/mana-vault/releases"><img alt="GitHub releases" src="https://img.shields.io/badge/Android-APK-3DDC84?logo=android&amp;logoColor=white"></a>
   <a href="https://github.com/Shwhat/mana-vault/pkgs/container/mana-vault"><img alt="Docker container" src="https://img.shields.io/badge/Docker-amd64%20%7C%20arm64-2496ED?logo=docker&amp;logoColor=white"></a>
   <a href="https://github.com/Shwhat/mana-vault/wiki"><img alt="Mana Vault Wiki and User Guide" src="https://img.shields.io/badge/Documentation-Wiki-2867C7?logo=gitbook&amp;logoColor=white"></a>
