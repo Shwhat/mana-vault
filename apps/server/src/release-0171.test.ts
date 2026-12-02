@@ -1,4 +1,4 @@
-// 0.17.1: a backup names the Mana Vault version that made it, and a backup from a newer version is refused.
+// 0.17.1: a backup names the ManaWorks Vault version that made it, and a backup from a newer version is refused.
 import { describe, expect, it } from "vitest";
 import { server } from "./release-090.test.js";
 import { APP_VERSION, compareVersions } from "./backup.js";
@@ -26,7 +26,7 @@ describe("backups marked with the app version", () => {
 
     const newer = await call("POST", "/api/backup/restore", JSON.stringify({ ...backup, version: "99.0.0" }));
     expect(newer.statusCode).toBe(400);
-    expect(newer.json().error).toBe(`This backup was made by Mana Vault 99.0.0. Update this server (${APP_VERSION}) to 99.0.0 or later to restore it.`);
+    expect(newer.json().error).toBe(`This backup was made by ManaWorks Vault 99.0.0. Update this server (${APP_VERSION}) to 99.0.0 or later to restore it.`);
     expect((await call("POST", "/api/backup/restore", JSON.stringify({ ...backup, version: "next" }))).statusCode).toBe(400);
   });
 });

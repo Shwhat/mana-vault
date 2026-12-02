@@ -1,3 +1,4 @@
+import { APP_NAME } from "./brand.js";
 import Fastify, { type FastifyInstance, type FastifyReply } from "fastify";
 import { randomUUID } from "node:crypto";
 import fastifyStatic from "@fastify/static";
@@ -99,7 +100,7 @@ declare module "fastify" {
 
 // Paths anyone may load without signing in.
 const PUBLIC_PATHS = new Set([
-  "/login", "/login.html", "/icon.svg", "/icon-192.png", "/icon-512.png", "/manifest.webmanifest", "/sw.js",
+  "/login", "/login.html", "/brand.css", "/icon.svg", "/icon-192.png", "/icon-512.png", "/manifest.webmanifest", "/sw.js",
   "/api/health", "/api/config", "/api/login", "/api/signup", "/api/logout",
   // the app for this server version (0.17.0): the same file as on the public releases page
   "/api/app/latest", "/api/app/apk",
@@ -540,7 +541,7 @@ export async function buildApp(
 
   app.post<{ Body: string }>("/api/backup/validate", async (request, reply) => {
     if (typeof request.body !== "string" || !request.body.trim()) {
-      return reply.code(400).send({ error: "Choose a Mana Vault backup file" });
+      return reply.code(400).send({ error: `Choose a ${APP_NAME} backup file` });
     }
     try {
       return inspectBackup(request.body);
@@ -551,7 +552,7 @@ export async function buildApp(
 
   app.post<{ Body: string }>("/api/backup/restore", async (request, reply) => {
     if (typeof request.body !== "string" || !request.body.trim()) {
-      return reply.code(400).send({ error: "Choose a Mana Vault backup file" });
+      return reply.code(400).send({ error: `Choose a ${APP_NAME} backup file` });
     }
     try {
       restoreBackup(database, request.body, request.user!.id);

@@ -20,7 +20,7 @@ test("publishes guide pages and links without removing unrelated wiki pages", (t
 
   publishGuide(source, wiki, "owner/repo", "1.2.3");
 
-  assert.match(readFileSync(join(wiki, "Home.md"), "utf8"), /Guide for Mana Vault 1\.2\.3/);
+  assert.match(readFileSync(join(wiki, "Home.md"), "utf8"), /Guide for ManaWorks Vault 1\.2\.3/);
   assert.match(readFileSync(join(wiki, "Home.md"), "utf8"), /https:\/\/github\.com\/owner\/repo\/wiki\/topic#section/);
   assert.match(readFileSync(join(wiki, "topic.md"), "utf8"), /https:\/\/github\.com\/owner\/repo\/wiki\/Home/);
   assert.equal(readFileSync(join(wiki, "Community.md"), "utf8"), "Community content");

@@ -1,6 +1,6 @@
 {
   "appId": "com.shwhat.manavault",
-  "appName": "Mana Vault",
+  "appName": "ManaWorks Vault",
   "webDir": "../web/dist",
   "android": {
     "allowMixedContent": true

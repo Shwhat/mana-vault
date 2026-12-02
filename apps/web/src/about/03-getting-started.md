@@ -4,9 +4,9 @@ This page covers the first visit, loading the card database and adding the first
 
 ## First sign-in
 
-1. Open Mana Vault in a browser. Visitors who are not signed in see the sign-in page.
+1. Open ManaWorks Vault in a browser. Visitors who are not signed in see the sign-in page.
 2. Choose **Create account**, enter a user name and a password (at least 8 characters, or the minimum the admin set) twice, and choose **Create account**. When sign-up is by invite code, also enter the code the admin gave you. When sign-up is closed, only **Sign in** is shown; ask an admin for an account.
-3. Mana Vault opens in the card search with the Deck building workspace. Your account starts with an empty collection named Main collection.
+3. ManaWorks Vault opens in the card search with the Deck building workspace. Your account starts with an empty collection named Main collection.
 
 ## First run
 
@@ -47,4 +47,4 @@ Cards go into the collection or deck selected last with one click in its panel w
 | Theme, panels and card layout | View menu |
 | Workspaces | Account menu (your name, top right) |
 | Your account | The account menu at the right end of the title bar |
-| This guide | Help menu, **About Mana Vault** |
+| This guide | Help menu, **About ManaWorks Vault** |

@@ -1,4 +1,4 @@
-// ---------- server settings: saved by Mana Vault, or locked by an environment variable ----------
+// ---------- server settings: saved by ManaWorks Vault, or locked by an environment variable ----------
 import type { DatabaseSync } from "node:sqlite";
 
 export const PICTURE_SIZES = ["small", "normal", "large", "png", "art_crop", "border_crop"] as const;
@@ -15,7 +15,7 @@ export type ServerSettings = {
   /** Failed sign-ins (and new accounts) allowed per address in 15 minutes. */
   attemptLimit: number;
   minPasswordLength: number;
-  /** Shown in the title bar; empty shows Mana Vault only. */
+  /** Shown in the title bar; empty shows ManaWorks Vault only. */
   serverName: string;
   /** Hours between scheduled card database updates; 0 turns the schedule off. */
   updateIntervalHours: number;
@@ -143,7 +143,7 @@ export class Settings {
   }
 }
 
-/** Reads the environment variables that lock settings. Unset variables leave the setting to Mana Vault. */
+/** Reads the environment variables that lock settings. Unset variables leave the setting to ManaWorks Vault. */
 export function settingsFromEnvironment(env: NodeJS.ProcessEnv = process.env): { forced: Partial<ServerSettings>; locks: Locks } {
   const forced: Partial<ServerSettings> = {};
   const locks: Locks = {};

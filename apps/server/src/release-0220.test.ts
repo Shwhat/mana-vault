@@ -33,23 +33,45 @@ async function setup() {
 }
 
 describe("notes pages", () => {
+  it("brands existing built-in guide content without rewriting storage or ordinary notes", async () => {
+    const { call, database } = await setup();
+    const { pages } = (await call("GET", "/api/notes")).json();
+    const id = pages.find((page: { builtin: string }) => page.builtin === "about").id;
+    const oldTitle = "About Mana Vault";
+    const oldBody = "[Open the About Mana Vault guide](/about)\n";
+    database.prepare("UPDATE note_pages SET title = ?, body = ? WHERE id = ?").run(oldTitle, oldBody, id);
+    const note = (await call("POST", "/api/notes/pages", { title: oldTitle, body: "[[About Mana Vault]]" })).json();
+
+    const detail = (await call("GET", `/api/notes/pages/${id}`)).json();
+    expect(detail).toMatchObject({
+      title: "About ManaWorks Vault", body: "[Open the About ManaWorks Vault guide](/about)\n",
+      backlinks: [{ id: note.id, title: oldTitle }],
+    });
+    expect((await call("GET", "/api/notes")).json().pages).toEqual(expect.arrayContaining([
+      expect.objectContaining({ id, title: "About ManaWorks Vault" }),
+      expect.objectContaining({ id: note.id, title: oldTitle }),
+    ]));
+    expect(database.prepare("SELECT title, body FROM note_pages WHERE id = ?").get(id))
+      .toMatchObject({ title: oldTitle, body: oldBody });
+  });
+
   it("adds the built-in guide at the end and preserves its moved position through a backup", async () => {
     const { call, signUp } = await setup();
     const existing = (await call("POST", "/api/notes/pages", { title: "Existing" })).json();
     let tree = (await call("GET", "/api/notes")).json();
     const guide = tree.pages.find((page: { builtin: string | null }) => page.builtin === "about");
-    expect(guide).toMatchObject({ title: "About Mana Vault", parentId: null, kind: null });
-    expect(tree.pages.map((page: { title: string }) => page.title)).toEqual(["Existing", "About Mana Vault"]);
+    expect(guide).toMatchObject({ title: "About ManaWorks Vault", parentId: null, kind: null });
+    expect(tree.pages.map((page: { title: string }) => page.title)).toEqual(["Existing", "About ManaWorks Vault"]);
     await call("POST", "/api/notes/pages", { title: "New" });
     tree = (await call("GET", "/api/notes")).json();
-    expect(tree.pages.map((page: { title: string }) => page.title)).toEqual(["Existing", "New", "About Mana Vault"]);
+    expect(tree.pages.map((page: { title: string }) => page.title)).toEqual(["Existing", "New", "About ManaWorks Vault"]);
     await call("POST", "/api/notes/import", { pages: [{ key: "Imported", title: "Imported" }] });
     tree = (await call("GET", "/api/notes")).json();
-    expect(tree.pages.map((page: { title: string }) => page.title)).toEqual(["Existing", "New", "Imported", "About Mana Vault"]);
+    expect(tree.pages.map((page: { title: string }) => page.title)).toEqual(["Existing", "New", "Imported", "About ManaWorks Vault"]);
     await call("PATCH", `/api/notes/pages/${guide.id}/move`, { parentId: null, before: existing.id });
     await call("POST", "/api/notes/pages", { title: "After move" });
     tree = (await call("GET", "/api/notes")).json();
-    expect(tree.pages.map((page: { title: string }) => page.title)).toEqual(["About Mana Vault", "Existing", "New", "Imported", "After move"]);
+    expect(tree.pages.map((page: { title: string }) => page.title)).toEqual(["About ManaWorks Vault", "Existing", "New", "Imported", "After move"]);
     expect((await call("PATCH", `/api/notes/pages/${guide.id}/move`, { parentId: existing.id })).statusCode).toBe(200);
     tree = (await call("GET", "/api/notes")).json();
     expect(tree.pages.filter((page: { builtin: string | null }) => page.builtin === "about")).toHaveLength(1);
@@ -125,7 +147,7 @@ describe("notes pages", () => {
     const child = (await call("POST", "/api/notes/pages", { title: "Child", parentId: parent.id })).json();
     const all = (await call("DELETE", `/api/notes/pages/${parent.id}`)).json();
     expect(all.undo.deleted.sort()).toEqual([parent.id, child.id].sort());
-    expect((await call("GET", "/api/notes")).json().pages.map((page: { title: string }) => page.title)).toEqual(["About Mana Vault"]);
+    expect((await call("GET", "/api/notes")).json().pages.map((page: { title: string }) => page.title)).toEqual(["About ManaWorks Vault"]);
     await call("POST", "/api/notes/restore", all.undo);
     expect((await call("GET", "/api/notes")).json().pages).toHaveLength(3);
     const lift = (await call("DELETE", `/api/notes/pages/${parent.id}?children=lift`)).json();
@@ -188,7 +210,7 @@ describe("notes pages", () => {
     // pages of a private deck are not seen by others
     const carl = await signUp("carl");
     expect((await carl("GET", `/api/notes/pages/${page.id}`)).statusCode).toBe(404);
-    expect((await carl("GET", "/api/notes")).json().pages.map((item: { title: string }) => item.title)).toEqual(["About Mana Vault"]);
+    expect((await carl("GET", "/api/notes")).json().pages.map((item: { title: string }) => item.title)).toEqual(["About ManaWorks Vault"]);
     const loose = (await call("POST", "/api/notes/pages", { title: "Private" })).json();
     expect((await bob("GET", `/api/notes/pages/${loose.id}`)).statusCode).toBe(404);
   });
@@ -262,7 +284,7 @@ describe("notes pages", () => {
     const restored = await call("POST", "/api/backup/restore", backup, { "content-type": "application/vnd.mana-vault.backup+json" });
     expect(restored.statusCode).toBeLessThan(300);
     const tree = (await call("GET", "/api/notes")).json();
-    expect(tree.pages.map((page: { title: string }) => page.title).sort()).toEqual(["About Mana Vault", "Backed", "Loose", "Sideboard"]);
+    expect(tree.pages.map((page: { title: string }) => page.title).sort()).toEqual(["About ManaWorks Vault", "Backed", "Loose", "Sideboard"]);
     const newDeck = (await call("GET", "/api/decks")).json()[0];
     expect(tree.pages.find((page: { top: boolean }) => page.top).itemId).toBe(newDeck.id);
     expect(newDeck.description ?? (await call("GET", `/api/decks/${newDeck.id}`)).json().description).toBe("Primer");
@@ -276,7 +298,7 @@ describe("notes pages", () => {
     await call("POST", "/api/notes/pages", { title: "Child", kind: "deck", itemId: deck.id });
     expect((await call("GET", "/api/notes")).json().pages).toHaveLength(3);
     await call("DELETE", `/api/decks/${deck.id}`);
-    expect((await call("GET", "/api/notes")).json().pages.map((page: { title: string }) => page.title)).toEqual(["About Mana Vault"]);
+    expect((await call("GET", "/api/notes")).json().pages.map((page: { title: string }) => page.title)).toEqual(["About ManaWorks Vault"]);
     expect(areasOf("/api/notes/pages/x")).toEqual(["notes"]);
   });
 });

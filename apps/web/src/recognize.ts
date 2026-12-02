@@ -103,7 +103,7 @@ declare global {
 let worker: OcrWorker | null = null;
 let loading: Promise<OcrWorker> | null = null;
 
-/** Starts the text recognition engine once. Its files are served by Mana Vault itself (folder /ocr). */
+/** Starts the text recognition engine once. Its files are served by ManaWorks Vault itself (folder /ocr). */
 export function loadRecognizer(): Promise<unknown> {
   // the Android app reads text with the phone's own text recognition, which needs no files
   if (window.__manaVaultScanText || isApp()) return Promise.resolve();

@@ -23,7 +23,7 @@ export function publishGuide(source, destination, repository, version) {
       return `](https://github.com/${repository}/wiki/${slug === "overview" ? "Home" : slug}${fragment})`;
     });
     output.set(name, page.slug === "overview"
-      ? body.replace(/^# .+$/m, `$&\n\n> Guide for Mana Vault ${version}. The in-app About guide is the source for these pages.`)
+      ? body.replace(/^# .+$/m, `$&\n\n> Guide for ManaWorks Vault ${version}. The in-app About guide is the source for these pages.`)
       : body);
   }
 

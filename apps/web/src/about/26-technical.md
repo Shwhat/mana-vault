@@ -11,7 +11,7 @@
 | SVG symbols | Set symbols (Scryfall's and uploaded ones) are cleaned on the server: scripts, event handlers, outside links and embedded pages are removed, and they are sent with a content security policy that allows no scripts |
 | Card pictures | Downloaded from cards.scryfall.io into the picture folder, six at a time, keyed by Scryfall's picture address and its change stamp. Every picture address the server sends is rewritten to /pictures/, which sends the saved file or redirects to Scryfall |
 | Server backups | SQLite VACUUM INTO a new file; a restore is put in place when the server starts again |
-| Card text recognition | Tesseract.js with the English model, running in the browser; its files are served by Mana Vault from /ocr. In the Android app, Google ML Kit text recognition on the phone |
+| Card text recognition | Tesseract.js with the English model, running in the browser; its files are served by ManaWorks Vault from /ocr. In the Android app, Google ML Kit text recognition on the phone |
 | Receipts | The server reads PDF receipts with pdf.js (pdfjs-dist) and pictures with Tesseract.js, using the same model files served from /ocr. Receipts are kept in the database with their entry |
 | App updates | /api/app/latest gives the server's version and /api/app/apk the app for it, which the server fetches once from the GitHub release and keeps in the data folder (apk) |
 | Scan matching | The server compares the text read from a card with every card name (edit distance over a three-letter index) and with set codes and collector numbers |
@@ -26,7 +26,7 @@
 
 ## Installation
 
-Mana Vault runs as one Docker container from the repository's docker-compose.yml. The full steps, for Dockhand and for the command line, are in the repository README. In short:
+ManaWorks Vault runs as one Docker container from the repository's docker-compose.yml. The full steps, for Dockhand and for the command line, are in the repository README. In short:
 
 1. On the Docker host, create the data and picture folders and give them to the container's user: `sudo mkdir -p /opt/mana-vault/data /opt/mana-vault/pictures` and `sudo chown -R 65532:65532 /opt/mana-vault/data /opt/mana-vault/pictures`.
 2. In Dockhand, add a Git stack for the repository with compose path docker-compose.yml, enter the variables below, and deploy.
@@ -104,4 +104,4 @@ The container checks itself every 30 seconds by running the server with `-health
 | csv-parse | Reading CSV files | MIT |
 | stream-json, stream-chain | Reading the card catalog and MTGJSON's files one entry at a time | BSD 3-Clause |
 | MTGJSON data | Card records, store prices and history, booster contents, sealed products and barcodes, decklists, TCGplayer SKUs, keyword and card type lists | MIT |
-| Scryfall data | Card information and images | Scryfall data is provided under its own terms. Mana Vault is not produced by or endorsed by Scryfall or Wizards of the Coast |
+| Scryfall data | Card information and images | Scryfall data is provided under its own terms. ManaWorks Vault is not produced by or endorsed by Scryfall or Wizards of the Coast |

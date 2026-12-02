@@ -32,7 +32,7 @@ export interface ManaVaultNative {
   setTorch?(options: { on: boolean }): Promise<{ ok: boolean; reason?: string }>;
   /** Puts the app in the background (the Back button on the first screen). */
   minimize(): Promise<void>;
-  /** A file another app shared with Mana Vault (0.17.0), once: name, type and base64 data. */
+  /** A file another app shared with ManaWorks Vault (0.17.0), once: name, type and base64 data. */
   takeSharedFile?(): Promise<{ file: { name: string; type: string; data: string } | null }>;
   /** The changes waiting for the server (0.17.0), sent by the phone in the background as soon as it is online. */
   setPendingSync?(options: { changes: string }): Promise<void>;

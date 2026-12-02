@@ -1,3 +1,4 @@
+import { APP_NAME } from "../brand.js";
 // ---------- menu bar and mode tabs: File, Edit, View and Help menus built from data, and the tabs that switch the program ----------
 import { useEffect, useState } from "react";
 import type { Action } from "../actions";
@@ -67,8 +68,8 @@ export function TitleBar({ actions }: { actions: Record<string, Action> }) {
   };
   return (
     <div id="titlebar">
-      <span className="brand" aria-hidden="true">M</span>
-      <span className="apptitle">Mana Vault</span>
+      <img className="brand" src="/icon.svg" alt="" />
+      <span className="apptitle">{APP_NAME}</span>
       {store.serverName && <span className="servername">{store.serverName}</span>}
       <nav id="menubar" role="menubar" aria-label="Menus">
         {MENUS.map((menu) => (

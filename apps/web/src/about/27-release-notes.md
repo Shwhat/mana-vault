@@ -1,5 +1,10 @@
 # Release notes
 
+## Unreleased
+
+- Adopt the ManaWorks Vault name and Arcane Core identity across the app and guides.
+- Existing installations use the same storage, configuration and app identifiers.
+
 The installed version is shown at the top of the in-app guide.
 
 ## 0.61.0 (2026-11-29): Engine recovery and restart boundaries
@@ -316,7 +321,7 @@ The installed version is shown at the top of the in-app guide.
 
 ## 0.24.1 (2026-11-23): Scryfall online search
 
-- Search syntax in the Filters panel can use Scryfall online, with the other Mana Vault filters applied locally. Scryfall's grouping, ordering, printing preferences and display options are supported; see Card search for API and offline limitations.
+- Search syntax in the Filters panel can use Scryfall online, with the other ManaWorks Vault filters applied locally. Scryfall's grouping, ordering, printing preferences and display options are supported; see Card search for API and offline limitations.
 - Local search supports collector-number comparisons, including `set:neo cn>=294 cn<=303`.
 - Unsupported local `is:` categories now report an error instead of silently searching unrelated promo types.
 
@@ -420,7 +425,7 @@ The installed version is shown at the top of the in-app guide.
 
 ## 0.17.1 (2026-11-22): Backups marked with the app version
 
-- Account backups are marked with the Mana Vault version that made them, instead of a separate backup number. A server restores backups from its own version and earlier, and refuses a backup from a newer version with "This backup was made by Mana Vault X. Update this server (Y) to X or later to restore it."
+- Account backups are marked with the ManaWorks Vault version that made them, instead of a separate backup number. A server restores backups from its own version and earlier, and refuses a backup from a newer version with "This backup was made by ManaWorks Vault X. Update this server (Y) to X or later to restore it."
 - Backups made before 0.17.1 (numbered 1 to 7) restore as before.
 
 ## 0.17.0 (2026-11-21): Purchases, list views and the card maker
@@ -563,8 +568,8 @@ Before updating a Docker install: create the pictures folder on the Docker host 
 
 - Proxies: a new Proxies view (key 5, the Proxies ribbon tab and a Proxies tab on phones) with a print list kept on the server. Add a deck, its missing cards, a collection, picked rows, a pasted list, the tokens of the listed cards or any card from a search; choose each line's printing, count and faces.
 - Sheet settings for the paper (Letter, A4, Legal or a custom size), margins, card size, scale, gap, bleed, cutting guides and background, with a live preview of every page.
-- Exports: a PDF at 300 DPI, MakePlayingCards pictures with bleed in a zip, and a card list for MPC Autofill with custom cards as pictures. Mana Vault makes every export itself. After exporting, the printed cards can be added as proxies to a collection or deck.
-- The card maker makes custom cards with a live preview: every card field, mana symbol buttons, Mana Vault's own frames in every color, the ten hybrids, gold, artifact, colorless and land, legendary versions, creature, planeswalker, saga, token and double-faced cards, uploaded art or a card's art with move and zoom, and PNG export.
+- Exports: a PDF at 300 DPI, MakePlayingCards pictures with bleed in a zip, and a card list for MPC Autofill with custom cards as pictures. ManaWorks Vault makes every export itself. After exporting, the printed cards can be added as proxies to a collection or deck.
+- The card maker makes custom cards with a live preview: every card field, mana symbol buttons, ManaWorks Vault's own frames in every color, the ten hybrids, gold, artifact, colorless and land, legendary versions, creature, planeswalker, saga, token and double-faced cards, uploaded art or a card's art with move and zoom, and PNG export.
 - Custom cards are saved to the card database for every account, in custom sets with their own codes (such as XXX), names, release dates and symbols, with colors, color identity, finishes, prices, legality and tokens. They work like every other card, show a Custom badge and are found with `is:custom`. Only their maker can change or delete them, and backups include them.
 - Change printing... in the right-click menu of deck cards and collection rows. A deck card links free copies of the new printing, from the collection you choose when several have them; collection copies keep their count, details and deck links.
 - New cards go to the collection or deck selected last in the Collections panel, the Decks panel or a switcher, and only that one is highlighted. With a deck selected, Add to collection, double-click and the scanner add to the deck. The Add here buttons are gone; the status bar shows ADD TO: DECK name for a deck.
@@ -621,7 +626,7 @@ Before updating a Docker install: create the pictures folder on the Docker host 
 - Copy details also hold the purchase price and currency, date added, and misprint, altered and signed marks.
 - Completion rule None, the default for new collections; it hides the Completion and Missing tabs. Existing collections keep their rule.
 - Wishlist wants go down as copies of the card are added to collections, the oldest want first; undo puts them back.
-- Import and Export windows: one Import and one Export button. Imports read Mana Vault, Moxfield, ManaBox, Archidekt, Deckbox and TCGplayer CSV files and plain text lists, detect the format and let you change it, and can import into a new collection. Exports write the same formats, for the whole collection, the filtered rows, the picked rows, the missing cards or the deck.
+- Import and Export windows: one Import and one Export button. Imports read ManaWorks Vault, Moxfield, ManaBox, Archidekt, Deckbox and TCGplayer CSV files and plain text lists, detect the format and let you change it, and can import into a new collection. Exports write the same formats, for the whole collection, the filtered rows, the picked rows, the missing cards or the deck.
 - The scanner works like ManaBox: a settings sheet (Quick mode, Play sounds, Vibrate, Mark as proxy, Camera, a set filter with any number of sets, Ignore promos, Prefer foil if possible, Display total value, Display copies in collection), set chips on the camera, a "Not in set" warning, a printing picker when more than one printing fits, and a strip for the finish, condition and language of the next cards.
 - Add to in the scanner offers New collection... and New deck...; cards added to a deck go into a collection for that deck, remembered per deck, and are linked.
 - The ribbon is the only menu: the menu bar is replaced by a title bar with the account menu. Related commands share one button with a list, commands that do not apply are hidden, and an open deck adds its groups to the Decks tab. Button size: Large buttons, Compact buttons or Icons only.
@@ -659,7 +664,7 @@ Before updating a Docker install: create the pictures folder on the Docker host 
 - Add to... puts the whole scanned list into any collection or deck as one undo step.
 - Scanner settings: vibrate when a card is added, new scans are foil, and back or front camera.
 - Phone: a Scan tab in the bottom tab bar. Desktop: a large scanner window with the camera and the scanned list side by side.
-- Text recognition files are served by Mana Vault, so scanning works without an internet connection.
+- Text recognition files are served by ManaWorks Vault, so scanning works without an internet connection.
 - Choosing a photo is no longer offered; Add a card by name replaces it for cards the camera cannot read.
 - Fixed: the scanner read the whole camera picture and took its first line of text, so it rarely found the card name, and an exact name match was needed to find a card.
 

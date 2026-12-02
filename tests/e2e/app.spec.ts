@@ -248,7 +248,7 @@ test("the menu bar opens menus and switches between them; the mode tabs switch t
 
 test("About guide opens, navigates and closes", async ({ page }) => {
   await signUp(page);
-  await menu(page, "Help", "About Mana Vault");
+  await menu(page, "Help", "About ManaWorks Vault");
   await expect(page).toHaveURL(/\/about$/);
   await expect(page.locator(".abpage h1")).toHaveText("Overview");
   await expect(page.locator("#view-about .phwhere")).toHaveText(/^Version /);

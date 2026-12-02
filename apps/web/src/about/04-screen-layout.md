@@ -1,6 +1,6 @@
 # Screen layout
 
-On screens 900 pixels wide or more, Mana Vault uses the desktop layout described first. Narrower screens use the phone layout described at the end.
+On screens 900 pixels wide or more, ManaWorks Vault uses the desktop layout described first. Narrower screens use the phone layout described at the end.
 
 ## Desktop layout
 
@@ -17,7 +17,7 @@ Click a menu to open it. While a menu is open, pointing at another menu opens th
 | File | New collection..., New deck..., Add precon as deck... (Precon deck), Add precon to collection... (Precon to collection), Import..., Export..., Export purchase history... (Export purchases), New purchase..., New card sale... or Sell selected cards... when cards are picked in a collection (Sell), Scan barcode... (Scan barcode), Open virtual packs... (Virtual packs), New notes page... (New page), New page from web address... (From web), Import pages..., Export notes..., Notes templates... (Templates), Scan card..., Download backup, Restore backup..., Update card database (Update database, admins only), Sign out |
 | Edit | Undo, Redo, Find, Select all cards, Clear filters |
 | View | Purchases view (Purchases), Wiki view (Wiki); Light theme, Dark theme, System theme; Prices on pictures; Main price source... (Price source); Buylist prices in lists (Buylist); Card layout...; Filters panel, Collections panel, Decks panel, Card panel, Deck list panel, Import review panel |
-| Help | Keyboard shortcuts, About Mana Vault |
+| Help | Keyboard shortcuts, About ManaWorks Vault |
 
 Undo and Redo show the change they will reverse or repeat, for example "Undo Add Sol Ring". The same two commands are arrow buttons in the title bar right after the Help menu (and in the phone's top bar): the tooltip names the change, such as "Undo Add Sol Ring (Ctrl+Z)", and a button is greyed out when there is nothing to undo or redo. **Import...** and **Export...** open the import and export windows; see [Import and export](/about/import-and-export).
 
@@ -104,7 +104,7 @@ Click a row to select it; its details appear in the Card panel. Up and Down sele
 
 Each mode tab opens where it was left: Search keeps its search, filters, sort, view and scroll position; Collection its collection, view, filters, sort, picked cards and scroll position; Decks its deck, zone, view and scroll position; Trade the trade being built; Proxies Print, Card maker or Custom sets and the card or set chosen; Purchases the part shown (Summary, History or an entry), History's find box, filters, sort and picked rows, and the scroll position; Wiki its open page, search and folded pages, and each Notes tab its open page; Administration its section. A card page opened from a tab belongs to that tab, so another tab never shows it and Back returns to the tab's list where it was.
 
-Pressing a tab's button while that tab is already shown goes back to its first screen: its card page closes and what it was showing is cleared. On a phone, the bottom bar, the Home buttons and the Menu work the same way. What each tab shows is kept while Mana Vault is open (and while the app is in the background on a phone); signing out clears it. A purchase entry deleted on another device while Purchases was closed opens History in its place.
+Pressing a tab's button while that tab is already shown goes back to its first screen: its card page closes and what it was showing is cleared. On a phone, the bottom bar, the Home buttons and the Menu work the same way. What each tab shows is kept while ManaWorks Vault is open (and while the app is in the background on a phone); signing out clears it. A purchase entry deleted on another device while Purchases was closed opens History in its place.
 
 ## Card page
 
@@ -183,7 +183,7 @@ A workspace is a saved panel layout and view. Three are built in:
 
 Below 900 pixels wide, and always in the Android app, the title bar, menus, mode tabs, panels and status bar are replaced by:
 
-- A top bar with the deck name, "Card", "Scan" or "Mana Vault", in the Android app the sync button (see [Android app](/about/android-app)), **Filters** in the collection, deck and trade views, **Trades** with a count when trades wait for your answer, an **Inbox** button with a count when offers are waiting, and the **Menu** button at the top right.
+- A top bar with the deck name, "Card", "Scan" or "ManaWorks Vault", in the Android app the sync button (see [Android app](/about/android-app)), **Filters** in the collection, deck and trade views, **Trades** with a count when trades wait for your answer, an **Inbox** button with a count when offers are waiting, and the **Menu** button at the top right.
 - The current view, filling the screen. Phones open on Home. The card search adds a **Filters** button under the search box.
 - A bottom tab bar: **Home**, **Search**, **Collection**, **Decks**, **Play**, **Trade**, **Proxies** and **Scan**. Search is card search. Decks shows the open deck, with the deck switcher at the top. Play opens the [Play table](/about/play-table). Scan opens the camera scanner in place of the view (see [Scanning cards](/about/scanning-cards)). Purchases and Wiki open from their buttons on Home and from the View section of the Menu.
 - Tapping a card opens its card page (except while picking rows).

@@ -59,14 +59,14 @@ Every card you own is in a collection. Putting a card in a deck does not take it
 |---|---|
 | One deck per copy | A copy fills one deck card at a time. When a second deck needs the same card and no other copy is free, that card is missing in the second deck |
 | Cards you do not own | A deck can hold cards with no linked copy. They show **Missing** with a **+ Wishlist** button |
-| Choosing the copy | Add to deck links a free copy of exactly the printing and finish added, at once when it is free in one collection. When it is free in more than one collection, Mana Vault asks which copy to use (or None, missing). Copies of other printings or finishes are never linked on their own. **Link copies...** changes it later |
+| Choosing the copy | Add to deck links a free copy of exactly the printing and finish added, at once when it is free in one collection. When it is free in more than one collection, ManaWorks Vault asks which copy to use (or None, missing). Copies of other printings or finishes are never linked on their own. **Link copies...** changes it later |
 | Edit as text and imports | Lines with a set and collector number are linked to free copies of exactly that printing and finish, the deck's own collection first. Lines without a set and number stay missing until a copy is linked |
 | Maybeboard | Cards added to the maybeboard are not linked to copies |
 | The deck follows the copy | Linking a copy of another printing or finish changes those deck cards to the copy's printing and finish, so the deck shows the cards it really holds. The same printing can be in a zone twice, once regular and once foil |
 | Moving a copy | Moving a linked copy to another collection keeps the link: the deck card then shows the new collection. Copies in no deck move first |
 | Removing a copy | Removing a linked copy from its collection makes the deck card missing |
 | Changing copy details | Changing a linked copy's condition, language or proxy keeps the link. Changing its finish keeps the link and the deck card takes the new finish |
-| Changing a copy's printing | When a copy linked to a deck changes printing or finish, Mana Vault asks "A copy that changes is in deck name. Change the deck too?" **Yes, change the deck** moves the deck card with the copy. **No, show it as missing** changes only the copy; the deck card keeps its version and shows **Missing** with **Other version owned** |
+| Changing a copy's printing | When a copy linked to a deck changes printing or finish, ManaWorks Vault asks "A copy that changes is in deck name. Change the deck too?" **Yes, change the deck** moves the deck card with the copy. **No, show it as missing** changes only the copy; the deck card keeps its version and shows **Missing** with **Other version owned** |
 | Proxies | A proxy can fill a deck card. It is marked **PROXY** on the deck card |
 | Wishlists | Wishlist cards are not owned and cannot fill a deck card |
 | Sending | A deck sent as a copy or a transfer arrives without links; the receiver links it to their own collections |
@@ -80,7 +80,7 @@ Scanned cards added to a deck are new physical cards, so they go into a collecti
 **Change printing...** in a deck card's right-click menu (in every deck view and the Deck list panel) changes the printing of the deck card, its finish, or both. Choose the printing and finish in the printing chooser, such as the foil version of the current printing.
 
 1. The links to the old copies are removed.
-2. Free copies of the new printing in the chosen finish in your collections are linked, up to the card's count. When free copies are in more than one collection, Mana Vault asks which collection's copies to link (or None, missing).
+2. Free copies of the new printing in the chosen finish in your collections are linked, up to the card's count. When free copies are in more than one collection, ManaWorks Vault asks which collection's copies to link (or None, missing).
 3. Cards without a copy show as missing. Maybeboard cards are not linked.
 
 With more than one card, the chooser first asks **How many to change**, as its own step, starting at 1, with **-**, **+** and **All N** buttons; **Choose the printing** goes on to the printings, and **Change how many** goes back. Only that many cards change; the rest stay as they are, so two copies can become one regular and one foil card without removing either. When the deck already has the new printing and finish in the same zone, the cards join it. The change is written to the deck's history and can be undone. The message reads "Card name is now (SET) number" (with "foil" or "etched" for those finishes), or "N of M Card name changed to (SET) number" when only some cards change, with where copies were linked from and how many are missing. A printing can only be chosen in a finish it is made in.

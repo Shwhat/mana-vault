@@ -1,4 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="112" fill="#2867c7"/>
-  <path d="M92 356V156h58l106 130 106-130h58v200h-64V252L256 374 156 252v104z" fill="#fff"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120" role="img"><title>ManaWorks Vault</title><rect width="120" height="120" rx="22" fill="#101D2B"/><path d="M60 8L106 34V86L60 112L14 86V34Z M60 22L31 39L60 56L89 39Z M26 49V78L54 95V65Z M94 49L66 65V95L94 78Z" fill="#9CB9EF" fill-rule="evenodd" transform="translate(12 12) scale(.8)"/></svg>

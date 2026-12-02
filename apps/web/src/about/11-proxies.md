@@ -79,7 +79,7 @@ With a card back chosen, the PDF adds a back page after each page of fronts. The
 | **MakePlayingCards pictures** | makeplayingcards.zip | One picture per card face in list order, 822 x 1122 pixels (2.74 x 3.74 inches at 300 DPI, the card in the middle 750 x 1050 with bleed around it), named with the order, the count and the card, such as "003 4x Sol Ring.jpg", ready to upload to MakePlayingCards. The zip also holds back.jpg, the card back in the same size (the uploaded back when Card backs is Uploaded back, otherwise the standard back), for the back of the order |
 | **MPC Autofill list** | mpc-autofill.txt, and custom-cards.zip when custom cards are listed | One line per card with its count, such as `4 Sol Ring`, for the card list box of MPC Autofill, which finds its own scans. Two-faced cards printed with one face are listed by that face's name. Custom cards are left out of the list and put in custom-cards.zip as MakePlayingCards pictures |
 
-Mana Vault makes every export itself and does not depend on MPC Autofill or download anything from it. Card pictures are downloaded from Scryfall through your server, three at a time, and a picture that fails is tried again. When the full-size picture cannot be had, the server uses the large picture (or the normal one), from its picture folder first.
+ManaWorks Vault makes every export itself and does not depend on MPC Autofill or download anything from it. Card pictures are downloaded from Scryfall through your server, three at a time, and a picture that fails is tried again. When the full-size picture cannot be had, the server uses the large picture (or the normal one), from its picture folder first.
 
 Before a PDF or a MakePlayingCards zip is made, every picture is loaded. If some cannot be had, **Some card pictures are missing** lists those cards:
 
@@ -173,7 +173,7 @@ On a phone the card maker is one page that scrolls: the card at the top, then th
 
 The Automatic frame follows the mana cost and type: no colored symbols gives Vehicle (for vehicles), Artifact (for artifacts) or Colorless, a land without a mana cost gives Land, one color gives that color, two colors in hybrid symbols only gives that hybrid, and two or more colors otherwise give Multicolor (gold).
 
-The frames are Mana Vault's own designs, with the parts of a card in their usual places: name bar with mana cost, art box, type line with set symbol, text box, power and toughness box and an information line. They are not copies of the frame artwork printed on real cards. Mana symbols are Scryfall's symbol pictures, downloaded once by the server and kept in its database; a symbol that cannot be downloaded is drawn as a colored circle with its letters.
+The frames are ManaWorks Vault's own designs, with the parts of a card in their usual places: name bar with mana cost, art box, type line with set symbol, text box, power and toughness box and an information line. They are not copies of the frame artwork printed on real cards. Mana symbols are Scryfall's symbol pictures, downloaded once by the server and kept in its database; a symbol that cannot be downloaded is drawn as a colored circle with its letters.
 
 ### Art
 
@@ -268,7 +268,7 @@ A sample card shows the set's code and the symbol a card of the chosen **Rarity*
 
 The cards of the set, by collector number, with their name, rarity and maker. A double click (or Enter) opens a card in the card maker.
 
-SVG symbols are cleaned when they are saved: scripts, event handlers, links to other files and embedded pages are removed, and an SVG without any drawing left is refused with "This SVG has no drawing Mana Vault can use".
+SVG symbols are cleaned when they are saved: scripts, event handlers, links to other files and embedded pages are removed, and an SVG without any drawing left is refused with "This SVG has no drawing ManaWorks Vault can use".
 
 ### Rules
 

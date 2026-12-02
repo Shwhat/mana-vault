@@ -147,7 +147,7 @@ test("the Filters panel has the new fields, and the About guide is not squished 
   await expect(page.locator("#view-cards .row")).toHaveCount(0);
   await page.locator(".pbody .btn", { hasText: "Clear filters" }).click();
 
-  await menu(page, "Help", "About Mana Vault");
+  await menu(page, "Help", "About ManaWorks Vault");
   await expect(page.locator(".about .abtoc")).toBeVisible();
   await expect(page.locator(".about .picker.abselect")).toBeHidden();
   const width = await page.locator(".about .abpage").evaluate((element) => element.getBoundingClientRect().width);

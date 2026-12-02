@@ -1,4 +1,4 @@
-# Mana Vault repository instructions
+# ManaWorks Vault repository instructions
 
 ## Screenshot coverage for feature development
 

@@ -1,6 +1,8 @@
 # Overview
 
-Mana Vault is a self-hosted Magic: The Gathering collection and deck manager for one household or a small group, run on your own server and used from a desktop browser, a phone browser or the Android app. Each person signs in to their own account with their own collections and decks.
+Part of [ManaWorks](https://github.com/Shwhat/ManaWorks). Collect. Create. Organize. Build.
+
+ManaWorks Vault is a self-hosted Magic: The Gathering collection and deck manager for one household or a small group, run on your own server and used from a desktop browser, a phone browser or the Android app. Each person signs in to their own account with their own collections and decks.
 
 | Area | What it holds |
 |---|---|
@@ -29,7 +31,7 @@ Card search is where cards are found. From a search result a card is added to th
 
 | Page | Covers |
 |---|---|
-| [Capabilities](/about/capabilities) | What Mana Vault can do today, and what is planned |
+| [Capabilities](/about/capabilities) | What ManaWorks Vault can do today, and what is planned |
 | [Getting started](/about/getting-started) | First sign-in, loading the card database and adding the first cards |
 | [Screen layout](/about/screen-layout) | Menus, mode tabs, panels, workspaces, status bar and the phone layout |
 | [Card search](/about/card-search) | The search box, filter syntax and the Filters panel |
@@ -51,7 +53,7 @@ Card search is where cards are found. From a search result a card is added to th
 | [Android app](/about/android-app) | Installing the app, signing in a phone, offline use and sync, scanning, notifications and updates |
 | [Storage and backups](/about/storage-and-backups) | What is stored, how to back up and restore |
 | [Settings and shortcuts](/about/settings-and-shortcuts) | Preferences, themes, undo and every keyboard shortcut |
-| [Messages](/about/messages) | Every message Mana Vault shows, its cause and what to do |
-| [Glossary](/about/glossary) | Terms with a specific meaning in Mana Vault |
+| [Messages](/about/messages) | Every message ManaWorks Vault shows, its cause and what to do |
+| [Glossary](/about/glossary) | Terms with a specific meaning in ManaWorks Vault |
 | [Technical](/about/technical) | Architecture, installation, configuration and components |
 | [Release notes](/about/release-notes) | What changed in each update |

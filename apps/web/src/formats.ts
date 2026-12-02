@@ -1,3 +1,4 @@
+import { APP_NAME } from "./brand.js";
 // ---------- export formats: the files other programs read ----------
 import { csvCell } from "./api";
 import { conditionName, languageName } from "./types";
@@ -5,7 +6,7 @@ import { conditionName, languageName } from "./types";
 export type ExportFormat = "manavault" | "moxfield" | "manabox" | "archidekt" | "deckbox" | "tcgplayer" | "text";
 
 export const EXPORT_FORMATS: Array<[ExportFormat, string]> = [
-  ["manavault", "Mana Vault CSV"],
+  ["manavault", `${APP_NAME} CSV`],
   ["moxfield", "Moxfield CSV"],
   ["manabox", "ManaBox CSV"],
   ["archidekt", "Archidekt CSV"],

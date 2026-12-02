@@ -1,18 +1,18 @@
 # Android app
 
-The Mana Vault app for Android phones works with your Mana Vault server. It has everything the phone layout has, plus scanning with the phone's own text recognition, use without a connection to the server, and notifications for new offers in your Inbox.
+The ManaWorks Vault app for Android phones works with your ManaWorks Vault server. It has everything the phone layout has, plus scanning with the phone's own text recognition, use without a connection to the server, and notifications for new offers in your Inbox.
 
 ## Installing
 
-1. On the phone, open the releases page of the Mana Vault repository (github.com/Shwhat/mana-vault/releases) and download `mana-vault-<version>.apk` from the newest release.
+1. On the phone, open the releases page of the ManaWorks Vault repository (github.com/Shwhat/mana-vault/releases) and download `mana-vault-<version>.apk` from the newest release.
 2. Open the downloaded file. Android asks once to allow installing apps from the browser or file manager; allow it, then choose **Install**.
-3. Open **Mana Vault** from the app list.
+3. Open **ManaWorks Vault** from the app list.
 
 The app needs Android 8.0 or newer. Updates install over the old app and keep its sign-in and its copy of your library.
 
 ## First run
 
-1. Enter the **Server address**, the address you use for Mana Vault in a browser (for example https://vault.example.com), and choose **Continue**. The app checks that a Mana Vault server answers there and shows its address and version.
+1. Enter the **Server address**, the address you use for ManaWorks Vault in a browser (for example https://vault.example.com), and choose **Continue**. The app checks that a ManaWorks Vault server answers there and shows its address and version.
 2. Choose **Sign in** with an existing account, or **Create account** when the server allows new accounts.
 3. The app downloads your collections, decks and the card list. The card list is several megabytes, so the first sync takes longer than later ones.
 
@@ -130,13 +130,13 @@ The scanner works as described in [Scanning cards](/about/scanning-cards), with 
 | Notify me about new offers in the Inbox | Off | The phone checks the server for new offers in the background |
 | Check only on Wi-Fi | Off | The check waits for a Wi-Fi or other unmetered connection |
 
-The check runs about every 15 minutes; Android decides the exact time and may wait longer to save battery. Each new offer shows a notification: "<name> sent you a collection" or "a deck", with the item's name and how it was sent. Tapping it opens Mana Vault with the Inbox.
+The check runs about every 15 minutes; Android decides the exact time and may wait longer to save battery. Each new offer shows a notification: "<name> sent you a collection" or "a deck", with the item's name and how it was sent. Tapping it opens ManaWorks Vault with the Inbox.
 
-Android asks for notification permission the first time the setting is turned on. If permission is refused, the message "Notifications are not allowed for Mana Vault in the Android settings." appears and the setting stays off.
+Android asks for notification permission the first time the setting is turned on. If permission is refused, the message "Notifications are not allowed for ManaWorks Vault in the Android settings." appears and the setting stays off.
 
 ## Sharing files into the app
 
-Mana Vault is offered in Android's share menu for lists, CSV files, pictures and PDFs.
+ManaWorks Vault is offered in Android's share menu for lists, CSV files, pictures and PDFs.
 
 | Shared | What happens |
 |---|---|
@@ -145,7 +145,7 @@ Mana Vault is offered in Android's share menu for lists, CSV files, pictures and
 
 ## Updates
 
-Once a day, when the app opens, it asks your Mana Vault server which version it runs. When the server is newer, the window **Update available** shows both versions and **Download the app for** the server's version. The download comes from your server, which fetches the app for its version from the GitHub release once and keeps it. **Check for updates...** (Menu, Account) checks at once, and says "This phone has the app for the server's version" or "The server could not be reached".
+Once a day, when the app opens, it asks your ManaWorks Vault server which version it runs. When the server is newer, the window **Update available** shows both versions and **Download the app for** the server's version. The download comes from your server, which fetches the app for its version from the GitHub release once and keeps it. **Check for updates...** (Menu, Account) checks at once, and says "This phone has the app for the server's version" or "The server could not be reached".
 
 The app's version always matches the server version it was released with. An app and a server of different versions work together as long as both are 0.5.0 or newer.
 

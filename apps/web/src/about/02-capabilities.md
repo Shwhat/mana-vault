@@ -1,6 +1,6 @@
 # Capabilities
 
-This page lists what Mana Vault does in the current version, followed by what is planned.
+This page lists what ManaWorks Vault does in the current version, followed by what is planned.
 
 ## Available now
 
@@ -47,7 +47,7 @@ This page lists what Mana Vault does in the current version, followed by what is
 - Keep proxies apart from real copies: marked everywhere, with no value, out of set completion.
 - Record purchase price, date added, and misprint, altered and signed marks with each entry.
 - Show on each entry the decks its copies fill, and filter entries by In a deck or Not in a deck.
-- Import from Mana Vault, Moxfield, ManaBox, Archidekt, Deckbox and TCGplayer CSV files and plain text lists, with the format detected from the file and changeable, into an existing or a new collection, with a preview before anything is added.
+- Import from ManaWorks Vault, Moxfield, ManaBox, Archidekt, Deckbox and TCGplayer CSV files and plain text lists, with the format detected from the file and changeable, into an existing or a new collection, with a preview before anything is added.
 - Export the whole collection, the filtered cards, the picked cards or the missing cards in any of those formats.
 
 ### Physical Library
@@ -143,7 +143,7 @@ This page lists what Mana Vault does in the current version, followed by what is
 - Set the paper (Letter, A4, Legal or custom), margins, card size, scale, gap, bleed, cutting guides and background, with a live page preview.
 - Export a PDF at 300 DPI, pictures for MakePlayingCards with bleed, and a card list for MPC Autofill with custom cards as pictures.
 - After exporting, add the printed cards as proxies to a collection or deck.
-- Make custom cards in the card maker: every card field, mana symbol buttons, Mana Vault's own frames in six styles and every color, hybrid, gold, artifact, colorless, land and vehicle, with a frame picker, an automatic legendary crown and power and toughness box, creature, planeswalker, saga, token, split and double-faced cards, open-licensed card fonts, uploaded art or a card's art with move and zoom, and PNG export.
+- Make custom cards in the card maker: every card field, mana symbol buttons, ManaWorks Vault's own frames in six styles and every color, hybrid, gold, artifact, colorless, land and vehicle, with a frame picker, an automatic legendary crown and power and toughness box, creature, planeswalker, saga, token, split and double-faced cards, open-licensed card fonts, uploaded art or a card's art with move and zoom, and PNG export.
 - Save custom cards to the card database for every account, in custom sets with their own codes, names, release dates and symbols, with colors, color identity, finishes, prices, legality and tokens, found with `is:custom`.
 
 ### Sending and sharing
@@ -176,7 +176,7 @@ This page lists what Mana Vault does in the current version, followed by what is
 - Edit, remove or clear scanned rows, and add cards by name.
 - Add the whole scanned list to any collection or deck, or a new one, as one undo step; cards added to a deck go into a collection for it, remembered per deck, and are linked.
 - The scanned list is kept on the device until it is added or cleared.
-- Text recognition runs on the device with files served by Mana Vault, so no internet connection is needed.
+- Text recognition runs on the device with files served by ManaWorks Vault, so no internet connection is needed.
 
 ### Backups
 

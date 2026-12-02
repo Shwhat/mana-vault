@@ -1,3 +1,4 @@
+import { APP_NAME } from "../brand.js";
 // ---------- card scanner: live camera, continuous recognition, and the scanned list ----------
 import { currentOpening, packLabel, useActiveOpening } from "../purchase-state";
 import { goNextPack } from "../live";
@@ -57,7 +58,7 @@ function useCamera(facing: "environment" | "user") {
     setReady(false);
     setTorch(false);
     if (!navigator.mediaDevices?.getUserMedia) {
-      setStatus("Camera access is unavailable. Open Mana Vault over HTTPS (or localhost), or add cards by name.");
+      setStatus(`Camera access is unavailable. Open ${APP_NAME} over HTTPS (or localhost), or add cards by name.`);
       return;
     }
     setStatus("Starting camera");

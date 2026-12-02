@@ -2,7 +2,7 @@
 
 ## Where data is kept
 
-Everything Mana Vault stores is in one SQLite database file, mana-vault.sqlite, in the server's data folder (/data inside the container, /opt/mana-vault/data on the Docker host by default). It holds:
+Everything ManaWorks Vault stores is in one SQLite database file, mana-vault.sqlite, in the server's data folder (/data inside the container, /opt/mana-vault/data on the Docker host by default). It holds:
 
 - the card database, including custom cards and custom sets with their pictures, and the mana symbols downloaded for the card maker
 - every account's print list
@@ -15,11 +15,11 @@ Each phone with the Android app also keeps a copy of its account's library and t
 
 The data folder can also hold default-cards.json, the last downloaded card catalog file, while an update runs, and the backups folder of whole-server backups.
 
-Card pictures downloaded to the server are kept in the picture folder: by default the pictures folder in the data folder, and in the Docker install /pictures inside the container (/opt/mana-vault/pictures on the Docker host by default). The picture folder holds a small marker file, .mana-vault-pictures, so Mana Vault never fills an empty mount point by mistake. See [Administration](/about/administration).
+Card pictures downloaded to the server are kept in the picture folder: by default the pictures folder in the data folder, and in the Docker install /pictures inside the container (/opt/mana-vault/pictures on the Docker host by default). The picture folder holds a small marker file, .mana-vault-pictures, so ManaWorks Vault never fills an empty mount point by mistake. See [Administration](/about/administration).
 
 ## In-app backup
 
-**Download backup** (File menu) downloads mana-vault-backup.json with the signed-in account's own collections and decks. The file is marked with the Mana Vault version that made it (backups made before 0.17.1 are marked with a number from 1 to 7 instead). It contains:
+**Download backup** (File menu) downloads mana-vault-backup.json with the signed-in account's own collections and decks. The file is marked with the ManaWorks Vault version that made it (backups made before 0.17.1 are marked with a number from 1 to 7 instead). It contains:
 
 | Part | Contents |
 |---|---|
@@ -40,23 +40,23 @@ A backup does not contain collections or decks shared with you by others, accoun
 
 ## Restoring a backup
 
-1. Choose **Restore backup...** and pick a Mana Vault backup file of 250 MB or less.
-2. Mana Vault checks the file and asks whether to replace all of your own collections and decks, listing the backup's date and what it holds.
+1. Choose **Restore backup...** and pick a ManaWorks Vault backup file of 250 MB or less.
+2. ManaWorks Vault checks the file and asks whether to replace all of your own collections and decks, listing the backup's date and what it holds.
 3. Choose **Restore backup** to go ahead, or **Cancel**.
 4. Your own collections and decks are replaced by the backup's. Items you had shared stop being shared, and offers of them are cancelled. Collections and decks shared with you by others, and other accounts' data, are not changed. The card records in the backup are added to the card database; the rest of the card database is unchanged. Custom sets and custom cards missing on the server are added, made by your account; custom cards already on the server keep their current version.
 
-A backup can be restored by the version of Mana Vault that made it or any later version; a backup made by a newer version is refused until the server is updated. A restore cannot be undone, and it clears the undo history. Backups made before version 0.2.0 hold a single collection; they restore as a collection named Main collection. Backups made before version 0.3.0 restore every copy as near mint English with none for trade, and every collection as a collection (not a wishlist). Backups made before version 0.6.0 restore without proxies, copy details or deck links, and cards of decks that kept cards by name take the newest printing. A backup made with 0.16.0 or later replaces your purchase history with the backup's, tied to the restored collections; an older backup leaves it as it is, and its ties to collections that the restore replaced count nothing. A backup made with 0.15.0 or later replaces your art library and uploaded card back with the backup's; an older backup leaves them as they are. Download a backup first if the current data might be needed.
+A backup can be restored by the version of ManaWorks Vault that made it or any later version; a backup made by a newer version is refused until the server is updated. A restore cannot be undone, and it clears the undo history. Backups made before version 0.2.0 hold a single collection; they restore as a collection named Main collection. Backups made before version 0.3.0 restore every copy as near mint English with none for trade, and every collection as a collection (not a wishlist). Backups made before version 0.6.0 restore without proxies, copy details or deck links, and cards of decks that kept cards by name take the newest printing. A backup made with 0.16.0 or later replaces your purchase history with the backup's, tied to the restored collections; an older backup leaves it as it is, and its ties to collections that the restore replaced count nothing. A backup made with 0.15.0 or later replaces your art library and uploaded card back with the backup's; an older backup leaves them as they are. Download a backup first if the current data might be needed.
 
 ### Restore messages
 
 | Message | Cause |
 |---|---|
 | Backup file is not valid JSON | The file is damaged or not a backup |
-| Unsupported backup file format or version | The file is not a Mana Vault backup, or its version mark cannot be read |
-| This backup was made by Mana Vault X. Update this server (Y) to X or later to restore it. | The backup was made by a newer version of Mana Vault than the server runs. Update the server, then restore |
+| Unsupported backup file format or version | The file is not a ManaWorks Vault backup, or its version mark cannot be read |
+| This backup was made by ManaWorks Vault X. Update this server (Y) to X or later to restore it. | The backup was made by a newer version of ManaWorks Vault than the server runs. Update the server, then restore |
 | Backup file has an invalid creation date | The file was edited or damaged |
 | Backup file is missing required data | A required part is missing |
-| Backup contains too many records | The file is larger than Mana Vault accepts |
+| Backup contains too many records | The file is larger than ManaWorks Vault accepts |
 | Backup card N is invalid (or has invalid field) | A card record in the file is damaged |
 | Backup collection entry N is invalid | A collection entry is damaged |
 | Backup collection N is invalid | A collection record is damaged |

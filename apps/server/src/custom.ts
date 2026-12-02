@@ -1,3 +1,4 @@
+import { APP_NAME } from "./brand.js";
 // ---------- custom cards and custom sets: cards made in the card maker, stored in the card database for every account ----------
 import { randomUUID } from "node:crypto";
 import type { FastifyInstance } from "fastify";
@@ -37,7 +38,7 @@ function readSymbol(value: unknown): Picture | null | string {
     const bytes = Buffer.from(match[1]!, "base64");
     if (bytes.length > MAX_SYMBOL) return "Symbols can be up to 512 KB";
     const svg = cleanSvg(bytes.toString("utf8"));
-    if (!svg) return "This SVG has no drawing Mana Vault can use";
+    if (!svg) return `This SVG has no drawing ${APP_NAME} can use`;
     return { bytes: new Uint8Array(Buffer.from(svg, "utf8")), type: "image/svg+xml" };
   }
   const picture = readPicture(value, MAX_SYMBOL);
@@ -288,7 +289,7 @@ export function registerCustomRoutes(app: FastifyInstance, database: DatabaseSyn
     const row = typeof value === "string" ? database.prepare("SELECT svg FROM set_symbols WHERE code = ?").get(value.toLowerCase()) : undefined;
     if (!row) return "That set has no symbol yet. Update the card database to load the set symbols";
     const svg = cleanSvg(String(row.svg));
-    if (!svg) return "This SVG has no drawing Mana Vault can use";
+    if (!svg) return `This SVG has no drawing ${APP_NAME} can use`;
     return { bytes: new Uint8Array(Buffer.from(svg, "utf8")), type: "image/svg+xml" };
   };
 

@@ -17,7 +17,7 @@ const loginPage: Plugin = {
   },
 };
 
-// The text recognition engine, its worker and the English model are served by Mana Vault itself under /ocr,
+// The text recognition engine, its worker and the English model are served by ManaWorks Vault itself under /ocr,
 // so scanning works without the internet.
 const require = createRequire(import.meta.url);
 const ocrFiles: Record<string, string> = {

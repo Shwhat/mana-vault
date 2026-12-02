@@ -2,7 +2,7 @@
 
 ## Design contract
 
-A new tab is part of Mana Vault, not a separate mini-app. Keep its domain behavior
+A new tab is part of ManaWorks Vault, not a separate mini-app. Keep its domain behavior
 and data separate, but reuse existing navigation, card presentation, controls,
 dialogs, theme tokens and responsive layout. Do not create a new card design,
 custom choice widget or independent size scale merely because the tab is new.

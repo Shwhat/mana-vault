@@ -1,6 +1,6 @@
 # Card database
 
-The card database is Mana Vault's local copy of every Magic printing. Search, the collection, decks, imports and the scanner all match against it.
+The card database is ManaWorks Vault's local copy of every Magic printing. Search, the collection, decks, imports and the scanner all match against it.
 
 ## Where the data comes from
 

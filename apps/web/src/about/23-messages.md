@@ -126,7 +126,7 @@ Messages appear at the right end of the status bar (on the phone, in a banner ab
 | Delete title? (with "It has N child pages" when it has some) | Delete... on a notes page | Delete with child pages, Move child pages up, Cancel (or Delete and Cancel for a page without child pages) |
 | Page changed by someone else: name saved this page at time while you were editing it. Choose which text to keep. | Saving a notes page someone else saved meanwhile | Keep mine, Keep theirs, Keep both, Decide later |
 
-## Problems shown by Mana Vault
+## Problems shown by ManaWorks Vault
 
 | Message | Cause | What to do |
 |---|---|---|
@@ -141,7 +141,7 @@ Messages appear at the right end of the status bar (on the phone, in a banner ab
 | Select a card in the deck first | Tags or Link copies with no deck card selected | Click a deck card |
 | Use up to 12 tags of up to 40 characters each | Tags... with too many or too long tags | Shorten the list |
 | The description can be up to 20,000 characters | Saving a longer deck description | Shorten it |
-| Choose a supported deck format | A format Mana Vault does not know | Choose one from the list |
+| Choose a supported deck format | A format ManaWorks Vault does not know | Choose one from the list |
 | Enter a workspace name | Save workspace with an empty name | Type a name |
 | Name is a built-in workspace. Choose another name. | Saving under Search, Collection or Deck building | Use another name |
 | Collection name is empty, so there is nothing to export | Export collection with no entries | Add cards first |
@@ -260,7 +260,7 @@ Messages appear at the right end of the status bar (on the phone, in a banner ab
 | A set code has 2 to 6 letters or digits, such as XXX | A custom set code of another length or with other characters |
 | The set code CODE is already used by another set | The code belongs to a Scryfall set or another custom set |
 | Symbols must be SVG, JPEG, PNG or WebP | A custom set symbol of another file type |
-| This SVG has no drawing Mana Vault can use | An SVG set symbol that is empty once scripts and links are removed |
+| This SVG has no drawing ManaWorks Vault can use | An SVG set symbol that is empty once scripts and links are removed |
 | That set has no symbol yet. Update the card database to load the set symbols | Scryfall set symbol... chose a set whose symbol is not saved |
 | A set symbol can be up to 512 KB | Upload symbol... with a larger file |
 | Art can be up to 10 MB, or Pictures can be up to 10 MB | A larger art file |
@@ -312,7 +312,7 @@ Messages appear at the right end of the status bar (on the phone, in a banner ab
 | Choose one of your collections | Add existing copies... with a collection that is not yours; reload the page |
 | Send the card to put back | An undo of Remove from pack... sent an incomplete card; reload the page |
 | That card is not tied to your purchases | Remove from pack... on a card already removed on another device; the page reloads with the change |
-| Each card needs a cardId, a finish, a known condition and language, and a quantity from 0 (or 1) to 10,000 | A collection change was sent with a value Mana Vault does not know; reload the page |
+| Each card needs a cardId, a finish, a known condition and language, and a quantity from 0 (or 1) to 10,000 | A collection change was sent with a value ManaWorks Vault does not know; reload the page |
 | The number for trade must be a whole number from 0 to the quantity | A number for trade above the count; reload the page |
 | A collection is either a collection or a wishlist | The collection kind was not recognized; reload the page |
 | This request is missing its safety header. Reload the page and try again. | The page is out of date; reload it |
@@ -350,7 +350,7 @@ These reasons appear in the import preview and the Import review panel.
 |---|---|---|
 | Enter the server address, for example https://vault.example.com. | The address is empty or not a web address | Type the address used in a browser |
 | Plain http addresses work only on a home network. Use the https address of the server. | An http:// address outside a home network | Use the https:// address |
-| No Mana Vault server answered at that address. | Nothing answered, or something other than Mana Vault answered | Check the address and that the phone can reach the server |
+| No ManaWorks Vault server answered at that address. | Nothing answered, or something other than ManaWorks Vault answered | Check the address and that the phone can reach the server |
 | This address is not encrypted. Use it only on your home network. | An http:// address on a home network | None |
 | This phone is signed out. Sign in again to continue. | The phone was removed in Devices, signed out by a password change, or its account is gone | Sign in again |
 | You are offline. This needs a connection to the server. | A command that needs the server was used while offline | Try again when the connection returns |
@@ -364,7 +364,7 @@ These reasons appear in the import preview and the Import review panel.
 | Notifications on, Notifications off | Notifications... | None |
 | Opening started: name was opened on another device. Start scanning the cards into it? | An opening was started on the web page or another phone while the app is open | Start scanning opens the scanner on it; Cancel leaves it |
 | Opening started (notification) | The background check found an opening started on another device | Tap it, or Start scanning, to open the scanner on it |
-| Notifications are not allowed for Mana Vault in the Android settings. | Android refused notification permission | Allow notifications for Mana Vault in the Android settings, then turn them on again |
+| Notifications are not allowed for ManaWorks Vault in the Android settings. | Android refused notification permission | Allow notifications for ManaWorks Vault in the Android settings, then turn them on again |
 | Update available | A newer app is on GitHub | Open the download page and install it |
 | This phone has the newest version (N). | Check for updates... found nothing newer | None |
 | The release list could not be reached. | Check for updates... could not reach GitHub | Try again later, or open the releases page |

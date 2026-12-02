@@ -160,4 +160,4 @@ app.serverSettings.set({ setupDone: true });
 // the first account is the server's admin; the other tests sign up accounts that are not admins
 await app.inject({ method: "POST", url: "/api/signup", headers: { "x-mana-vault": "1" }, payload: { name: "admin", password: "correct horse" } });
 await app.listen({ port, host: "127.0.0.1" });
-console.log(`Mana Vault test server on http://127.0.0.1:${port}`);
+console.log(`ManaWorks Vault test server on http://127.0.0.1:${port}`);

@@ -1,3 +1,4 @@
+import { APP_NAME } from "./brand.js";
 import { readFileSync } from "node:fs";
 
 // "-healthcheck" asks the running server whether it is healthy and exits with 0 (healthy) or 1, for Docker.
@@ -56,7 +57,7 @@ app.addHook("onClose", async () => updater.close());
 try {
   await app.listen({ port, host });
   const settings = app.serverSettings.get();
-  app.log.info(`Mana Vault ${version}, sign-up ${settings.signup}`);
+  app.log.info(`${APP_NAME} ${version}, sign-up ${settings.signup}`);
   if (settings.updateIntervalHours > 0) {
     app.log.info(`Scheduled Scryfall refresh every ${settings.updateIntervalHours} hour(s)`);
   }

@@ -1,3 +1,4 @@
+import { APP_NAME } from "../brand.js";
 // ---------- About guide: Markdown pages bundled with each build ----------
 // The About guide is a set of Markdown files in src/about, bundled with each build. A file named
 // "NN-slug.md" becomes the page /about/slug, ordered by NN, titled by its first "# " heading.
@@ -143,7 +144,7 @@ export function About() {
   return (
     <div className="view aboutview" id="view-about">
       <div id="pagetabs">
-        <span className="phname">About Mana Vault</span>
+        <span className="phname">About {APP_NAME}</span>
         <span className="phwhere">Version {APP_VERSION}</span>
         <button type="button" className="btn small closebtn" onClick={store.closeAbout} aria-label="Close the About guide">Close</button>
       </div>

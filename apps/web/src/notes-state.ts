@@ -1,3 +1,4 @@
+import { APP_NAME, LEGACY_ABOUT_TITLE } from "./brand.js";
 // ---------- notes (0.22.0): the page tree shared by the Wiki tab and the Notes tabs, and the calls to the server ----------
 import { useEffect, useSyncExternalStore } from "react";
 import { request } from "./api";
@@ -93,7 +94,9 @@ export const topOf = (pages: PageMeta[], kind: NoteKind, itemId: string) => page
 export function findByTitle(pages: PageMeta[], title: string, near?: { kind: NoteKind | null; itemId: string | null }): PageMeta | null {
   const wanted = title.trim().toLowerCase();
   const same = pages.filter((page) => page.title.toLowerCase() === wanted);
-  return same.find((page) => near && page.kind === near.kind && page.itemId === near.itemId) ?? same[0] ?? null;
+  return same.find((page) => near && page.kind === near.kind && page.itemId === near.itemId) ?? same[0]
+    ?? (wanted === LEGACY_ABOUT_TITLE.toLowerCase() ? pages.find((page) => page.builtin === "about" && page.title === `About ${APP_NAME}`) : undefined)
+    ?? null;
 }
 
 /** "Deck > Page > Child" for a page, for lists and the Move to list. */

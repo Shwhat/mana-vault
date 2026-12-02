@@ -64,7 +64,7 @@ See [Card database](/about/card-database) for what an update downloads.
 
 ## Pictures
 
-Card pictures can be kept on the server so they show without the internet. Every picture address in Mana Vault points at the server: it sends the saved picture, or Scryfall's when none is saved.
+Card pictures can be kept on the server so they show without the internet. Every picture address in ManaWorks Vault points at the server: it sends the saved picture, or Scryfall's when none is saved.
 
 | Picture size | Used for |
 |---|---|
@@ -80,7 +80,7 @@ Card pictures can be kept on the server so they show without the internet. Every
 - **Pause** and **Resume** stop and continue the downloads.
 - **Minimum free space** (default 10 GB): downloads stop when less space is free on the picture drive, with "Stopped: less than N GB free on the picture drive".
 - Unticking a size that has saved pictures asks "Delete the N pictures already saved?" with **Delete them** and **Keep them**.
-- **Picture folder**: where the pictures are kept. By default it is the pictures folder in the data folder. **Choose folder...** moves them: Mana Vault copies the saved pictures to the new folder, checks them, and then uses the new folder. The old folder is left for you to delete.
+- **Picture folder**: where the pictures are kept. By default it is the pictures folder in the data folder. **Choose folder...** moves them: ManaWorks Vault copies the saved pictures to the new folder, checks them, and then uses the new folder. The old folder is left for you to delete.
 - A picture folder that cannot be found (such as a drive that is not plugged in) shows "Picture folder not available". Nothing is deleted or downloaded again; pictures come from Scryfall until the folder is back.
 - When the picture folder is set by MANAVAULT_PICTURES_DIR (as in the Docker install), it shows "Set by MANAVAULT_PICTURES_DIR on the server and cannot be changed here", and the folder is changed in the server's setup instead.
 
@@ -123,7 +123,7 @@ The secure cookie setting is shown as automatic, or as set by MANAVAULT_SECURE_C
 
 Shows the version, whether a newer version is published on GitHub ("Version N is available. Update the stack in Dockhand.", "Up to date" or "Could not reach GitHub"), how long the server has been running and whether Scryfall can be reached.
 
-- **Server name**: up to 60 characters, shown in the title bar beside Mana Vault and in the sign-in page's title.
+- **Server name**: up to 60 characters, shown in the title bar beside ManaWorks Vault and in the sign-in page's title.
 - **Recent server log**: the newest server log lines. **Refresh** reads them again.
 
 ## Activity
@@ -159,6 +159,6 @@ A setting given as an environment variable in the server's setup is locked in Ad
 | Pictures are already being moved. | A move was started while another ran | Wait for it to finish |
 | The pictures are already in that folder. | The chosen folder is the current one | Choose another folder |
 | That folder cannot be opened. | The folder chooser was given a folder that does not exist or cannot be read | Choose another folder |
-| That file is not a Mana Vault server backup. | Restore was given a file without Mana Vault accounts | Choose a server backup file |
+| That file is not a ManaWorks Vault server backup. | Restore was given a file without ManaWorks Vault accounts | Choose a server backup file |
 | Backup not found | The listed backup was deleted | Refresh the page |
 | This account is turned off. Ask the server's admin. | A turned-off account tried to sign in | Ask an admin to turn it on |
