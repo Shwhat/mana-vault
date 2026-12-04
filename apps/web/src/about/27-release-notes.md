@@ -7,6 +7,10 @@
 
 The installed version is shown at the top of the in-app guide.
 
+## 0.61.1 (2026-12-04): Handoff guidance
+
+- Refer to the shared Agents guidance instead of repeating or contradicting it in the repository handoff. Retain Vault-specific release requirements.
+
 ## 0.61.0 (2026-11-29): Engine recovery and restart boundaries
 
 - Disable game controls during outages, synchronization and pending actions. Retry connection explicitly or wait for automatic retries with backoff. Reconnects replace stale state and prompts with current authorized snapshots, and responses from an older connection are rejected.
