@@ -2,10 +2,11 @@
 
 ## Design contract
 
-A new tab is part of ManaWorks Vault, not a separate mini-app. Keep its domain behavior
-and data separate, but reuse existing navigation, card presentation, controls,
-dialogs, theme tokens and responsive layout. Do not create a new card design,
-custom choice widget or independent size scale merely because the tab is new.
+The framework-neutral workflow is maintained in the private [Agents shared-ui-development skill](https://github.com/Shwhat/Agents/blob/main/skills/shared-ui-development/SKILL.md).
+Retrieve it with authorized access, pin the resolved Agents revision for substantial tasks,
+and report access failures. This document contains the Vault-specific integration contract.
+
+A new tab reuses Vault's navigation, card presentation, controls, dialogs and size scales.
 
 Use Collections and Physical Library as owned-inventory references, Card search
 for search results, and Decks for deck-specific operations. Preserve the semantics
@@ -69,17 +70,11 @@ Card layout applies to picture views; List keeps role bubbles in row metadata.
   saved choices, preserve unrelated preferences, and distinguish account-wide
   settings from desktop/phone-specific choices. Add appropriate shared settings
   to `live.ts` when changes should appear on another open device.
-- Use actual stable row keys. Owned inventory distinguishes collection, printing,
+- Owned inventory row keys distinguish collection, printing,
   finish, condition, language and proxy status; do not collapse rows merely to
   reuse a search renderer.
-- Provide loading, empty, error and retry states. Check access on the server,
-  refresh after writes, handle revision conflicts and clear stale private data
-  on revocation. Explain when an access refresh closes an unsaved editor.
-- Scope asynchronous dialog completion to its original editor. A late save must
-  not close another dialog the person opened after dismissing that editor.
-  Report write failures through a notification if their editor was dismissed.
-- Follow existing kept-scroll/pagination patterns where appropriate. Bound large
-  renders; reset or clamp pages after filtering so valid results remain reachable.
+- Use Vault's existing access-refresh, revision-conflict, dialog-notification,
+  kept-scroll and pagination helpers under the central UI workflow.
 - Explicitly choose Android caching/queueing behavior. A connection-only operation
   must not show apparent success offline or leak private data from a stale cache.
 
