@@ -1,5 +1,11 @@
 # ManaWorks Vault handoff
 
+## 0.61.1 (2026-12-04): Handoff guidance
+
+- Remove conflicting and duplicated shared instructions in favor of the central Agents guidance. Keep Vault-specific release and validation details here.
+- `PW_CHANNEL=chrome npm run test:all` passed: 447 server, 84 web, six shared-package, three guide and 147 browser tests; four optional server and five real-engine browser tests were skipped. Screenshot checklist generation, four tests and freshness check passed.
+- Delivery is pending. The separate project handoff has not been updated.
+
 ## 0.61.0 (2026-11-29): Engine recovery and restart boundaries
 
 - Batch native outage/synchronization/pending-action control gating, duplicate-click prevention, explicit retry and backoff, and fresh-snapshot resynchronization with connection-generation checks. Rejoining waits for fresh engine state. Session takeover stops automatic recovery and clears the old private view.
@@ -378,13 +384,9 @@
 - Validation: `PW_CHANNEL=chrome npm run test:all` passed, including 119 browser tests. `git diff --check` passed.
 - At handoff, version 0.24.8 and automatic synchronization are pending delivery. Verify the workflow, container, Android build and debug APK for the merged commit.
 
-Last updated: 2026-11-27, version 0.34.0 native Engine AI mana payment in progress; validation and delivery are pending.
+## Historical next steps (0.34.0)
 
-## Current next steps (0.34.0)
-
-- Run the focused and full validation gates, review the complete diff, then commit and push to PR #52. Verify native hand-card play, battlefield choices, mana payment and priority pass in the private-engine browser check and all other checks for the exact pushed commit. Keep the PR a draft until the remaining Play Table acceptance gates are met.
-- Keep the PR unmerged until required checks and approvals pass. After merge, verify the exact-SHA container and Android workflows and the matching debug APK.
-- Complete Phase 1 production deployment and engine reconnect/outage acceptance before describing Play Table phases 2 through 4 as complete.
+At that handoff, private-engine browser acceptance, production deployment and engine reconnect/outage acceptance remained open. PR #52 has since been merged. Do not treat Play Table phases 2 through 4 as accepted without evidence.
 
 ## Project
 
@@ -392,20 +394,12 @@ ManaWorks Vault is Devon's self-hosted Magic: The Gathering collection and deck 
 
 ## Rules
 
-- Do not build or change the program until Devon says "build it". Settle the specification first with questions. Since 0.11.0, "build it" means build, push and merge (Devon, 2026-11-20).
-- Before building, review the enabled skills and state which apply (program-design-guide, program-about-guide, docker-server-setup at minimum; dataviz for charts). Load each one that applies.
-- Do not commit or push until asked. Do not remind Devon about uncommitted work.
-- A change to how cards look or what they can do goes to every place the same thing appears (collection List, Binder and Grid, All collections, card search, deck List, Text, Stacks and Grid, the Deck list panel, the Card panel and card page, trade lines, the scanned list, proxies), not only the view Devon mentions. Use one shared component or helper so the places cannot drift apart.
-- Never use em dashes anywhere (code, comments, docs, interface text). A static test enforces this.
-- Answer questions simply and directly, without extra unrequested actions.
-- Keep a task list while building, update the README feature list and keep the keyboard shortcut list current (README, About guide page 21 Settings and shortcuts, `SHORTCUTS` in `actions.tsx`, key handling in `main.tsx`).
+Shared guidance lives in Agents: [build workflow](https://github.com/Shwhat/Agents/blob/main/skills/program-build-workflow/SKILL.md), [shared UI](https://github.com/Shwhat/Agents/blob/main/skills/shared-ui-development/SKILL.md), [About guide](https://github.com/Shwhat/Agents/blob/main/skills/program-about-guide/SKILL.md), [release management](https://github.com/Shwhat/Agents/blob/main/skills/release-management/SKILL.md) and [Docker setup](https://github.com/Shwhat/Agents/blob/main/skills/docker-server-setup/SKILL.md). Vault-specific details follow:
+
 - Every update ships the server and the Android app together. Attach a debug APK to each build until the app is closer to finished. The `Android app` workflow builds it for every pull request and push to main (artifact `mana-vault-X.Y.Z-debug`; pushes to main also replace the `debug` pre-release on the releases page with it), signed with the shared debug key `apps/android/android/app/debug-shared.p12` so debug builds install over each other. The workspace cannot reach Maven Central, so take the APK from the CI run.
-- Update this handoff (here and in the claude.ai manavault project, identical) with every build.
-- Raise the version in every place with each delivered build: `package.json`, `apps/server/package.json`, `apps/web/package.json`, `apps/android/package.json` and `package-lock.json` (run `npm install --package-lock-only`). Patch for fixes, minor for features, major only when Devon says so. A static test checks they match.
-- Every pull request that changes what the app does, or the rules it follows, also updates the About guide: the affected pages, Capabilities, and a new entry in the release notes. It also raises the version. The version is shown in the guide.
-- Every change gets tests; `npm run test:all` must pass before delivery. Where Playwright cannot download its browser, run it with an installed Chrome: `PW_CHANNEL=chrome npm run test:all`.
-- The app is in early development: change things when they need to change. Do not hold back or work around a change to keep older versions, older files or older data working (Devon, 2026-11-22). Mark stored formats with the app version rather than a separate number.
-- Deployment follows the docker-server-setup skill: Dockhand only, no Watchtower, absolute data path, UID 65532, no cloudflared or reverse proxy in the stack.
+- Vault versions are synchronized in the root, server, web, Android, play-core and playmat-protocol package manifests and `package-lock.json` (regenerate with `npm install --package-lock-only`). A static test checks they match.
+- Vault's full validation command is `npm run test:all`. Where Playwright cannot download its browser, use an installed Chrome with `PW_CHANNEL=chrome npm run test:all`.
+- Application UI work also follows the [Vault-specific tab contract](tab-implementation-guide.md). Shortcut documentation and handling are in the README, About settings and shortcuts page, `apps/web/src/actions.tsx` and `apps/web/src/main.tsx`.
 
 ## Historical follow-ups from 0.24.0
 
@@ -651,4 +645,4 @@ None known.
 
 ## Where work stopped
 
-The current branch `feature/play-table-phase-one-followup` is based on `main` at merge commit `8cc6ad6` (PR #51). Version 0.31.0 passed local `PW_CHANNEL=chrome npm run test:all`; the current 0.31.1 browser-test update needs final validation. The live-engine browser acceptance is skipped locally because Docker and a configured engine are unavailable. The new private-engine browser workflow, remaining Phase 1 deployment/reconnect acceptance, required PR checks and approvals, merge, server/container and Android CI verification, and matching debug APK remain pending. Play Table phases 2 through 4 are not accepted as complete.
+The 0.61.0 release merged in PR #77. Its exact-merge private-engine, server container and Android workflows passed, and the 0.61.0 debug artifact and debug pre-release APK were published. Engine-process restart recovery and production deployment remain unverified. Version 0.61.1 handoff guidance changes are in progress and are not yet delivered.
