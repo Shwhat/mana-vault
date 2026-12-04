@@ -1,5 +1,9 @@
 # ManaWorks Vault handoff
 
+## Guidance migration (2026-12-04)
+
+Reusable screenshot and framework-neutral UI procedures are consolidated in the private [Agents screenshot skill](https://github.com/Shwhat/Agents/blob/main/skills/screenshot-management/SKILL.md) and [shared UI skill](https://github.com/Shwhat/Agents/blob/main/skills/shared-ui-development/SKILL.md). Local screenshot configuration and Vault's tab/component contract remain here, along with app manuals, specifications, tooling and release rules. The owner approved this documentation-only migration without an application version bump or server/Android release build. Four screenshot tests, regenerated checklist freshness, unchanged generated content, link checks and diff checks passed locally. Integrate Agents before the consumer changes; the migration PR records publication status. No external handoff mirror was updated.
+
 ## 0.61.0 (2026-11-29): Engine recovery and restart boundaries
 
 - Batch native outage/synchronization/pending-action control gating, duplicate-click prevention, explicit retry and backoff, and fresh-snapshot resynchronization with connection-generation checks. Rejoining waits for fresh engine state. Session takeover stops automatic recovery and clears the old private view.
