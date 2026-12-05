@@ -188,9 +188,11 @@ This page lists what ManaWorks Vault does in the current version, followed by wh
 
 - Sign in with a user name and password. Sign-up is open, by one-time invite code, or closed.
 - Admins: first-run Setup, and Administration with Accounts, Sign-up, Card database, Pictures, Storage and backups, Devices, Security, Server and Activity. Settings set by environment variables are locked and say which variable sets them.
+- Administrative account reads run only on the visible Accounts page, with short-lived reuse, minute refreshes and invalidation after changes. Unrelated state changes do not reload accounts.
 - Change your password, which signs out your other devices and phones.
 - See the phones signed in to your account in Devices..., and remove any of them.
 - Keep theme, panel layout, workspace, card layout, where new cards go, open collection and proxy sheet choices per account. Theme, card layout, list groupings, sorts, scanner settings, the proxy sheet and saved workspaces follow the account to other devices at once.
+- Save preferences only when changed, combine quick changes and serialize writes. Reuse concurrent JSON reads without caching errors or private Physical Library responses.
 
 ### Interface
 
@@ -201,6 +203,7 @@ This page lists what ManaWorks Vault does in the current version, followed by wh
 - Phone layout with Home, Search, Collection, Decks, Trade, Proxies and Scan tabs, a nested menu at the top right, full-screen sheets and an installable home screen app.
 - The app's own choice lists everywhere, with a search box for long lists and a sheet on phones.
 - A built-in About guide (this guide).
+- Pause automatic API polling and live streams while hidden, then refresh on return. Catalog and picture status have shared request owners; Play polling keeps its intended delay through state updates.
 
 ### Android app
 

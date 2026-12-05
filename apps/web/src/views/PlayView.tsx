@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type DragEvent, type FormEvent, type ReactNode } from "react";
+import { usePageVisible } from "../polling";
 import { request } from "../api";
 import { Icon } from "../icons";
 import { CardFrame } from "../components/CardFrame";
@@ -426,6 +427,7 @@ function ManualHistory({ deckId }: { deckId: string }) {
 }
 
 function ManualTable({ deckId }: { deckId: string }) {
+  const visible = usePageVisible();
   const { flash } = useApp();
   const [table, setTable] = useState<SharedTable | null>(null);
   const [joinCode, setJoinCode] = useState("");
@@ -463,7 +465,7 @@ function ManualTable({ deckId }: { deckId: string }) {
   }, []);
 
   useEffect(() => {
-    if (!table || table.status === "closed") return;
+    if (!visible || !table || table.status === "closed") return;
     let active = true;
     let timer: number | undefined;
     const poll = async () => {
@@ -477,7 +479,7 @@ function ManualTable({ deckId }: { deckId: string }) {
     };
     timer = window.setTimeout(() => { void poll(); }, 1200);
     return () => { active = false; if (timer !== undefined) window.clearTimeout(timer); };
-  }, [table?.id, table?.revision, table?.status]);
+  }, [visible, table?.id, table?.revision, table?.status]);
 
   useEffect(() => {
     setShowLibrary(false);
@@ -488,7 +490,7 @@ function ManualTable({ deckId }: { deckId: string }) {
   }, [table?.id]);
 
   useEffect(() => {
-    if (!showLibrary || !table || table.status !== "active" || table.role !== "player"
+    if (!visible || !showLibrary || !table || table.status !== "active" || table.role !== "player"
       || table.players.some((player) => player.hand !== undefined && (player.conceded || player.lost))) return;
     let active = true;
     setLibraryError("");
@@ -496,7 +498,7 @@ function ManualTable({ deckId }: { deckId: string }) {
       .then((result) => { if (active) setLibrary(result); })
       .catch((reason) => { if (active) setLibraryError(reason instanceof Error ? reason.message : "Could not search your library."); });
     return () => { active = false; };
-  }, [showLibrary, table?.id, table?.revision, table?.status, table?.role]);
+  }, [visible, showLibrary, table?.id, table?.revision, table?.status, table?.role]);
 
   const create = async (playerLimit: 2 | 4) => {
     setBusy(true);
@@ -862,6 +864,9 @@ function AutomatedGame({ deckId, options, engineError }: { deckId: string; optio
     ? promptView : stateView;
   const playableObjects = record(record(promptView?.canPlayObjects)?.objects)
     ?? record(record(view?.canPlayObjects)?.objects);
+  const visible = usePageVisible();
+  const pollState = useRef({ cursor, stream });
+  pollState.current = { cursor, stream };
 
   useEffect(() => {
     if (!options) return;
@@ -877,15 +882,16 @@ function AutomatedGame({ deckId, options, engineError }: { deckId: string; optio
   }, [options, recoveryAttempt]);
 
   useEffect(() => {
-    if (!game || stopped || over) return;
+    if (!visible || !game || stopped || over) return;
     let active = true;
     let timer: number | undefined;
     let retryDelay = 600;
+    needsResync.current = true;
     const poll = async () => {
       const generation = syncGeneration.current;
       try {
-        const query = new URLSearchParams({ after: String(cursor) });
-        if (stream) query.set("stream", stream);
+        const query = new URLSearchParams({ after: String(pollState.current.cursor) });
+        if (pollState.current.stream) query.set("stream", pollState.current.stream);
         if (needsResync.current) query.set("resync", "1");
         const result = await request<EngineUpdates>(`/api/play/events?${query}`);
         if (!active) return;
@@ -905,7 +911,7 @@ function AutomatedGame({ deckId, options, engineError }: { deckId: string; optio
         }
         if (result.reset || result.events.length) {
           setEvents((current) => result.reset ? result.events : [...current, ...result.events].slice(-1000));
-          setCursor(result.cursor ?? Math.max(cursor, ...result.events.map((entry) => entry.id)));
+          setCursor(result.cursor ?? Math.max(pollState.current.cursor, ...result.events.map((entry) => entry.id)));
           if (result.events.some(({ event }) => event.objectId === game.gameId && event.method === "GAME_OVER")) setBusy(false);
         }
         if (result.stream) setStream(result.stream);
@@ -936,7 +942,7 @@ function AutomatedGame({ deckId, options, engineError }: { deckId: string; optio
     };
     void poll();
     return () => { active = false; if (timer !== undefined) window.clearTimeout(timer); };
-  }, [cursor, game, stream, pollAttempt, stopped, over]);
+  }, [visible, game?.gameId, pollAttempt, stopped, over]);
 
   const start = async () => {
     setError("");
@@ -1329,8 +1335,7 @@ export function PlayView() {
 
   useEffect(() => {
     let active = true;
-    void request<{ enabled: boolean }>("/api/play/status")
-      .then(() => request<EngineOptions>("/api/play/options"))
+    void request<EngineOptions>("/api/play/options")
       .then((result) => { if (active) { setOptions(result); setEngineError(""); } })
       .catch((reason) => { if (active) setEngineError(reason instanceof Error ? reason.message : "The play engine is unavailable."); });
     return () => { active = false; };
@@ -1339,7 +1344,6 @@ export function PlayView() {
   const deck = store.deck?.id === selectedDeckId ? store.deck : null;
   const selectDeck = (id: string) => {
     setSelectedDeckId(id);
-    if (id) void store.openDeck(id);
   };
 
   return (

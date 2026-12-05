@@ -212,32 +212,71 @@ const layoutOf = (value: unknown, fallback: CollectionLayout): CollectionLayout 
 const switchSortOf = (value: unknown, allowed: SwitchSort[]): SwitchSort => allowed.find((item) => item === value) ?? "recent";
 
 export async function loadPrefs(): Promise<Prefs> {
-  return mergePrefs(await request<unknown>("/api/prefs").catch(() => null));
+  const prefs = mergePrefs(await request<unknown>("/api/prefs"));
+  if (!prefsPending()) saved = JSON.stringify(prefs);
+  return prefs;
 }
 
 let timer: number | undefined;
 let pending: Prefs | null = null;
+let saved: string | null = null;
+let writing: Promise<void> | null = null;
 /** Whether a change of preferences is still waiting to be saved. */
-export const prefsPending = () => pending !== null;
+export const prefsPending = () => pending !== null || writing !== null;
+
+export function samePrefs(a: unknown, b: unknown): boolean {
+  if (Object.is(a, b)) return true;
+  if (!a || !b || typeof a !== "object" || typeof b !== "object") return false;
+  if (Array.isArray(a) !== Array.isArray(b)) return false;
+  const left = Object.entries(a);
+  const right = Object.entries(b);
+  return left.length === right.length && left.every(([key, value]) => Object.hasOwn(b, key) && samePrefs(value, (b as Record<string, unknown>)[key]));
+}
+
+/** Serializes saves so a slower, older write cannot replace the latest preferences. */
+export async function flushPrefs(): Promise<void> {
+  window.clearTimeout(timer);
+  if (writing) return writing;
+  writing = (async () => {
+    while (pending) {
+      const prefs = pending;
+      const body = JSON.stringify(prefs);
+      pending = null;
+      if (body === saved) continue;
+      try {
+        await request("/api/prefs", { method: "PUT", body });
+        saved = body;
+      } catch (reason) {
+        pending ??= prefs;
+        throw reason;
+      }
+    }
+  })().finally(() => { writing = null; });
+  return writing;
+}
+
 /** Saves preferences after a short pause, so quick changes are sent once; `now` sends at once (the open deck or collection). */
 export function savePrefs(prefs: Prefs, now = false) {
   window.clearTimeout(timer);
   pending = prefs;
-  timer = window.setTimeout(() => {
-    pending = null;
-    void request("/api/prefs", { method: "PUT", body: JSON.stringify(prefs) }).catch(() => undefined);
-  }, now ? 0 : 400);
+  timer = window.setTimeout(() => { void flushPrefs().catch((reason) => console.error("Could not save preferences", reason)); }, now ? 0 : 400);
+}
+
+export async function savePrefsNow(prefs: Prefs): Promise<void> {
+  window.clearTimeout(timer);
+  pending = prefs;
+  await flushPrefs();
 }
 
 // a change still waiting when the page is left or reloaded is sent at once
 if (typeof window !== "undefined") {
   window.addEventListener("pagehide", () => {
-    if (!pending || isApp()) return;
+    if (!pending || isApp() || JSON.stringify(pending) === saved) return;
     window.clearTimeout(timer);
     void fetch("/api/prefs", {
       method: "PUT", keepalive: true, credentials: "same-origin",
       headers: { "content-type": "application/json", "x-mana-vault": "1" }, body: JSON.stringify(pending),
-    }).catch(() => undefined);
+    }).catch((reason) => console.error("Could not save preferences before leaving", reason));
     pending = null;
   });
 }

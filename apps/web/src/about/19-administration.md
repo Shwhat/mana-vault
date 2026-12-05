@@ -26,6 +26,8 @@ Setup opens once, the first time an admin signs in to a new server (or to a serv
 
 A table of every account: name with You, Admin, Turned off and New password needed badges, when it was created, the last sign-in, and its devices, collections, decks and card count.
 
+Accounts are fetched only while this page is visible, not during normal work or on other Administration pages. Recent reads can be reused for 15 seconds when reopening the page. The visible page refreshes about every minute and after account modifications; returning from the background forces a fresh read. Unrelated theme, search and status changes do not reload accounts.
+
 | Button | What it does |
 |---|---|
 | **New account...** | Creates an account with a user name and, optionally, the admin role. A temporary password is shown once; the person chooses their own password when they first sign in. The account starts with a Main collection |
@@ -85,6 +87,8 @@ Card pictures can be kept on the server so they show without the internet. Every
 - When the picture folder is set by MANAVAULT_PICTURES_DIR (as in the Docker install), it shows "Set by MANAVAULT_PICTURES_DIR on the server and cannot be changed here", and the folder is changed in the server's setup instead.
 
 The Android app shows the server's pictures.
+
+Administration status polling pauses while the browser tab or app is hidden and refreshes on return. The Card database and Pictures pages share their status with the status bar instead of running duplicate background checks. Downloads and scheduled server work continue independently.
 
 ## Storage and backups
 

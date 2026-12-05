@@ -39,8 +39,9 @@ The server maintains a local card catalog, collection and deck data in SQLite, w
 
 ## Recent updates
 
-**Highlights through v0.61.0 (November 29, 2026)**
+**Highlights through v0.61.2 (December 5, 2026)**
 
+- **Request efficiency (0.61.2):** on-demand administrative accounts, shared concurrent reads, change-only preference saves and foreground-only polling. [Audit and before/after measurements](docs/API-REQUEST-EFFICIENCY-AUDIT.md).
 - **Engine recovery (0.61.0):** disabled controls during outages and pending actions, fresh authorized state after reconnect, session takeover handling and private restart interruption notices. Manual multiplayer state and privacy have disk-backed restart test coverage.
 - **Manual tabletop controls (0.58.0-0.60.0):** private library ordering, copyable invitations, public card pictures and zone browsing, player-board focus, public card filtering, Untap all and token removal.
 - **Physical Library (0.57.0-0.57.4):** Decimal, CCNC and Hybrid filing; actual locations, editable taxonomy, standard Grid/Binder/List layouts and configurable role bubbles.
@@ -73,6 +74,7 @@ See the [complete release notes](https://github.com/Shwhat/mana-vault/wiki/relea
 - Single Docker container for the core application, published for `amd64` and `arm64`; Engine AI uses an optional separate service.
 - Local SQLite database and configurable card-image storage.
 - Multiple accounts, shareable collections and decks, and per-account preferences.
+- Concurrent JSON reads are shared within a page; preferences save only when changed. Polling and live streams pause in hidden browser tabs/WebViews and refresh on return, without stopping server jobs or Android's native background delivery.
 - Desktop workspace with dockable panels, keyboard shortcuts and light/dark themes.
 - Home dashboard with recent collections and decks, trade activity, scans and Inbox offers.
 - Import and export support for ManaWorks Vault, Moxfield, ManaBox, Archidekt, Deckbox, TCGplayer and plain text, with supported formats depending on the data type.

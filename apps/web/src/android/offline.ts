@@ -8,6 +8,7 @@ import { compactCard, matchCards, matchOnPhone, printingsOf, refreshCatalog, ref
 import { idbAll, idbDelete, idbGet, idbSet } from "./idb";
 import { appFetch, OfflineError, readJson, SignedOutError } from "./net";
 import { native } from "./platform";
+import { startPolling } from "../polling";
 
 export type SyncState = "online" | "offline" | "syncing";
 export type SyncStatus = { state: SyncState; pending: number; lastSync: number | null; error?: string | null };
@@ -508,7 +509,7 @@ function scheduleRetry() {
   if (retryTimer !== null) return;
   retryTimer = window.setTimeout(() => {
     retryTimer = null;
-    void syncNow();
+    if (started && document.visibilityState === "visible") void syncNow();
   }, RETRY_MS);
 }
 
@@ -620,14 +621,24 @@ export function syncNow(force = false): Promise<void> {
 }
 
 let started = false;
-/** Starts the sync loop: at once, when the connection returns, and every minute. */
-export function startSync(): void {
-  if (started) return;
+/** Starts foreground sync; native queued writes and opt-in Inbox notifications remain independent. */
+export function startSync(): () => void {
+  if (started) return () => undefined;
   started = true;
-  void countQueue().then(() => syncNow());
-  window.addEventListener("online", () => { void syncNow(); });
-  window.addEventListener("offline", () => goneOffline());
-  window.setInterval(() => {
-    if (status.state === "online") void syncNow();
+  const poll = startPolling(async () => {
+    await countQueue();
+    await syncNow();
   }, CHECK_MS);
+  const online = () => poll.refresh();
+  const offline = () => { void goneOffline(); };
+  window.addEventListener("online", online);
+  window.addEventListener("offline", offline);
+  return () => {
+    started = false;
+    poll.stop();
+    if (retryTimer !== null) window.clearTimeout(retryTimer);
+    retryTimer = null;
+    window.removeEventListener("online", online);
+    window.removeEventListener("offline", offline);
+  };
 }

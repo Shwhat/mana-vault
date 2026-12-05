@@ -3,7 +3,7 @@ import { StrictMode, useEffect, useRef, useState } from "react";
 import { useNarrow } from "./narrow";
 import { createRoot } from "react-dom/client";
 import { type Action, useActions } from "./actions";
-import { request, SignedOutError } from "./api";
+import { invalidateRequests, request, SignedOutError } from "./api";
 import { AppSignIn, checkForUpdate, showSyncProblems } from "./android/AppScreens";
 import { onSignedOut } from "./android/net";
 import { PROBLEM_EVENT, startSync, SYNCED_EVENT, type SyncProblem } from "./android/offline";
@@ -108,6 +108,11 @@ function App({ user, prefs }: { user: User; prefs: Prefs }) {
   useEffect(() => watchSystemTheme(() => store.prefs.theme), [store.prefs.theme]);
   useAppFeatures(store, actions);
   useLiveUpdates(store);
+  useEffect(() => {
+    const visible = () => { if (document.visibilityState === "visible") invalidateRequests(); };
+    document.addEventListener("visibilitychange", visible, true);
+    return () => document.removeEventListener("visibilitychange", visible, true);
+  }, []);
   return (
     <StoreContext.Provider value={store}>
       {narrow ? <PhoneShell actions={actions} /> : <DesktopShell actions={actions} />}
@@ -126,6 +131,7 @@ function useAppFeatures(store: Store, actions: Record<string, Action>) {
   liveActions.current = actions;
   useEffect(() => {
     if (!isApp()) return;
+    let stopped = false;
     const stopBack = watchBackButton({
       closeDialog: () => {
         if (!isDialogOpen()) return false;
@@ -143,13 +149,13 @@ function useAppFeatures(store: Store, actions: Record<string, Action>) {
         return true;
       },
     });
-    const synced = () => { void live.current.refreshAfterChange(); void live.current.reloadOffers(); };
+    const synced = () => { invalidateRequests(); void live.current.refreshAfterChange(); void live.current.reloadOffers(); };
     const problems = (event: Event) => showSyncProblems((event as CustomEvent<SyncProblem[]>).detail);
     window.addEventListener(SYNCED_EVENT, synced);
     window.addEventListener(PROBLEM_EVENT, problems);
     // a tapped notification: an Inbox offer opens the Inbox; "scan:<opening>" (0.18.0) opens the scanner on the opening
     const tapped = (offer: string | null) => {
-      if (!offer) return;
+      if (stopped || !offer) return;
       if (offer.startsWith("scan:")) {
         void reloadOpening().then(() => startOpeningScan(live.current));
         return;
@@ -159,14 +165,15 @@ function useAppFeatures(store: Store, actions: Record<string, Action>) {
     void native().takeLaunchOffer().then(({ offer }) => tapped(offer)).catch(() => undefined);
     let offerHandle: { remove: () => Promise<void> } | null = null;
     void native().addListener("offer", (data) => tapped(data?.offer ?? null))
-      .then((handle) => { offerHandle = handle; }).catch(() => undefined);
+      .then((handle) => { if (stopped) void handle.remove(); else offerHandle = handle; }).catch(() => undefined);
     // 0.17.0: a CSV or text list shared into the app opens the Import window; a picture or PDF can be read as a receipt
     const takeShared = () => void native().takeSharedFile?.().then(({ file }) => { if (file) void openShared(live.current, file); }).catch(() => undefined);
     takeShared();
     let sharedHandle: { remove: () => Promise<void> } | null = null;
-    void native().addListener("shared", takeShared).then((handle) => { sharedHandle = handle; }).catch(() => undefined);
+    void native().addListener("shared", takeShared).then((handle) => { if (stopped) void handle.remove(); else sharedHandle = handle; }).catch(() => undefined);
     void checkForUpdate();
     return () => {
+      stopped = true;
       stopBack();
       void offerHandle?.remove();
       void sharedHandle?.remove();
@@ -199,11 +206,12 @@ function AppRoot() {
   useEffect(() => {
     void loadSettings().then(() => setReady(signedIn() ? "app" : "signin"));
     return onSignedOut(() => {
+      invalidateRequests();
       void clearSettings().then(() => setReady("signin"));
     });
   }, []);
   useEffect(() => {
-    if (ready === "app") startSync();
+    if (ready === "app") return startSync();
   }, [ready]);
   if (ready === "loading") return <div className="bootmsg" role="status"><img src="/icon.svg" width="24" height="24" alt="" />Loading {APP_NAME}</div>;
   if (ready === "signin") return <AppSignIn onDone={() => window.location.reload()} />;

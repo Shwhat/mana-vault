@@ -62,7 +62,7 @@ async function chooseForAdd(store: Store, card: Pick<Card, "id" | "name" | "fini
     return chooseFinish(title, only, store.prefs.currency, (finish) => add(only, finish), preferred);
   }
   choosePrinting(card.name, card.id, card.id, {
-    finish: preferred, currency: store.prefs.currency, title, allowCurrent: true,
+    finish: preferred, currency: store.prefs.currency, title, allowCurrent: true, initialPrintings: printings,
   }, add);
 }
 

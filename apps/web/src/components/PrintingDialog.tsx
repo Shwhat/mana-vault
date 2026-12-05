@@ -57,23 +57,25 @@ export function chooseFinish(title: string, printing: Printing, currency: Curren
   customDialog(title, (close) => <FinishChoice printing={printing} currency={currency} preferred={preferred} onPick={(finish) => { close(); onPick(finish); }} />, 460, "Cancel");
 }
 
-export function PrintingList({ cardId, currentId, finish, currency, onPick, single = false }: {
+export function PrintingList({ cardId, currentId, finish, currency, onPick, single = false, initialPrintings }: {
   cardId: string; currentId: string; finish: FinishCode; currency: Currency; onPick: (printing: Printing, finish: FinishCode) => void;
   /** Adding a card (0.18.0): one printing in one finish is taken at once, one printing in several finishes asks only the finish. */
   single?: boolean;
+  initialPrintings?: Printing[];
 }) {
   const store = useApp();
-  const [printings, setPrintings] = useState<Printing[] | null>(null);
+  const [printings, setPrintings] = useState<Printing[] | null>(initialPrintings ?? null);
   const [error, setError] = useState("");
   const [term, setTerm] = useState("");
   const [page, setPage] = useState(0);
   useEffect(() => {
+    if (initialPrintings) { setPrintings(initialPrintings); return; }
     let active = true;
     request<Printing[]>(`/api/cards/${encodeURIComponent(cardId)}/printings`)
       .then((list) => { if (active) setPrintings(list); })
       .catch((reason: unknown) => { if (active) setError(reason instanceof Error ? reason.message : "Could not load the printings."); });
     return () => { active = false; };
-  }, [cardId]);
+  }, [cardId, initialPrintings]);
   const words = term.trim().toLowerCase().split(/\s+/).filter(Boolean);
   const shown = useMemo(() => (printings ?? []).filter((card) => {
     const text = `${card.set_name} ${card.set_code} ${card.collector_number} ${card.released_at ?? ""} ${(card as { lang?: string }).lang ?? ""}`.toLowerCase();
@@ -215,7 +217,7 @@ function HowManyStep({ name, max, onNext }: { name: string; max: number; onNext:
  * With `quantity` above 1 the chooser first asks how many of the copies change (1 to start with); the rest stay as they are.
  */
 export function choosePrinting(name: string, cardId: string, currentId: string,
-  options: { finish?: FinishCode; currency: Currency; quantity?: number; title?: string; allowCurrent?: boolean },
+  options: { finish?: FinishCode; currency: Currency; quantity?: number; title?: string; allowCurrent?: boolean; initialPrintings?: Printing[] },
   onPick: (printing: Printing, finish: FinishCode, count: number) => void) {
   const current = options.finish ?? 0;
   const max = Math.max(1, options.quantity ?? 1);
@@ -226,13 +228,13 @@ export function choosePrinting(name: string, cardId: string, currentId: string,
   const title = options.title ?? `Change printing of ${name}`;
   if (max <= 1) {
     customDialog(title, (close) => (
-      <PrintingList cardId={cardId} currentId={currentId} finish={current} currency={options.currency} onPick={pickWith(close, 1)} />
+      <PrintingList cardId={cardId} currentId={currentId} finish={current} currency={options.currency} initialPrintings={options.initialPrintings} onPick={pickWith(close, 1)} />
     ), CHOOSER_WIDTH, "Cancel");
     return;
   }
   customDialog(title, (close) => (
     <TwoSteps name={name} max={max} render={(count) => (
-      <PrintingList cardId={cardId} currentId={currentId} finish={current} currency={options.currency} onPick={pickWith(close, count)} />
+      <PrintingList cardId={cardId} currentId={currentId} finish={current} currency={options.currency} initialPrintings={options.initialPrintings} onPick={pickWith(close, count)} />
     )} />
   ), CHOOSER_WIDTH, "Cancel");
 }

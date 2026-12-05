@@ -1,10 +1,28 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { sortLines } from "../recognize";
 import { newerVersion } from "./AppScreens";
-import { isPrivateAddress, normalizeServer } from "./platform";
+import { appSettings, isPrivateAddress, normalizeServer, saveSettings } from "./platform";
 import { matchOnPhone, printingsOf, setCatalogForTest } from "./catalog";
 
 describe("server address", () => {
+  it("writes phone preferences only when changed, retaining failed values for retry", async () => {
+    const setSettings = vi.fn().mockResolvedValue(undefined);
+    vi.stubGlobal("window", { __manaVaultApp: { setSettings } });
+    try {
+      await saveSettings({ notifications: false, wifiOnly: false });
+      expect(setSettings).not.toHaveBeenCalled();
+      await saveSettings({ wifiOnly: true });
+      await saveSettings({ wifiOnly: true });
+      expect(setSettings).toHaveBeenCalledTimes(1);
+      setSettings.mockRejectedValueOnce(new Error("Storage unavailable"));
+      await expect(saveSettings({ wifiOnly: false })).rejects.toThrow("Storage unavailable");
+      expect(appSettings().wifiOnly).toBe(true);
+      await saveSettings({ wifiOnly: false });
+      expect(appSettings().wifiOnly).toBe(false);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
   it("adds https and drops a trailing slash", () => {
     expect(normalizeServer("vault.example.com/")).toBe("https://vault.example.com");
     expect(normalizeServer(" http://192.168.1.20:8080 ")).toBe("http://192.168.1.20:8080");

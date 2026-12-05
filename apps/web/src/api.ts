@@ -1,7 +1,11 @@
 // ---------- host: everything that talks to the server ----------
 import { appFetch, SignedOutError } from "./android/net";
 import { appRequest } from "./android/offline";
-import { apiUrl, isApp, saveBlob } from "./android/platform";
+import { apiUrl, appSettings, isApp, saveBlob } from "./android/platform";
+import { RequestCache } from "./request-cache";
+
+const reads = new RequestCache();
+export const invalidateRequests = () => reads.clear();
 
 /**
  * In the Android app pages come from the phone, so the server's own picture addresses (custom card pictures and set
@@ -44,9 +48,34 @@ export async function asUndo<T>(direction: "undo" | "redo", run: () => Promise<T
 
 /** Sends a request with the safety header the server requires on every change. A 401 returns to the sign-in page. */
 export async function request<T>(url: string, init: RequestInit = {}): Promise<T> {
+  const method = (init.method ?? "GET").toUpperCase();
+  if (method !== "GET") {
+    invalidateRequests();
+    try {
+      return await sendRequest<T>(url, init);
+    } finally {
+      invalidateRequests();
+    }
+  }
+  // Cancellable searches keep their own transport. Private physical Library reads always recheck access.
+  if (init.signal || init.cache === "no-store" || url.startsWith("/api/physical-library")) return sendRequest<T>(url, init);
+  const scope = isApp() ? [appSettings().server, appSettings().token] : ["web"];
+  const key = JSON.stringify([scope, url, { ...init, method: "GET", headers: [...new Headers(init.headers).entries()].sort() }]);
+  const ttl = url === "/api/admin/accounts" ? 15_000 : url === "/api/config" || url === "/api/symbology" ? 30_000 : 0;
+  return reads.read(key, () => sendRequest<T>(url, init), ttl);
+}
+
+async function sendRequest<T>(url: string, init: RequestInit): Promise<T> {
   const change = (init.method ?? "GET").toUpperCase() !== "GET";
-  if (change) init = { ...init, headers: { "x-mana-vault-client": CLIENT_ID, ...(undoing ? { "x-mana-vault-undo": undoing } : {}), ...(init.headers as Record<string, string> | undefined) } };
-  if (isApp()) return withServerPictures(await appRequest<T>(url, init));
+  if (change) init = { ...init, headers: { "x-mana-vault-client": CLIENT_ID, ...(undoing ? { "x-mana-vault-undo": undoing } : {}), ...Object.fromEntries(new Headers(init.headers)) } };
+  if (isApp()) {
+    try {
+      return withServerPictures(await appRequest<T>(url, init));
+    } catch (reason) {
+      if (reason instanceof SignedOutError) invalidateRequests();
+      throw reason;
+    }
+  }
   const method = (init.method ?? "GET").toUpperCase();
   const response = await fetch(url, {
     ...init,
@@ -54,10 +83,11 @@ export async function request<T>(url: string, init: RequestInit = {}): Promise<T
     headers: {
       ...(method !== "GET" ? { "x-mana-vault": "1" } : {}),
       ...(init.body !== undefined ? { "content-type": "application/json" } : {}),
-      ...(init.headers as Record<string, string> | undefined),
+      ...Object.fromEntries(new Headers(init.headers)),
     },
   });
   if (response.status === 401 && !url.startsWith("/api/password")) {
+    invalidateRequests();
     window.location.href = "/login";
     throw new SignedOutError("You are signed out.");
   }
@@ -75,6 +105,7 @@ export async function fetchFile(url: string): Promise<Response> {
   if (isApp()) return appFetch(url, {}, 120_000);
   const response = await fetch(url, { credentials: "same-origin" });
   if (response.status === 401) {
+    invalidateRequests();
     window.location.href = "/login";
     throw new SignedOutError("You are signed out.");
   }
@@ -83,6 +114,15 @@ export async function fetchFile(url: string): Promise<Response> {
 
 /** Sends a file (a receipt) as the body of a request and reads the JSON answer. Reading a receipt can take a while. */
 export async function sendFile<T>(url: string, method: "POST" | "PUT", file: Blob, name = ""): Promise<T> {
+  invalidateRequests();
+  try {
+    return await uploadFile<T>(url, method, file, name);
+  } finally {
+    invalidateRequests();
+  }
+}
+
+async function uploadFile<T>(url: string, method: "POST" | "PUT", file: Blob, name: string): Promise<T> {
   const init: RequestInit = { method, body: file, headers: { "content-type": file.type || "application/octet-stream", ...(name ? { "x-file-name": name } : {}) } };
   const response = isApp() ? await appFetch(url, init, 180_000)
     : await fetch(url, { ...init, credentials: "same-origin", headers: { ...(init.headers as Record<string, string>), "x-mana-vault": "1" } });
