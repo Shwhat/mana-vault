@@ -243,6 +243,9 @@ export type ImportReport = {
 export type CatalogStatus = {
   printingCount: number;
   updatedAt: string | null;
+  tags?: { art: number; oracle: number };
+  languages?: Array<{ lang: string; count: number }>;
+  priceHistoryDays?: number;
   /** Cards the last update left out because their record failed a check (up to 50 names). */
   skipped?: { count: number; names: string[] };
   /** Scryfall's printing changes applied by the last update (0.15.0). */

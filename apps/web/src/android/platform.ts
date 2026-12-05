@@ -76,8 +76,10 @@ export async function loadSettings(): Promise<AppSettings> {
 }
 
 export async function saveSettings(change: Partial<AppSettings>): Promise<void> {
-  settings = { ...settings, ...change };
-  await native().setSettings(change);
+  const changed = Object.fromEntries(Object.entries(change).filter(([key, value]) => settings[key as keyof AppSettings] !== value)) as Partial<AppSettings>;
+  if (!Object.keys(changed).length) return;
+  await native().setSettings(changed);
+  settings = { ...settings, ...changed };
 }
 
 export async function clearSettings(): Promise<void> {

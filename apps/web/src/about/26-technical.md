@@ -24,6 +24,14 @@
 | Notes | Pages stored as markdown in the database with their versions (note_versions) and pictures (note_files). Saves carry the version they started from; an older one is answered with the newer text so the page can ask which to keep. Picture addresses are long random codes served without sign-in |
 | Sync | Changes made offline are sent in order to /api/sync with a unique id each; the server applies each once and keeps the ids for 30 days. /api/sync/state reports a revision that changes with every change, and new offers |
 
+## Request efficiency
+
+Concurrent identical JSON GETs share one in-flight request within a page. Cancellable searches keep independent transports, and Physical Library reads always recheck access without response caching. Administrative accounts have a 15-second page-local cache; configuration and symbology have 30-second caches. Other JSON data is not retained after its request completes.
+
+Mutations invalidate shared reads before and after the request, including uploads and failed mutations. Live changes, Android sync and foreground return also invalidate reads. Android cache keys include the server and device session. Errors are not cached, and a pre-invalidation request cannot repopulate the cache. This is separate from Android's existing offline copy; server authentication and authorization remain authoritative.
+
+Polling waits for completion before scheduling the next request and pauses on hidden pages. The live stream reconnects on return and reloads data that may have changed. Account preferences are compared before saving and serialized; Notes failures do not create automatic write loops. See the repository's `docs/API-REQUEST-EFFICIENCY-AUDIT.md` for measured request counts and audit coverage.
+
 ## Installation
 
 ManaWorks Vault runs as one Docker container from the repository's docker-compose.yml. The full steps, for Dockhand and for the command line, are in the repository README. In short:

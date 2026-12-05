@@ -4,6 +4,8 @@
 
 Preferences are saved for your account on the server and follow you to every browser and device. Theme, card layout, list groupings, sorts, Show every printing, scanner settings, the proxy sheet and saved workspaces also change at once on the other pages and devices open for your account; where each device is working (the open collection or deck and where new cards go) stays its own until it is reloaded. The scanned list is kept on each device (see [Scanning cards](/about/scanning-cards)).
 
+Choosing an unchanged value does not write preferences. Quick changes are combined into one save, and writes are sent in order so an older request cannot overwrite a newer change. Main price source is saved once before reloading prices. A failed save is reported and retained for a later retry, not retried in a tight loop.
+
 | Setting | Choices | Default | Where to change it |
 |---|---|---|---|
 | Theme | Light, Dark, System | Light | View menu, phone Menu |

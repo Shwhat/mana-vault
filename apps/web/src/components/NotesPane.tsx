@@ -85,7 +85,7 @@ export function clashDialog(mine: { title: string; body: string }, theirs: Confl
 }
 
 /** Settles a clash: keep mine (saved over theirs), keep theirs, or keep both (mine becomes a new page beside it). */
-export async function settleClash(store: Store, pageId: string, mine: { title: string; body: string }, theirs: Conflict, answer: "mine" | "theirs" | "both"): Promise<PageDetail | null> {
+export async function settleClash(store: Pick<Store, "flash">, pageId: string, mine: { title: string; body: string }, theirs: Conflict, answer: "mine" | "theirs" | "both"): Promise<PageDetail | null> {
   if (answer === "mine") {
     await savePage(pageId, { title: mine.title, body: mine.body, baseVersion: theirs.version, force: true });
     store.flash("Your text was kept");
@@ -100,11 +100,12 @@ export async function settleClash(store: Store, pageId: string, mine: { title: s
 
 function HistoryView({ page, close, restored }: { page: PageDetail; close: () => void; restored: (page: PageDetail) => void }) {
   const store = useApp();
+  const { fail } = store;
   const [versions, setVersions] = useState<Version[] | null>(null);
   const [shown, setShown] = useState<number | null>(null);
   useEffect(() => {
-    pageVersions(page.id).then((list) => { setVersions(list); setShown(list[0]?.id ?? null); }).catch((reason) => { store.fail(reason, "Could not load the versions."); setVersions([]); });
-  }, [page.id, store]);
+    pageVersions(page.id).then((list) => { setVersions(list); setShown(list[0]?.id ?? null); }).catch((reason) => { fail(reason, "Could not load the versions."); setVersions([]); });
+  }, [page.id, fail]);
   const version = versions?.find((item) => item.id === shown) ?? null;
   return (
     <div className="nhistory">
@@ -599,6 +600,7 @@ const when = (at: string) => new Date(`${at.replace(" ", "T")}${/Z$|[+-]\d\d:\d\
 
 function PageView({ id, open, onGone }: { id: string; open: (id: string) => void; onGone: () => void }) {
   const store = useApp();
+  const { flash, fail } = store;
   const phone = usePhone();
   const [page, setPage] = useState<PageDetail | null>(null);
   const [failed, setFailed] = useState<string | null>(null);
@@ -636,6 +638,7 @@ function PageView({ id, open, onGone }: { id: string; open: (id: string) => void
     if (!change || !shown) return;
     pending.current = null;
     setStatus("saving");
+    let completed = false;
     saving.current = (async () => {
       try {
         const result = await savePage(id, { ...change, baseVersion: base.current });
@@ -654,7 +657,7 @@ function PageView({ id, open, onGone }: { id: string; open: (id: string) => void
             setStatus("error");
             return;
           }
-          const next = await settleClash(store, id, mine, result.conflict, answer);
+          const next = await settleClash({ flash }, id, mine, result.conflict, answer);
           if (next) {
             setPage(next);
             setTitle(next.title);
@@ -662,17 +665,18 @@ function PageView({ id, open, onGone }: { id: string; open: (id: string) => void
           }
           setStatus("saved");
         }
+        completed = true;
       } catch (reason) {
         pending.current = { ...change, ...pending.current };
         setStatus("error");
-        store.fail(reason, "Could not save the page.");
+        fail(reason, "Could not save the page.");
       } finally {
         saving.current = null;
       }
     })();
     await saving.current;
-    if (pending.current) void flush();
-  }, [id, store]);
+    if (completed && pending.current) void flush();
+  }, [id, flash, fail]);
 
   const change = useCallback((next: { title?: string; body?: string }) => {
     pending.current = { ...pending.current, ...next };
@@ -714,13 +718,13 @@ function PageView({ id, open, onGone }: { id: string; open: (id: string) => void
       if (detail.pageId !== id) return;
       void clashDialog(detail.mine, detail.theirs).then(async (answer) => {
         if (!answer) return;
-        const next = await settleClash(store, id, detail.mine, detail.theirs, answer);
+        const next = await settleClash({ flash }, id, detail.mine, detail.theirs, answer);
         if (next) { setPage(next); setTitle(next.title); base.current = next.version; }
       });
     };
     window.addEventListener(NOTE_CLASH, clash);
     return () => window.removeEventListener(NOTE_CLASH, clash);
-  }, [id, store]);
+  }, [id, flash]);
 
   const meta = useNotesTree()?.pages.find((item) => item.id === id) ?? null;
   if (failed) return <div className="npage"><div className="empty"><b>{failed}</b></div></div>;
@@ -805,13 +809,14 @@ export function NotesPane({ scope, view }: { scope: NotesScope; view: string }) 
   const [openId, setOpenId] = useKept<string | null>(key, null);
   const [showTree, setShowTree] = useKept<boolean>(`${key}:tree`, !scope);
   const tree = useNotesTree();
+  const { fail } = store;
   useEffect(() => {
     if (!scope || openId) return;
     let live = true;
     openItemNotes(scope.kind, scope.itemId).then((top) => { if (live) setOpenId(top.id); })
-      .catch((reason) => store.fail(reason, "Could not open the notes."));
+      .catch((reason) => fail(reason, "Could not open the notes."));
     return () => { live = false; };
-  }, [scope?.kind, scope?.itemId, openId, setOpenId, store]);
+  }, [scope?.kind, scope?.itemId, openId, setOpenId, fail]);
   // a page that was deleted or moved away is closed
   const known = openId && tree?.pages.some((page) => page.id === openId);
   const selected = tree?.pages.find((page) => page.id === openId);

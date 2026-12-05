@@ -56,7 +56,7 @@ The app always uses the phone layout described in [Screen layout](/about/screen-
 
 The phone keeps a copy of your library: every collection and deck you own or share, with their cards, set completion, the Inbox, the trade list and your preferences, plus the card list (every printing's name, set, collector number, type, mana cost, rules text, power and toughness, rarity, colors, finishes and image address) and every card's rulings.
 
-The app goes **Offline** only when the server cannot be reached: when a request fails, a quick check of the server follows, and only when that also fails does the app go offline. A slow answer or another error keeps it online. While offline, the app checks again every 10 seconds, and whenever it is used.
+The app goes **Offline** only when the server cannot be reached: when a request fails, a quick check of the server follows, and only when that also fails does the app go offline. A slow answer or another error keeps it online. While offline, the visible app checks again every 10 seconds, and whenever it is used.
 
 | Works offline | Needs a connection |
 |---|---|
@@ -93,11 +93,13 @@ Every change made offline waits on the phone in order. Changes are sent:
 
 - when the connection returns,
 - when the app opens,
-- every minute while the app is open,
+- every minute while the app is visible,
 - in the background, as soon as the phone is online again, even when the app is closed (Android runs it when a connection is available),
 - when you tap the sync button in the top bar, or choose **Sync now** (Menu, Account).
 
 After sending, the phone downloads the lists of collections and decks, then only the collections and decks that changed on the server since the last sync, a newer card list when the server's card database was updated or a custom card changed, and newer rulings.
+
+WebView polling and live streams pause when the app is in the background, then refresh when it becomes visible. Foreground sync timers and listeners are removed on sign-out. Android's native queued-change worker and optional 15-minute Inbox notifications still run independently in the background. Phone notification preferences are written only when their values change.
 
 How the server applies offline changes:
 

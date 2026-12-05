@@ -9,7 +9,8 @@ import { askWishlists, type WishAsk } from "./components/WishlistAsk";
 import { useTradeState } from "./trade-state";
 import { useProxyState } from "./proxy-state";
 import { isApp } from "./android/platform";
-import { applyTheme, type Prefs, savePrefs } from "./prefs";
+import { applyTheme, type Prefs, samePrefs, savePrefs } from "./prefs";
+import { startPolling } from "./polling";
 import { forcePasswordChange } from "./views/AdminView";
 import {
   type BackupSummary, type Candidate, type Card, type CardDetail, type CatalogStatus, type Collection, type CollectionEntry, type CollectionTab,
@@ -51,6 +52,8 @@ export function useStoreState(user: User, initialPrefs: Prefs) {
   });
   const [lastView, setLastView] = useState<Exclude<View, "about">>("cards");
   const [adminTab, setAdminTab] = useState("accounts");
+  const adminPage = useRef<string | null>(null);
+  adminPage.current = view === "admin" ? adminTab : null;
   const [adminReturn, setAdminReturn] = useState<View>("cards");
   const [aboutSlug, setAboutSlug] = useState(() => window.location.pathname.replace(/^\/about\/?/, ""));
   // each view keeps its own filters: card search, the open collection, the deck, the deck's Add tab and the two trade searches
@@ -107,6 +110,7 @@ export function useStoreState(user: User, initialPrefs: Prefs) {
   const setPrefs = useCallback((change: Partial<Prefs> | ((current: Prefs) => Partial<Prefs>)) => {
     setPrefsState((current) => {
       const delta = typeof change === "function" ? change(current) : change;
+      if (Object.entries(delta).every(([key, value]) => samePrefs(current[key as keyof Prefs], value))) return current;
       const next = { ...current, ...delta };
       savePrefs(next, "lastDeckId" in delta || "openCollection" in delta || "targetCollection" in delta || "addTo" in delta || "recent" in delta);
       return next;
@@ -118,6 +122,10 @@ export function useStoreState(user: User, initialPrefs: Prefs) {
   // ---------- server: its name, first-run setup and picture downloads ----------
   const [serverName, setServerName] = useState("");
   const [pictureProgress, setPictureProgress] = useState<{ done: number; total: number; paused: boolean } | null>(null);
+  const adoptPictureProgress = useCallback((status: { running: boolean; paused: boolean; done: number; total: number }) => {
+    const next = status.running || (status.paused && status.total > status.done) ? { done: status.done, total: status.total, paused: status.paused } : null;
+    setPictureProgress((current) => samePrefs(current, next) ? current : next);
+  }, []);
   useEffect(() => {
     void request<{ serverName?: string }>("/api/config").then((config) => setServerName(config.serverName ?? "")).catch(() => undefined);
   }, []);
@@ -138,16 +146,15 @@ export function useStoreState(user: User, initialPrefs: Prefs) {
     }).catch(() => undefined);
     let stopped = false;
     const poll = () => {
-      void request<{ status: { running: boolean; paused: boolean; done: number; total: number } }>("/api/admin/pictures").then((summary) => {
+      if (adminPage.current === "pictures") return Promise.resolve();
+      return request<{ status: { running: boolean; paused: boolean; done: number; total: number } }>("/api/admin/pictures").then((summary) => {
         if (stopped) return;
-        const status = summary.status;
-        setPictureProgress(status.running || (status.paused && status.total > status.done) ? { done: status.done, total: status.total, paused: status.paused } : null);
-      }).catch(() => undefined);
+        adoptPictureProgress(summary.status);
+      }).catch((reason) => console.error("Could not refresh picture progress", reason));
     };
-    poll();
-    const timer = window.setInterval(poll, 15000);
-    return () => { stopped = true; window.clearInterval(timer); };
-  }, [user.admin, user.mustChange]);
+    const polling = startPolling(poll, 15000);
+    return () => { stopped = true; polling.stop(); };
+  }, [user.admin, user.mustChange, adoptPictureProgress]);
 
   const setLayout = useCallback((layout: Layout) => setPrefs({ layout }), [setPrefs]);
   const showPanel = useCallback((panel: PanelId) => setPrefs((current) => ({ layout: openPanel(current.layout, panel) })), [setPrefs]);
@@ -447,16 +454,9 @@ export function useStoreState(user: User, initialPrefs: Prefs) {
   // ---------- card database status ----------
   useEffect(() => {
     let active = true;
-    let timer: number | undefined;
-    let pending = false;
-    let again = false;
+    let delay = 60_000;
     const refresh = async () => {
-      if (pending) {
-        again = true;
-        return;
-      }
-      pending = true;
-      let delay = 60_000;
+      delay = 60_000;
       try {
         const status = await request<CatalogStatus>("/api/catalog/status");
         if (!active) return;
@@ -473,31 +473,20 @@ export function useStoreState(user: User, initialPrefs: Prefs) {
         previousUpdate.current = status.update;
         setCatalog(status);
         if (status.update.isUpdating) delay = 2_000;
-      } catch {
-        // the status bar keeps its last known value
-      } finally {
-        pending = false;
-        if (active) {
-          if (again) {
-            again = false;
-            delay = 0;
-          }
-          timer = window.setTimeout(() => { void refresh(); }, delay);
-        }
+      } catch (reason) {
+        console.error("Could not refresh card database status", reason);
       }
     };
-    catalogPoll.current = () => {
-      if (timer !== undefined) window.clearTimeout(timer);
-      if (pending) again = true;
-      else void refresh();
-    };
-    void refresh();
+    const polling = startPolling(refresh, () => adminPage.current === "catalog" || adminPage.current === "setup" ? Math.min(delay, 4000) : delay);
+    catalogPoll.current = polling.refresh;
     return () => {
       active = false;
-      if (timer !== undefined) window.clearTimeout(timer);
+      polling.stop();
       catalogPoll.current = null;
     };
   }, [flash]);
+
+  const refreshCatalogStatus = useCallback(() => catalogPoll.current?.(), []);
 
   const updateCatalog = useCallback(async () => {
     setCatalogRequestPending(true);
@@ -1260,7 +1249,7 @@ export function useStoreState(user: User, initialPrefs: Prefs) {
 
   return {
     user, prefs, setPrefs, adoptPrefs, setLayout, showPanel, focusPanel,
-    view, setView, lastView, aboutSlug, openAbout, closeAbout, adminTab, setAdminTab, openAdmin, closeAdmin, serverName, pictureProgress,
+    view, setView, lastView, aboutSlug, openAbout, closeAbout, adminTab, setAdminTab, openAdmin, closeAdmin, serverName, pictureProgress, adoptPictureProgress,
     filters, setFilters, filtersActive, cards, loading, searchError, searchInput, search,
     ownedHooks, filterSets, filterScope, scopeFilters, setScopeFilters, clearFilters, tradeSide, setTradeSide,
     collection, visibleCollection, collectionFilter, setCollectionFilter, reloadCollection, facets, setFacet, binderPage, setBinderPage,
@@ -1272,7 +1261,7 @@ export function useStoreState(user: User, initialPrefs: Prefs) {
     decks, deck, openDeck, reloadDecks, createDeck, setDeckTags, updateDeckInfo, quickAdd, replaceDeckText, changeDeckPrinting, addPrintedAsProxies, addDeckToCollection, markRecent, leaveAbout,
     phone, layout, setCollectionLayout, searchLayout, setSearchLayout, allCollections: prefs.openCollection === ALL_COLLECTIONS,
     selection, select, cardDetail, selectedCard, moveSelection,
-    catalog, catalogRequestPending, updateCatalog,
+    catalog, catalogRequestPending, updateCatalog, refreshCatalogStatus,
     review, setReview,
     flashMsg, flash, fail,
     undoStack, redoStack, undo, redo, pushUndo,

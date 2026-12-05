@@ -17,7 +17,7 @@ import { addDeckToCollectionDialog } from "./components/ItemMenus";
 import { preconCollectionDialog, preconDeckDialog } from "./components/Precons";
 import { barcodeDialog, virtualPacksDialog } from "./components/PurchaseDialogs";
 import { refreshCardSearches } from "./card-search";
-import type { Prefs } from "./prefs";
+import { type Prefs, savePrefsNow } from "./prefs";
 import { editTextDialog, formatDialog, tagsDialog } from "./components/DeckDialogs";
 import { entryKey } from "./library-state";
 import { exportDialog, importPages, newPageDialog, newPageFromWeb, openWikiPage, templatesDialog } from "./components/NotesPane";
@@ -143,9 +143,10 @@ export function useActions(store: Store): Record<string, Action> {
         label: "Main price source...", short: "Price source", icon: prefs.currency,
         run: () => dialog("Main price source", [["source", "Main price source", prefs.mainPriceSource, "select", PRICE_SOURCES]], async (values) => {
           const source = String(values.source) as Prefs["mainPriceSource"];
+          if (source === prefs.mainPriceSource) return;
           // saved at once, so the prices loaded next come from the new source
-          await request("/api/prefs", { method: "PUT", body: JSON.stringify({ ...prefs, mainPriceSource: source }) });
-          store.setPrefs({ mainPriceSource: source });
+          await savePrefsNow({ ...prefs, mainPriceSource: source });
+          store.adoptPrefs({ mainPriceSource: source });
           await store.refreshAfterChange();
           refreshCardSearches();
           store.flash(`Prices now come from ${PRICE_SOURCES.find(([id]) => id === source)?.[1] ?? source}`);

@@ -4,6 +4,8 @@ import { request } from "../api";
 import { choiceDialog, closeDialog, confirmDialog, customDialog, dialog } from "../components/Dialog";
 import { Picker } from "../components/Picker";
 import { useApp } from "../store";
+import { usePolling } from "../polling";
+import type { CatalogStatus } from "../types";
 
 const SIZES = ["small", "normal", "large", "png", "art_crop", "border_crop"] as const;
 type Size = (typeof SIZES)[number];
@@ -34,11 +36,6 @@ type Overview = {
 type Account = {
   id: number; name: string; createdAt: string; lastSignInAt: string | null; admin: boolean; disabled: boolean; mustChange: boolean;
   devices: number; collections: number; decks: number; cards: number; you: boolean;
-};
-type Catalog = {
-  printingCount: number; updatedAt: string | null; skipped: { count: number; names: string[] };
-  update: { isUpdating: boolean; lastError: string | null; lastAttemptAt: string | null };
-  tags?: { art: number; oracle: number }; languages?: Array<{ lang: string; count: number }>; priceHistoryDays?: number;
 };
 
 const TABS = [
@@ -175,15 +172,10 @@ export function AdminView() {
 
 type TabProps = { overview: Overview; save: (changes: Partial<Settings>, message?: string) => Promise<void>; reload?: () => Promise<void> };
 
-function useCatalog(): [Catalog | null, () => void] {
-  const [catalog, setCatalog] = useState<Catalog | null>(null);
-  const load = useCallback(() => { void request<Catalog>("/api/catalog/status").then(setCatalog).catch(() => setCatalog(null)); }, []);
-  useEffect(() => {
-    load();
-    const timer = window.setInterval(load, 4000);
-    return () => window.clearInterval(timer);
-  }, [load]);
-  return [catalog, load];
+function useCatalog(): [CatalogStatus | null, () => void] {
+  const { catalog, refreshCatalogStatus } = useApp();
+  useEffect(refreshCatalogStatus, [refreshCatalogStatus]);
+  return [catalog, refreshCatalogStatus];
 }
 
 function SizeChecks({ summary, chosen, onChange }: { summary: PictureSummary; chosen: Size[]; onChange: (sizes: Size[]) => void }) {
@@ -277,9 +269,10 @@ function SetupTab({ overview, save, reload }: TabProps) {
 
 function AccountsTab() {
   const store = useApp();
+  const { fail } = store;
   const [accounts, setAccounts] = useState<Account[] | null>(null);
-  const load = useCallback(() => { void request<Account[]>("/api/admin/accounts").then(setAccounts).catch((reason) => store.fail(reason, "Could not load the accounts.")); }, [store]);
-  useEffect(load, [load]);
+  const load = useCallback(() => request<Account[]>("/api/admin/accounts").then(setAccounts).catch((reason) => fail(reason, "Could not load the accounts.")), [fail]);
+  usePolling(load, 60_000);
   const act = async (run: () => Promise<unknown>, message: string) => {
     try {
       await run();
@@ -435,14 +428,10 @@ function MtgjsonParts() {
   const store = useApp();
   const [status, setStatus] = useState<MtgjsonStatus | null>(null);
   const [size, setSize] = useState<number | null | undefined>(undefined);
-  const load = useCallback(() => { void request<MtgjsonStatus>("/api/admin/mtgjson").then(setStatus).catch(() => setStatus(null)); }, []);
+  const load = useCallback(() => request<MtgjsonStatus>("/api/admin/mtgjson").then(setStatus).catch((reason) => console.error("Could not refresh MTGJSON status", reason)), []);
   useEffect(() => { load(); }, [load]);
   // while an update runs, the parts are read again every few seconds
-  useEffect(() => {
-    if (!status?.running) return;
-    const timer = window.setInterval(load, 4000);
-    return () => window.clearInterval(timer);
-  }, [status?.running, load]);
+  usePolling(load, 4000, !!status?.running, false);
   useEffect(() => {
     if (status?.history !== "ask" || size !== undefined) return;
     void request<{ bytes: number | null }>("/api/admin/mtgjson/history-size").then((value) => setSize(value.bytes)).catch(() => setSize(null));
@@ -560,7 +549,7 @@ function CatalogTab({ overview, save }: TabProps) {
           <tr><th>Printings</th><td>{catalog.printingCount.toLocaleString()}</td></tr>
           <tr><th>Last update</th><td>{when(catalog.updatedAt)}{catalog.update.isUpdating ? ", updating now" : ""}</td></tr>
           {catalog.update.lastError && <tr><th>Last error</th><td className="err">{catalog.update.lastError}</td></tr>}
-          <tr><th>Skipped cards</th><td>{catalog.skipped.count ? `${catalog.skipped.count}: ${catalog.skipped.names.join(", ")}` : "None"}</td></tr>
+          <tr><th>Skipped cards</th><td>{catalog.skipped?.count ? `${catalog.skipped.count}: ${catalog.skipped.names.join(", ")}` : "None"}</td></tr>
           <tr><th>Art tags</th><td>{(catalog.tags?.art ?? 0).toLocaleString()}</td></tr>
           <tr><th>Role tags</th><td>{(catalog.tags?.oracle ?? 0).toLocaleString()}</td></tr>
           <tr><th>Languages</th><td>{(catalog.languages ?? []).map((item) => `${LANGUAGE_NAMES[item.lang] ?? item.lang} ${item.count.toLocaleString()}`).join(", ")}</td></tr>
@@ -584,12 +573,11 @@ function CatalogTab({ overview, save }: TabProps) {
 
 function PicturesTab({ overview, save, reload }: TabProps) {
   const store = useApp();
+  const { adoptPictureProgress } = store;
   const [summary, setSummary] = useState(overview.pictures);
   useEffect(() => setSummary(overview.pictures), [overview.pictures]);
-  useEffect(() => {
-    const timer = window.setInterval(() => { void request<PictureSummary>("/api/admin/pictures").then(setSummary).catch(() => undefined); }, 3000);
-    return () => window.clearInterval(timer);
-  }, []);
+  useEffect(() => adoptPictureProgress(summary.status), [summary.status, adoptPictureProgress]);
+  usePolling(() => request<PictureSummary>("/api/admin/pictures").then(setSummary).catch((reason) => store.fail(reason, "Could not refresh pictures.")), 3000, true, false);
   const call = async (url: string, method: string, message: string, body?: unknown) => {
     try {
       setSummary(await request<PictureSummary>(url, { method, ...(body ? { body: JSON.stringify(body) } : {}) }));

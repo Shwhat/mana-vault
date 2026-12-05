@@ -2,7 +2,7 @@
 import { NOTES_CHANGED } from "./notes-state";
 import { PHYSICAL_LIBRARY_CHANGED } from "./physical-library";
 import { useEffect, useRef } from "react";
-import { CLIENT_ID } from "./api";
+import { CLIENT_ID, invalidateRequests } from "./api";
 import { apiUrl, appSettings, isApp, saveSettings } from "./android/platform";
 import { loadPrefs, prefsPending, type Prefs } from "./prefs";
 import { currentOpening, nextPack, type Opening, reloadOpening, setActiveOpening } from "./purchase-state";
@@ -60,6 +60,7 @@ export function useLiveUpdates(store: Store) {
       : `/api/events?client=${CLIENT_ID}`;
 
     const apply = (event: ChangeEvent) => {
+      invalidateRequests();
       const current = live.current;
       const areas = new Set(event.areas);
       if (areas.has("library") || areas.has("decks") || areas.has("purchases") || areas.has("trades") || areas.has("inbox")) {
@@ -86,12 +87,12 @@ export function useLiveUpdates(store: Store) {
         void loadPrefs().then((saved) => {
           if (prefsPending()) return;
           live.current.adoptPrefs(Object.fromEntries(SHARED_PREFS.map((key) => [key, saved[key]])) as Partial<Prefs>);
-        });
+        }).catch((reason) => live.current.fail(reason, "Could not refresh preferences."));
       }
     };
 
     const connect = () => {
-      if (stopped || (isApp() && !appSettings().token)) return;
+      if (stopped || document.visibilityState !== "visible" || (isApp() && !appSettings().token)) return;
       source = new EventSource(address(), { withCredentials: !isApp() });
       source.addEventListener("hello", (message) => {
         const hello = JSON.parse((message as MessageEvent<string>).data) as { opening: Opening | null };
@@ -119,9 +120,14 @@ export function useLiveUpdates(store: Store) {
     connect();
     // the app opened again from the background: the stream may have been stopped while it was away
     const visible = () => {
-      if (document.visibilityState !== "visible" || !source || source.readyState !== EventSource.CLOSED) return;
       window.clearTimeout(retry);
-      connect();
+      if (document.visibilityState !== "visible") {
+        source?.close();
+        source = null;
+      } else if (!source || source.readyState === EventSource.CLOSED) {
+        invalidateRequests();
+        connect();
+      }
     };
     document.addEventListener("visibilitychange", visible);
     return () => {

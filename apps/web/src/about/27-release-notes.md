@@ -7,6 +7,15 @@
 
 The installed version is shown at the top of the in-app guide.
 
+## 0.61.2 (2026-12-05): API request efficiency
+
+- Load administrative accounts only on the Accounts page, without repeating reads for unrelated app state changes. Reuse recent page-local reads and refresh after modifications and when returning from the background.
+- Share concurrent JSON reads without sharing cancellation between searches. Keep private Physical Library reads connection-only and independently authorized. Invalidate reads on modifications, live changes, sync and foreground return.
+- Pause browser/WebView polling and live streams while hidden, then refresh on return. Share Administration catalog and picture progress with the status bar, avoid overlapping requests, and retain Play polling delays through state updates.
+- Save account and phone preferences only when values change, serialize account writes, and remove the extra price-source save. Reuse the printing list fetched when adding a card.
+- Keep Notes open across unrelated state updates and stop automatic failed-save loops. Clean up foreground sync and late native event-listener registrations.
+- Regression measurements: seven Accounts GETs became one for six unrelated state changes; two unchanged-preference PUTs became zero; eleven hidden-page polls over two simulated minutes became zero.
+
 ## 0.61.1 (2026-12-04): Handoff guidance
 
 - Refer to the shared Agents guidance instead of repeating or contradicting it in the repository handoff. Retain Vault-specific release requirements.

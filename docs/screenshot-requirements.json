@@ -38,6 +38,10 @@
     "0.61.1": {
       "reason": "Handoff guidance maintenance does not change application screens.",
       "screenshots": []
+    },
+    "0.61.2": {
+      "reason": "API caching, request triggers, polling lifecycle and change-only saves preserve existing screen layouts. No new screenshot state is required.",
+      "screenshots": []
     }
   },
   "items": [

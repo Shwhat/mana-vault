@@ -1,5 +1,6 @@
 // ---------- library state: collections, row picking, bulk edits, decks admin and offers ----------
 import { packNote } from "./purchase-state";
+import { usePolling } from "./polling";
 import { useCallback, useEffect, useRef, useState, type MutableRefObject } from "react";
 import { csvCell, downloadText, request, slugify } from "./api";
 import { choiceDialog, confirmDialog } from "./components/Dialog";
@@ -508,16 +509,12 @@ export function useLibraryState(deps: LibraryDeps) {
   const reloadOffers = useCallback(async () => {
     try {
       setOffers(await request<{ inbox: Offer[]; sent: Offer[] }>("/api/shares"));
-    } catch {
-      // the inbox count keeps its last value
+    } catch (reason) {
+      console.error("Could not refresh the inbox", reason);
     }
   }, []);
 
-  useEffect(() => {
-    void reloadOffers();
-    const timer = window.setInterval(() => { void reloadOffers(); }, 60_000);
-    return () => window.clearInterval(timer);
-  }, [reloadOffers]);
+  usePolling(reloadOffers, 60_000);
 
   const loadUsers = useCallback(async () => {
     const list = await request<Person[]>("/api/users");

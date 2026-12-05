@@ -16,6 +16,8 @@ After a reload, open Play and choose **Resume engine game** for a game belonging
 
 If the engine reports that the session was signed in elsewhere, automatic recovery stops rather than taking over the other session. Known interrupted games also stop recovery and clear the old private view. **Return to Play setup** stops this view's polling but does not concede or terminate an active game; it can still be resumed while the server retains it.
 
+Manual table and Engine AI polling pauses while this browser tab or app is hidden. Returning refreshes the table or resynchronizes engine state. Successful engine reads wait at least 600 milliseconds before the next automatic read, even when events change the displayed state; manual tables wait 1.2 seconds. Requests and backoff can make these intervals longer.
+
 Active engine sessions and restore tokens are memory-only. After an application server restart, games tracked since version 0.61.0 appear as **Interrupted engine game** notices for their own account, not as restored games or wins/losses. Notices survive sign-out; **Dismiss interruption notice** removes that notice only. No restore token or private game state is persisted for this feature. Engine-process restart recovery and production deployment remain unverified.
 
 Expand a player's Graveyard or Exile to inspect cards when the engine provides that zone. A card has a Choose button only when the current engine prompt offers it. Engine target prompts can name cards in those zones. Cards with a hidden face-down identity are labeled **Face-down card**. Other engine-provided exile areas are not yet displayed here.

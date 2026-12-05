@@ -41,6 +41,8 @@ export function useCardSearch(filters: Filters, enabled: boolean, options: { gro
   const group = !!options.group;
   const currency = options.currency ?? "usd";
   const sort = options.sort ?? "best";
+  const reloading = useRef(false);
+  const reloadAgain = useRef(false);
   // the search last completed: coming back to a view whose search did not change keeps its results (0.18.0)
   const state = useRef({ cards, total, loading, filters, group, currency, sort, generation: 0, done: "" });
   state.current = { ...state.current, cards, total, loading, filters, group, currency, sort };
@@ -99,6 +101,8 @@ export function useCardSearch(filters: Filters, enabled: boolean, options: { gro
   const reload = useCallback(() => {
     const current = state.current;
     if (current.loading || !current.cards.length) return;
+    if (reloading.current) { reloadAgain.current = true; return; }
+    reloading.current = true;
     const generation = current.generation;
     const count = Math.min(current.cards.length, 600);
     void (async () => {
@@ -113,7 +117,14 @@ export function useCardSearch(filters: Filters, enabled: boolean, options: { gro
       const fresh = new Map(found.map((card) => [card.id, card]));
       setCards((list) => list.map((card) => fresh.get(card.id) ?? card));
       setTotal(total);
-    })().catch(() => undefined);
+    })().catch((reason) => setError(reason instanceof Error ? reason.message : "Could not refresh search results."))
+      .finally(() => {
+        reloading.current = false;
+        if (reloadAgain.current) {
+          reloadAgain.current = false;
+          reload();
+        }
+      });
   }, []);
   useEffect(() => {
     openSearches.add(refresh);

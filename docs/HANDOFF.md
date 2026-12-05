@@ -1,5 +1,14 @@
 # ManaWorks Vault handoff
 
+## 0.61.2 (2026-12-05): API request efficiency
+
+- Fix whole-store effect dependencies in Accounts and Notes, failed Notes save loops, duplicate price preference writes and printing-list fetches, and engine event polling that bypassed its delay. Share catalog/picture request ownership and retain status-bar freshness.
+- Add page-local in-flight JSON deduplication and bounded reference caching. Invalidate on writes/uploads, live changes, sync and foreground return. Preserve browser/device authentication, errors, independent cancellation, and uncached connection-only Physical Library reads.
+- Pause automatic browser/WebView polling and live streams while hidden. Clean up foreground sync on sign-out and late native listener registrations. Native Android background writes and optional Inbox notifications remain independent.
+- Measured baseline at `d0324ae`: seven Accounts GETs for opening plus six state updates, two unchanged-price preference PUTs, and eleven hidden-page polls over 120 simulated seconds. Corrected measurements are one, zero and zero. See [the audit](API-REQUEST-EFFICIENCY-AUDIT.md) for scope, methodology and limits.
+- Full Chrome-channel `npm run test:all` passed: 447 server, 94 web, six shared-package, three guide and 153 browser tests, including six request-efficiency browser regressions. Four optional server and five real-engine browser tests skipped locally. Screenshot generator tests/check and diff/version checks passed. Authorized branch/PR/merge delivery is pending at this commit; final exact-commit workflow and APK evidence will be recorded on the PR.
+- Authorized screenshot and shared UI guidance read from Agents revision `6f35e15d49b3dc366c3ed89a469915efd22ca2d5`. Existing screenshot coverage is retained; this internal request-lifecycle change needs no new capture. No external handoff mirror was updated.
+
 ## 0.61.1 (2026-12-04): Handoff guidance
 
 - Remove conflicting and duplicated shared instructions in favor of the central Agents guidance. Keep Vault-specific release and validation details here.
