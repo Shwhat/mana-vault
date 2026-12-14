@@ -8,7 +8,7 @@ import { request } from "../api";
 import type { Action } from "../actions";
 import { Icon } from "../icons";
 import { type Store, useApp, zoneLabel } from "../store";
-import { capitalize, type Deck, type Filters, FORMATS, formatName, money, type OwnedIn, SPECIAL_FOILS } from "../types";
+import { capitalize, type Deck, type Filters, FORMATS, formatName, LANGUAGES, money, type OwnedIn, SPECIAL_FOILS } from "../types";
 import { collectionMenu, deckMenu } from "../components/ItemMenus";
 import { choices, Picker } from "../components/Picker";
 import { SCOPE_NAMES, useServerMatch } from "../filters";
@@ -45,6 +45,26 @@ export function FiltersPanel({ actions }: { actions: Record<string, Action> }) {
   return (
     <div className="pbody">
       <div className="fltscope" role="status">Filtering: <b>{SCOPE_NAMES[store.filterScope]}</b></div>
+      <details className="pgrp">
+        <summary>Personal search visibility</summary>
+        <p className="note">Applies to card searches and printing choices, not cards already in your collections or decks.</p>
+        <label><input type="checkbox" checked={store.searchVisibilityBypass} onChange={(event) => store.setSearchVisibilityBypass(event.target.checked)} /> Temporarily show all printings</label>
+        <p className="note">The temporary bypass lasts until you reload or close the app. Your other choices follow your account.</p>
+        <div><label><input type="checkbox" checked={store.prefs.searchVisibility.spoilers}
+          onChange={(event) => store.setPrefs({ searchVisibility: { ...store.prefs.searchVisibility, spoilers: event.target.checked } })} /> Show unreleased printings</label></div>
+        {([["magic", "Magic universe"], ["beyond", "Universes Beyond"], ["unclassified", "Unclassified"]] as const).map(([key, label]) => (
+          <div key={key}><label><input type="checkbox" checked={store.prefs.searchVisibility[key]}
+            onChange={(event) => store.setPrefs({ searchVisibility: { ...store.prefs.searchVisibility, [key]: event.target.checked } })} /> {label}</label></div>
+        ))}
+        <details>
+          <summary>Printing languages</summary>
+          {LANGUAGES.map(([code, label]) => (
+            <div key={code}><label><input type="checkbox" checked={store.prefs.searchVisibility.languages.includes(code)}
+              onChange={(event) => store.setPrefs({ searchVisibility: { ...store.prefs.searchVisibility, languages: event.target.checked
+                ? [...store.prefs.searchVisibility.languages, code] : store.prefs.searchVisibility.languages.filter((lang) => lang !== code) } })} /> {label}</label></div>
+          ))}
+        </details>
+      </details>
       <div className="pgrp">
         <div className="prow"><label htmlFor="flt-syntax-mode">Syntax source</label>
           <Picker id="flt-syntax-mode" label="Syntax source" value={filters.syntaxMode} onChange={(value) => set({ syntaxMode: value === "online" ? "online" : "" })}

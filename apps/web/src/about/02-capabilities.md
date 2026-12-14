@@ -4,10 +4,13 @@ This page lists what ManaWorks Vault does in the current version, followed by wh
 
 ## Available now
 
+- Search the built-in user guide from Help on desktop or phone, with excerpts and links to matching sections. Android can search the bundled guide offline.
+
 ### Card search
 
 - Search the local card database by name, type line and rules text, with one result per card name (the newest regular printing, an N printings badge and owned counts by finish summed over every printing), or one per printing with Show every printing.
 - Narrow results with filter syntax in the search box (type, color, color identity, rules text, set, rarity, mana value, legality, owned, finishes, treatments, special foils, art, role, power, toughness, year, artist, keyword, frame, border, language) and with the Filters panel.
+- Set account-wide personal visibility for printing languages, spoilers and universe categories in card searches and printing choices; a session bypass temporarily shows all printings. Existing collection and deck lists are unaffected.
 - Use Scryfall-style syntax in the search box or the Filters panel, including grouped alternatives, exact names and color comparisons, against the local card database.
 - Search by what the art shows (cat, dog, bird...) with Scryfall's Art Tags and by what a card does (ramp, removal...) with Oracle Tags, kept on the server.
 - Filter by name, card text, creature type, keyword, artist, power, toughness and price ranges, the finishes a printing is made in, foil type, frame, release years and owned or not owned, in card search, collections, decks and trades.
@@ -24,6 +27,7 @@ This page lists what ManaWorks Vault does in the current version, followed by wh
 
 ### Collections
 
+- Track sealed products separately, optionally link purchase lines, separate unopened packs, and confirm actual pulls or adjusted fixed contents into a collection. Backups include sealed inventory; Android needs a connection and completed inventory sync.
 - Keep any number of collections per account, each with a name and description. Every account starts with a Main collection.
 - Add any printing as a regular, foil or etched copy with Enter, a double-click or one add button that names where the card goes (+ name) and opens the printing chooser with the shown printing selected; a card with one printing skips the printing chooser: with one finish it is added at once, with more only the finish is asked.
 - See where cards go: an Adding here mark in the Collections and Decks panels, and ADDING TO in the status bar, which switches between the open deck and the target collection. Cycle the collections with C.
@@ -218,7 +222,7 @@ This page lists what ManaWorks Vault does in the current version, followed by wh
 
 ### 0.23.0 additions
 
-- Web pages into notes: paste from a browser, Import pages... with .html files and saved web pages, and New page from web address..., keeping the main article of whole pages, simplified to what the editor shows, with copies of the pictures and a Source line.
+- Web pages into notes: paste from a browser, Import pages... with .html files and saved web pages, and New page from web address..., keeping the main article of whole pages, simplified to what the editor shows, with copies of the pictures and a Source line. Page creation also works when opening the app over local-network HTTP.
 
 ### 0.22.0 additions
 

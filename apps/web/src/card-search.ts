@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { request } from "./api";
 import { searchParams } from "./filters";
 import type { Card, Currency, Filters, FinishCode, SearchSort } from "./types";
+import type { SearchVisibility } from "../../server/src/search-visibility";
 export { matchRank, plainWords, sortFound } from "./search-sort";
 
 /** A search result: a printing with how many copies the account owns. */
@@ -32,7 +33,7 @@ export function refreshCardSearches() {
 }
 
 /** Searches the card database with the filters while enabled. A new filter starts again at the top. */
-export function useCardSearch(filters: Filters, enabled: boolean, options: { group?: boolean; currency?: Currency; sort?: SearchSort } = {}): CardSearch {
+export function useCardSearch(filters: Filters, enabled: boolean, options: { group?: boolean; currency?: Currency; sort?: SearchSort; visibility?: SearchVisibility } = {}): CardSearch {
   const [cards, setCards] = useState<FoundCard[]>([]);
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(false);
@@ -41,15 +42,16 @@ export function useCardSearch(filters: Filters, enabled: boolean, options: { gro
   const group = !!options.group;
   const currency = options.currency ?? "usd";
   const sort = options.sort ?? "best";
+  const visibility = options.visibility;
   const reloading = useRef(false);
   const reloadAgain = useRef(false);
   // the search last completed: coming back to a view whose search did not change keeps its results (0.18.0)
-  const state = useRef({ cards, total, loading, filters, group, currency, sort, generation: 0, done: "" });
-  state.current = { ...state.current, cards, total, loading, filters, group, currency, sort };
+  const state = useRef({ cards, total, loading, filters, group, currency, sort, visibility, generation: 0, done: "" });
+  state.current = { ...state.current, cards, total, loading, filters, group, currency, sort, visibility };
 
   useEffect(() => {
     if (!enabled) return;
-    const key = JSON.stringify([filters, group, currency, sort, round]);
+    const key = JSON.stringify([filters, group, currency, sort, visibility, round]);
     if (state.current.done === key) return;
     const controller = new AbortController();
     const generation = ++state.current.generation;
@@ -57,7 +59,7 @@ export function useCardSearch(filters: Filters, enabled: boolean, options: { gro
       setLoading(true);
       setError("");
       try {
-        const page = await request<{ total: number; cards: FoundCard[] }>(`/api/cards?${searchParams(filters, 0, SEARCH_PAGE, { group, currency, sort })}`, { signal: controller.signal });
+        const page = await request<{ total: number; cards: FoundCard[] }>(`/api/cards?${searchParams(filters, 0, SEARCH_PAGE, { group, currency, sort, visibility })}`, { signal: controller.signal });
         if (generation !== state.current.generation) return;
         setCards(page.cards);
         setTotal(page.total);
@@ -76,7 +78,7 @@ export function useCardSearch(filters: Filters, enabled: boolean, options: { gro
       window.clearTimeout(timer);
       controller.abort();
     };
-  }, [enabled, filters, round, group, currency, sort]);
+  }, [enabled, filters, round, group, currency, sort, visibility]);
 
   const more = useCallback(() => {
     const current = state.current;
@@ -84,7 +86,7 @@ export function useCardSearch(filters: Filters, enabled: boolean, options: { gro
     const generation = current.generation;
     state.current.loading = true;
     setLoading(true);
-    void request<{ total: number; cards: FoundCard[] }>(`/api/cards?${searchParams(current.filters, current.cards.length, SEARCH_PAGE, { group: current.group, currency: current.currency, sort: current.sort })}`)
+    void request<{ total: number; cards: FoundCard[] }>(`/api/cards?${searchParams(current.filters, current.cards.length, SEARCH_PAGE, { group: current.group, currency: current.currency, sort: current.sort, visibility: current.visibility })}`)
       .then((page) => {
         if (generation !== state.current.generation) return;
         setCards((list) => {
@@ -109,7 +111,7 @@ export function useCardSearch(filters: Filters, enabled: boolean, options: { gro
       const found: FoundCard[] = [];
       let total = current.total;
       for (let offset = 0; offset < count; offset += 100) {
-        const page = await request<{ total: number; cards: FoundCard[] }>(`/api/cards?${searchParams(current.filters, offset, Math.min(100, count - offset), { group: current.group, currency: current.currency, sort: current.sort })}`);
+        const page = await request<{ total: number; cards: FoundCard[] }>(`/api/cards?${searchParams(current.filters, offset, Math.min(100, count - offset), { group: current.group, currency: current.currency, sort: current.sort, visibility: current.visibility })}`);
         found.push(...page.cards);
         total = page.total;
       }

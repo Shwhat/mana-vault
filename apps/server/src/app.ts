@@ -22,6 +22,7 @@ import { CUSTOM_PUBLIC, registerCustomRoutes } from "./custom.js";
 import { EXTRAS_PUBLIC, registerExtrasRoutes } from "./extras.js";
 import { copiesAdded } from "./copy-events.js";
 import { activeOpeningOf, initializePurchases, purchasesFromPrices, registerPurchaseRoutes } from "./purchases.js";
+import { initializeSealedInventory, registerSealedInventoryRoutes } from "./sealed-inventory.js";
 import { type Fetcher, registerProxyRoutes } from "./proxies.js";
 import { deviceUser, handleCrossOrigin, registerMobileRoutes, Revision } from "./mobile.js";
 import { areasOf, CLIENT_HEADER, Events, type OpeningNote, registerEventRoutes } from "./events.js";
@@ -42,6 +43,7 @@ import { NOTES_PUBLIC, type NoteFetcher, registerNoteRoutes } from "./notes.js";
 import { registerNoteWebRoutes } from "./notes-web.js";
 import { createScryfallSearch, type SearchFetcher } from "./scryfall-search.js";
 import { scryfallDirectives } from "./search-expression.js";
+import { isSearchVisibility, visibilityClauses } from "./search-visibility.js";
 import { initializeEngineIdentityTable } from "./play/engine-identity.js";
 import { registerPlayRoutes } from "./play/routes.js";
 import { registerManualPlayRoutes } from "./play/manual-routes.js";
@@ -280,6 +282,8 @@ export async function buildApp(
   registerTradeRoutes(app, database);
   initializePurchases(database);
   registerPurchaseRoutes(app, database, join(webRoot, "ocr"), options.fetcher as ((url: string, init?: RequestInit) => Promise<Response>) | undefined);
+  initializeSealedInventory(database);
+  registerSealedInventoryRoutes(app, database, options.fetcher as ((url: string, init?: RequestInit) => Promise<Response>) | undefined);
   registerInsightRoutes(app, database);
   registerScanRoutes(app, database);
   registerCustomRoutes(app, database);
@@ -562,10 +566,10 @@ export async function buildApp(
     }
   });
 
-  app.get<{ Querystring: { q?: string; scryfall?: string; color?: string; type?: string; set?: string; rarity?: string; format?: string; mvMin?: string; mvMax?: string; limit?: string; offset?: string; paged?: string; group?: string; sort?: string; currency?: string } }>(
+  app.get<{ Querystring: { q?: string; scryfall?: string; color?: string; type?: string; set?: string; rarity?: string; format?: string; mvMin?: string; mvMax?: string; limit?: string; offset?: string; paged?: string; group?: string; sort?: string; currency?: string; visibility?: string } }>(
     "/api/cards",
     async (request, reply) => {
-      const { q = "", scryfall, color, type, set, rarity, format, mvMin, mvMax, limit = "40", offset = "0", paged, group, sort = "best", currency } = request.query;
+      const { q = "", scryfall, color, type, set, rarity, format, mvMin, mvMax, limit = "40", offset = "0", paged, group, sort = "best", currency, visibility } = request.query;
       if (typeof sort !== "string" || !(SEARCH_SORTS as readonly string[]).includes(sort)) return reply.code(400).send({ error: "Choose a valid sort" });
       const order = searchOrder(sort as SearchSort, typeof q === "string" ? q : "", { currency: typeof currency === "string" ? currency : undefined, userId: request.user?.id });
       const parsedLimit = Number(limit);
@@ -603,6 +607,19 @@ export async function buildApp(
         }
       } catch (error) {
         return reply.code(400).send({ error: error instanceof Error ? error.message : "Invalid card search" });
+      }
+      if (visibility !== undefined) {
+        let parsed: unknown;
+        try {
+          if (typeof visibility !== "string" || visibility.length > 2000) throw new Error("Invalid visibility settings");
+          parsed = JSON.parse(visibility) as unknown;
+        } catch {
+          return reply.code(400).send({ error: "Invalid visibility settings" });
+        }
+        if (!isSearchVisibility(parsed)) return reply.code(400).send({ error: "Invalid visibility settings" });
+        const clauses = visibilityClauses(parsed, `${q} ${scryfall ?? ""}`, new Date().toISOString().slice(0, 10));
+        conditions.push(...clauses.sql);
+        values.push(...clauses.values);
       }
       if (color) {
         conditions.push("instr(colors, ?) > 0");

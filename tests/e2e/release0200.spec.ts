@@ -54,7 +54,9 @@ test("a named Commander deck is picked from the set's products and opens with it
   await expect(row).toContainText("Landing Party");
   await row.getByRole("button", { name: "Open..." }).click();
   const dialog = page.locator("dialog#dlg[open]");
-  await expect(dialog.getByRole("checkbox", { name: "Add the decklist of Landing Party" })).toBeChecked();
+  const addDecklist = dialog.getByRole("checkbox", { name: "Add the decklist of Landing Party" });
+  await expect(addDecklist).not.toBeChecked();
+  await addDecklist.check();
   await dialog.getByRole("button", { name: "Open", exact: true }).click();
   await expect(status(page)).toHaveText("7 cards of Landing Party added to Main collection and tied to Landing Party, Limited Edition Alpha (Purchase of Nov 1)");
   // the deck's cards are in the collection, the commander foil

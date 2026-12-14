@@ -12,7 +12,7 @@ export type ScanCard = {
 };
 export type ScanMatch = { card: ScanCard | null; score: number; by: "printing" | "name" | null; read: string; exact?: boolean };
 
-const CARD_COLUMNS = "id, oracle_id, name, set_code, set_name, collector_number, rarity, image_url, finishes, released_at, promo_types, lang";
+const CARD_COLUMNS = "id, oracle_id, name, set_code, set_name, collector_number, rarity, image_url, finishes, released_at, promo_types, lang, custom";
 // newest first; regular printings before promos and variants
 const NEWEST = "ORDER BY removed, lang != 'en', released_at IS NULL, released_at DESC, promo, variation, length(collector_number), collector_number";
 

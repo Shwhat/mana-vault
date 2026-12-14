@@ -6,6 +6,8 @@ import type { Card, FinishCode, Zone } from "../types";
 import { currentOpening } from "../purchase-state";
 import { finishName } from "./CardMarks";
 import { chooseFinish, choosePrinting, finishesOf, type Printing } from "./PrintingDialog";
+import { visiblePrinting } from "../../../server/src/search-visibility";
+import { visibilityQuery } from "../filters";
 
 const CODES: Record<string, FinishCode> = { nonfoil: 0, foil: 1, etched: 2 };
 
@@ -54,15 +56,17 @@ async function chooseForAdd(store: Store, card: Pick<Card, "id" | "name" | "fini
     store.fail(reason, "Could not load the printings.");
     return;
   }
+  const visible = store.searchVisibilityBypass ? printings
+    : printings.filter((printing) => visiblePrinting(printing, store.prefs.searchVisibility, visibilityQuery(store.scopeFilters, store.prefs.currency)));
   if (!printings.length) return store.flash("No printings found for this card", "err");
-  if (printings.length === 1) {
-    const only = printings[0]!;
+  if (printings.length === 1 && visible.length === 1) {
+    const only = visible[0]!;
     const finishes = finishesOf(only);
     if (finishes.length === 1) return add(only, finishes[0]!);
     return chooseFinish(title, only, store.prefs.currency, (finish) => add(only, finish), preferred);
   }
   choosePrinting(card.name, card.id, card.id, {
-    finish: preferred, currency: store.prefs.currency, title, allowCurrent: true, initialPrintings: printings,
+    finish: preferred, currency: store.prefs.currency, title, allowCurrent: true, initialPrintings: printings, query: visibilityQuery(store.scopeFilters, store.prefs.currency),
   }, add);
 }
 

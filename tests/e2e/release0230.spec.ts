@@ -75,6 +75,64 @@ test("New page from web address... keeps the article, its pictures and where it 
   await expect(status(page)).toHaveText("Could not fetch the page: The site was not found");
 });
 
+test("web and deck notes pages work without crypto.randomUUID", async ({ page }) => {
+  const url = "https://blog.edhlab.gg/jace-multiverse-reforged-precon-upgrade-guide/";
+  await page.addInitScript(() => { Object.defineProperty(crypto, "randomUUID", { value: undefined }); });
+  await page.route("**/api/notes/fetch", async (route) => {
+    expect(route.request().postDataJSON()).toEqual({ url });
+    await route.fulfill({ json: { url, html: `<html><head><title>Jace upgrade guide</title></head><body><main>
+      <h1>Jace upgrade guide</h1><p>A guide to improving the deck with cards and strategies.</p>
+      <img src="https://example.test/pics/elf.png" alt="Example"></main></body></html>` } });
+  });
+  await signUp(page, "uuidnotes");
+  const deck = await (await page.request.post("/api/decks", { headers: { "x-mana-vault": "1" }, data: { name: "Jace deck" } })).json();
+  await page.reload();
+  await modeTab(page, "Wiki");
+  await page.locator("#view-wiki .wikihead").getByRole("button", { name: "From web address..." }).click();
+  const dialog = page.locator("dialog#dlg[open]");
+  await dialog.getByRole("textbox", { name: "Web address" }).fill(url);
+  await dialog.getByRole("button", { name: "Make page" }).click();
+  await expect(page.locator("input.ntitle")).toHaveValue("Jace upgrade guide");
+  const text = await body(page, "Jace upgrade guide");
+  expect(text).toContain(`Source: [${url}](${url})`);
+  expect(text).toContain("A guide to improving the deck");
+  expect(text).toMatch(/!\[Example\]\(\/api\/notes\/files\/[0-9a-f-]{36}\)/);
+  await modeTab(page, "Decks");
+  await page.locator("#view-deck .switcher").first().click();
+  await page.locator(".swrow", { hasText: "Jace deck" }).first().dblclick();
+  await page.getByRole("tab", { name: "Notes" }).click();
+  await expect(page.locator(".ntitle")).toHaveText("Jace deck");
+  await page.locator(".nhead").getByRole("button", { name: "New child page..." }).click();
+  await dialog.getByRole("textbox", { name: "Title" }).fill("Upgrade notes");
+  await dialog.getByRole("button", { name: "Make page" }).click();
+  await expect(page.locator("input.ntitle")).toHaveValue("Upgrade notes");
+  const tree = await notes(page);
+  const top = tree.pages.find((item) => item.title === "Jace deck")!;
+  expect(tree.pages.find((item) => item.title === "Upgrade notes")?.parentId).toBe(top.id);
+  expect((await (await page.request.get(`/api/notes/pages/${top.id}`)).json()).itemId).toBe(deck.id);
+});
+
+test("imports the reported live article when explicitly enabled", async ({ page }) => {
+  test.skip(process.env.E2E_LIVE_NOTES !== "1", "Requires access to the external article and its pictures.");
+  test.setTimeout(60_000);
+  const url = "https://blog.edhlab.gg/jace-multiverse-reforged-precon-upgrade-guide/";
+  await page.addInitScript(() => { Object.defineProperty(crypto, "randomUUID", { value: undefined }); });
+  await signUp(page, "liveweb");
+  await modeTab(page, "Wiki");
+  await page.locator("#view-wiki .wikihead").getByRole("button", { name: "From web address..." }).click();
+  const dialog = page.locator("dialog#dlg[open]");
+  await dialog.getByRole("textbox", { name: "Web address" }).fill(url);
+  await dialog.getByRole("button", { name: "Make page" }).click();
+  await expect(page.locator("input.ntitle")).toHaveValue(/jace/i, { timeout: 50_000 });
+  const title = await page.locator("input.ntitle").inputValue();
+  const before = await body(page, title);
+  expect(before).toContain(`Source: [${url}](${url})`);
+  expect(before.length).toBeGreaterThan(500);
+  expect(before).toMatch(/!\[[^\]]*\]\(\/api\/notes\/files\/[0-9a-f-]{36}\)/);
+  await page.reload();
+  expect(await body(page, title)).toBe(before);
+});
+
 test("Import pages... takes a saved web page with its folder of pictures, and markdown beside it", async ({ page }) => {
   await signUp(page, "v23html");
   await modeTab(page, "Wiki");

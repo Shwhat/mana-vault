@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { request } from "./api";
 import { type Currency, EMPTY_FILTERS, type Filters, type SearchSort } from "./types";
 import { scryfallDirectives } from "../../server/src/search-expression";
+import type { SearchVisibility } from "../../server/src/search-visibility";
 
 /** The views the Filters panel can act on. Each keeps its own filters. */
 export type FilterScope = "cards" | "collection" | "deck" | "deckAdd" | "tradeGive" | "tradeGet";
@@ -68,6 +69,12 @@ export function serverQuery(filters: Filters, currency: Currency = "usd"): strin
   return words.join(" ");
 }
 
+export const visibilityQuery = (filters: Filters, currency: Currency = "usd") =>
+  `${filters.query} ${serverQuery(filters, currency)} ${filters.syntaxMode === "online" ? filters.syntax : ""}`;
+
+export const visibilityParameter = (visibility: SearchVisibility, bypass: boolean) =>
+  bypass ? "" : `&visibility=${encodeURIComponent(JSON.stringify(visibility))}`;
+
 /**
  * For a collection or deck view: the printing ids that match the filters only the card database can answer, or null
  * while there are none (or while the answer is loading, when every card is shown).
@@ -113,11 +120,12 @@ export function matchesFilters(card: Filterable & { id?: string; card_id?: strin
 }
 
 /** The search address for the card database: /api/cards with the filters, a page offset and the total. */
-export function searchParams(filters: Filters, offset: number, limit: number, options: { group?: boolean; currency?: Currency; sort?: SearchSort } = {}): URLSearchParams {
+export function searchParams(filters: Filters, offset: number, limit: number, options: { group?: boolean; currency?: Currency; sort?: SearchSort; visibility?: SearchVisibility } = {}): URLSearchParams {
   const search = filters.query.trim();
   const panel = serverQuery(filters, options.currency);
   const query = search && panel ? `( ${search} ) ${panel}` : search || panel;
   const params = new URLSearchParams({ q: query, paged: "1", offset: String(offset), limit: String(limit) });
+  if (options.visibility) params.set("visibility", JSON.stringify(options.visibility));
   if (filters.syntaxMode === "online" && filters.syntax.trim()) params.set("scryfall", filters.syntax.trim());
   // one result per card unless every printing is wanted
   if (options.group && !onlineDirectives(filters).unique) params.set("group", "1");

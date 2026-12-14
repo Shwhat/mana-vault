@@ -26,6 +26,7 @@ export function CardPage({ actions }: { actions: Record<string, Action> }) {
   const [card, setCard] = useState<(CardDetail & { power?: string | null; toughness?: string | null }) | null>(null);
   const [versions, setVersions] = useState<Version[]>([]);
   const [rulings, setRulings] = useState<Ruling[] | null>(null);
+  const [rulingsError, setRulingsError] = useState("");
   const [tab, setTab] = useState<"versions" | "rulings" | "prices" | "stores" | "found">("versions");
   // MTGJSON details (0.21.0): every store's prices, the printed text, leadership and where the printing comes from
   const [market, setMarket] = useState<Market | null>(null);
@@ -39,10 +40,12 @@ export function CardPage({ actions }: { actions: Record<string, Action> }) {
     setCard(null);
     setError("");
     setRulings(null);
+    setRulingsError("");
     request<CardDetail>(`/api/cards/${encodeURIComponent(id)}`).then((value) => { if (active) setCard(value); })
       .catch((reason: unknown) => { if (active) setError(reason instanceof Error ? reason.message : "Could not load the card."); });
     request<Version[]>(`/api/cards/${encodeURIComponent(id)}/printings`).then((value) => { if (active) setVersions(value); }).catch(() => setVersions([]));
-    request<Ruling[]>(`/api/cards/${encodeURIComponent(id)}/rulings`).then((value) => { if (active) setRulings(value); }).catch(() => { if (active) setRulings([]); });
+    request<Ruling[]>(`/api/cards/${encodeURIComponent(id)}/rulings`).then((value) => { if (active) setRulings(value); })
+      .catch((reason: unknown) => { if (active) setRulingsError(reason instanceof Error ? reason.message : "Could not load rulings."); });
     setMarket(null);
     request<Market>(`/api/cards/${encodeURIComponent(id)}/market`).then((value) => { if (active) setMarket(value); }).catch(() => { if (active) setMarket(null); });
     return () => { active = false; };
@@ -131,7 +134,8 @@ export function CardPage({ actions }: { actions: Record<string, Action> }) {
         {tab === "found" && <FoundIn store={store} market={market} />}
         {tab === "rulings" && (
           <div className="cprulings">
-            {rulings === null && <p className="note">Loading rulings</p>}
+            {rulingsError && <p className="note err" role="alert">Could not load rulings: {rulingsError}</p>}
+            {rulings === null && !rulingsError && <p className="note">Loading rulings</p>}
             {rulings?.length === 0 && <p className="note">No rulings</p>}
             {rulings?.map((ruling, index) => <div className="cpruling" key={index}><span className="sub">{ruling.date}</span><p>{ruling.text}</p></div>)}
           </div>

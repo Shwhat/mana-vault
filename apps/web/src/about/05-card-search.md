@@ -96,6 +96,10 @@ These filters work after the first MTGJSON update. On a phone without a connecti
 
 ## Filters panel
 
+**Personal search visibility** follows your account across card searches and printing choices. English printings and spoilers are shown by default; enable other languages or hide unreleased printings as desired. When spoilers are hidden, printings with unknown release dates are hidden too. Grouped search can still show a card when an older matching printing is available.
+
+The universe choices use the catalog's `universesbeyond` promo type for Universes Beyond; other official printings count as Magic, while custom or unknown-origin printings are unclassified. Catalog classifications may be incomplete. Search terms for language, release year or universe override the corresponding personal choice. **Temporarily show all printings** bypasses these choices across screens until the app is reloaded or closed. Existing collection and deck lists remain visible.
+
 | Field | Default | Effect |
 |---|---|---|
 | Syntax source | Local | Choose local syntax or a separate Scryfall online search |

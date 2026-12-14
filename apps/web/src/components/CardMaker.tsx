@@ -2,6 +2,7 @@
 import { type PointerEvent as ReactPointerEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { downloadBlob, fetchFile, pickFile, request, slugify } from "../api";
 import { refreshCardSearches } from "../card-search";
+import { visibilityParameter } from "../filters";
 import { forgetCardPicture } from "../proxy-print";
 import {
   artBoxOf, type Auto, blankHalf, splitArtBoxes, type SplitHalf, type Assets, blankFace, type CardKind, type FaceDesign, type Frame, frameName, FRAMES, FRAME_STYLE_NAMES, FRAME_STYLES, type FrameStyle, HEIGHT, loadPicture, renderCard, SCALE, symbolFile, symbolsIn, WIDTH,
@@ -134,6 +135,7 @@ export async function redrawSetCards(store: Store, code: string): Promise<number
 
 /** Chooses the art of any card in the card database. */
 function ArtSearch({ onPick, official = false, initial = "" }: { onPick: (card: Card) => void; official?: boolean; initial?: string }) {
+  const store = useApp();
   const [term, setTerm] = useState(initial);
   const [results, setResults] = useState<Card[] | null>(null);
   const [error, setError] = useState("");
@@ -141,7 +143,7 @@ function ArtSearch({ onPick, official = false, initial = "" }: { onPick: (card: 
     setError("");
     try {
       const query = official ? `${term.trim()} -is:custom` : term.trim();
-      setResults(await request<Card[]>(`/api/cards?q=${encodeURIComponent(query)}&limit=24`));
+      setResults(await request<Card[]>(`/api/cards?q=${encodeURIComponent(query)}&limit=24${visibilityParameter(store.prefs.searchVisibility, store.searchVisibilityBypass)}`));
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Could not search.");
     }
@@ -166,12 +168,13 @@ function ArtSearch({ onPick, official = false, initial = "" }: { onPick: (card: 
 
 /** Adds tokens the card makes, found in the card database. */
 function TokenPicker({ value, onChange, disabled }: { value: Draft["tokens"]; onChange: (tokens: Draft["tokens"]) => void; disabled: boolean }) {
+  const store = useApp();
   const [term, setTerm] = useState("");
   const [results, setResults] = useState<Card[]>([]);
   const run = async () => {
     if (!term.trim()) return setResults([]);
     try {
-      setResults(await request<Card[]>(`/api/cards?q=${encodeURIComponent(`t:token ${term.trim()}`)}&limit=8`));
+      setResults(await request<Card[]>(`/api/cards?q=${encodeURIComponent(`t:token ${term.trim()}`)}&limit=8${visibilityParameter(store.prefs.searchVisibility, store.searchVisibilityBypass)}`));
     } catch {
       setResults([]);
     }

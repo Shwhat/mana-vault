@@ -1,5 +1,6 @@
 // ---------- notes in the Android app (0.22.0): pages kept on the phone, read, searched and changed without a connection ----------
 import { keepLocalFile } from "../note-files";
+import { newUuid } from "../uuid";
 import type { NotesTree, PageDetail, PageMeta } from "../notes-state";
 import { catalog } from "./catalog";
 import { idbGet, idbSet } from "./idb";
@@ -51,7 +52,7 @@ export async function applyNotesLocally(method: string, path: string, body: Reco
     }
     const title = await itemName(kind, itemId);
     const detail: PageDetail = {
-      id: typeof body.id === "string" ? body.id : crypto.randomUUID(), title, body: "", kind, itemId, parentId: null, position: 0, version: 1,
+      id: typeof body.id === "string" ? body.id : newUuid(), title, body: "", kind, itemId, parentId: null, position: 0, version: 1,
       updatedAt: stamp(), updatedBy: "", createdAt: stamp(), top: true, backlinks: [], pinned: false,
     };
     await setCopy(pageUrl(detail.id), detail);

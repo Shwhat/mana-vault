@@ -156,6 +156,21 @@ test("the Filters panel has the new fields, and the About guide is not squished 
   await expect(page.locator(".abpage h1")).toHaveText("Administration");
 });
 
+test("personal visibility follows the account and can be bypassed for the session", async ({ page }) => {
+  await signUp(page, "visibility");
+  await page.getByText("Personal search visibility", { exact: true }).click();
+  await expect(page.locator("#view-cards .row", { hasText: "Serra Angel" })).toBeVisible();
+  await page.getByRole("checkbox", { name: "Magic universe", exact: true }).uncheck();
+  await expect(page.locator("#view-cards .row", { hasText: "Serra Angel" })).toHaveCount(0);
+  await page.getByRole("checkbox", { name: "Temporarily show all printings" }).check();
+  await expect(page.locator("#view-cards .row", { hasText: "Serra Angel" })).toBeVisible();
+  await page.reload();
+  await page.getByText("Personal search visibility", { exact: true }).click();
+  await expect(page.getByRole("checkbox", { name: "Magic universe", exact: true })).not.toBeChecked();
+  await expect(page.getByRole("checkbox", { name: "Temporarily show all printings" })).not.toBeChecked();
+  await expect(page.locator("#view-cards .row", { hasText: "Serra Angel" })).toHaveCount(0);
+});
+
 test("syntax in card search and the filter panel combines with the other filters", async ({ page }) => {
   await signUp(page, "syntax");
   await page.getByRole("textbox", { name: "Search cards" }).fill("t:creature");

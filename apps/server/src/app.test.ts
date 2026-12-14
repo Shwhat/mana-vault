@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { DatabaseSync } from "node:sqlite";
 import { buildApp } from "./app.js";
 import { cardInsertStatement, initializeDatabase } from "./database.js";
+import { defaultSearchVisibility } from "./search-visibility.js";
 
 async function setup() {
   const database = new DatabaseSync(":memory:");
@@ -76,6 +77,34 @@ describe("API", () => {
     expect(res.statusCode).toBe(200);
     expect(res.json()).toHaveLength(1);
     expect(res.json()[0].name).toBe("Lightning Bolt");
+    await app.close();
+    database.close();
+  });
+
+  it("applies personal visibility before grouping and honors explicit language and date searches", async () => {
+    const { app, database } = await setup();
+    const insert = cardInsertStatement(database);
+    const add = (id: string, oracle: string, date: string) => insert.run(
+      id, oracle, id, null, 0, "Instant", "", "", "", "{}", "tst", "Test", "1", "common", null, date, null,
+    );
+    add("future", "oracle-1", "2999-01-01");
+    add("japanese", "oracle-ja", "2020-01-01");
+    add("beyond", "oracle-ub", "2020-01-01");
+    add("custom", "oracle-custom", "2020-01-01");
+    database.prepare("UPDATE cards SET lang = 'ja' WHERE id = 'japanese'").run();
+    database.prepare("UPDATE cards SET promo_types = 'universesbeyond' WHERE id = 'beyond'").run();
+    database.prepare("UPDATE cards SET custom = 1 WHERE id = 'custom'").run();
+    const visibility = { ...defaultSearchVisibility(), spoilers: false, beyond: false, unclassified: false };
+    const get = async (q = "") => {
+      const params = new URLSearchParams({ q, visibility: JSON.stringify(visibility), group: "1", paged: "1" });
+      return app.inject({ method: "GET", url: `/api/cards?${params}` });
+    };
+    const regular = await get();
+    expect(regular.statusCode).toBe(200);
+    expect(regular.json().cards.map((card: { id: string }) => card.id)).toEqual(["printing-1"]);
+    expect((await get("lang:ja")).json().cards.map((card: { id: string }) => card.id)).toEqual(["japanese"]);
+    expect((await get("year>=2999")).json().cards.map((card: { id: string }) => card.id)).toEqual(["future"]);
+    expect((await app.inject({ method: "GET", url: "/api/cards?visibility=invalid" })).statusCode).toBe(400);
     await app.close();
     database.close();
   });

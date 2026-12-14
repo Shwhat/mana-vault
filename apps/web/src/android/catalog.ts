@@ -1,5 +1,6 @@
 // ---------- the compact card catalog kept on the phone: offline search, card lookup and scan matching ----------
 import { bestName, buildNameIndex, MIN_NAME_SCORE, normalize, readInfoLine, type NameIndex } from "../../../server/src/scan-core";
+import { isSearchVisibility, visiblePrinting, type SearchVisibility } from "../../../server/src/search-visibility";
 import type { Card, Currency, SearchSort } from "../types";
 import { plainWords, sortFound } from "../search-sort";
 import { compileQuery, type QueryCard } from "../query-match";
@@ -106,6 +107,18 @@ export async function searchCards(params: URLSearchParams): Promise<Card[] | { t
   if (params.get("scryfall")) throw new Error("Scryfall online search needs a connection to the server.");
   const { cards, formats, promoTypes } = await needCatalog();
   const query = params.get("q") ?? "";
+  let visibility: SearchVisibility | undefined;
+  const requestedVisibility = params.get("visibility");
+  if (requestedVisibility !== null) {
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(requestedVisibility) as unknown;
+    } catch {
+      throw new Error("Invalid visibility settings");
+    }
+    if (!isSearchVisibility(parsed)) throw new Error("Invalid visibility settings");
+    visibility = parsed;
+  }
   const matches = compileQuery(query, { formats, promoTypes, owned: /\b(is|not):owned\b/i.test(query) ? await ownedOnPhone() : null });
   const words = normalize(plainWords(query)).split(" ").filter(Boolean);
   const color = params.get("color")?.toUpperCase();
@@ -117,11 +130,14 @@ export async function searchCards(params: URLSearchParams): Promise<Card[] | { t
   const limit = Math.min(100, Number(params.get("limit") ?? 40) || 40);
   const offset = Math.max(0, Number(params.get("offset") ?? 0) || 0);
   const paged = params.get("paged") === "1";
+  const grouped = params.get("group") === "1";
   const sort = (params.get("sort") ?? "best") as SearchSort;
   const sorting = paged && (sort !== "best" || words.length > 0);
   const found: Card[] = [];
+  const groups = new Map<string, { card: CompactCard; count: number }>();
   let total = 0;
   for (const card of cards) {
+    if (visibility && !visiblePrinting(card, visibility, query)) continue;
     if (set && card.set_code !== set) continue;
     if (rarity && card.rarity !== rarity) continue;
     if (color && !card.colors.includes(color)) continue;
@@ -129,12 +145,32 @@ export async function searchCards(params: URLSearchParams): Promise<Card[] | { t
     if (min !== null && (card.mana_value ?? 0) < min) continue;
     if (max !== null && (card.mana_value ?? 0) > max) continue;
     if (!matches(card as unknown as QueryCard)) continue;
+    if (grouped) {
+      const current = groups.get(card.oracle_id);
+      if (!current) groups.set(card.oracle_id, { card, count: 1 });
+      else {
+        current.count += 1;
+        const previous = current.card;
+        const rank = Number(card.lang !== "en") - Number(previous.lang !== "en")
+          || (card.promo ?? 0) - (previous.promo ?? 0)
+          || (card.variation ?? 0) - (previous.variation ?? 0)
+          || (previous.released_at ?? "").localeCompare(card.released_at ?? "");
+        if (rank < 0) current.card = card;
+      }
+      continue;
+    }
     total += 1;
     if (sorting) found.push(card);
     else if (total > offset && found.length < limit) found.push(card);
     else if (!paged && found.length >= limit) break;
   }
 
+  if (grouped) {
+    const cards = [...groups.values()].map(({ card, count }) => ({ ...card, printings: count }));
+    const ordered = sorting ? sortFound(cards, sort, query, "usd") : cards;
+    const page = ordered.slice(offset, offset + limit);
+    return paged ? { total: cards.length, cards: page } : page;
+  }
   if (sorting) {
     const currency: Currency = "usd";
     return { total, cards: sortFound(found, sort, params.get("q") ?? "", currency).slice(offset, offset + limit) };

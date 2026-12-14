@@ -24,6 +24,7 @@ import { usePhone } from "./narrow";
 import { resetTab } from "./kept";
 import { useCardSearch } from "./card-search";
 import { emptyScopes, type FilterScope, filtersOn, matchesFilters, useServerMatch } from "./filters";
+import { newUuid } from "./uuid";
 
 export type Selection = { view: "cards" | "collection" | "deck"; key: string; printingId: string } | null;
 export type Flash = { text: string; kind: "ok" | "err"; id: number } | null;
@@ -43,6 +44,7 @@ const colorRank = (colors: string | null | undefined) => (!colors ? "C" : colors
 
 export function useStoreState(user: User, initialPrefs: Prefs) {
   const [prefs, setPrefsState] = useState(initialPrefs);
+  const [searchVisibilityBypass, setSearchVisibilityBypass] = useState(false);
   const phone = usePhone();
   const [view, setViewState] = useState<View>(() => {
     if (window.location.pathname.startsWith("/about")) return "about";
@@ -56,6 +58,7 @@ export function useStoreState(user: User, initialPrefs: Prefs) {
   adminPage.current = view === "admin" ? adminTab : null;
   const [adminReturn, setAdminReturn] = useState<View>("cards");
   const [aboutSlug, setAboutSlug] = useState(() => window.location.pathname.replace(/^\/about\/?/, ""));
+  const [aboutTarget, setAboutTarget] = useState<{ section: string } | null>(null);
   // each view keeps its own filters: card search, the open collection, the deck, the deck's Add tab and the two trade searches
   const [filterSets, setFilterSets] = useState<Record<FilterScope, Filters>>(emptyScopes);
   const filters = filterSets.cards;
@@ -176,12 +179,13 @@ export function useStoreState(user: User, initialPrefs: Prefs) {
     if (window.location.pathname.startsWith("/about")) window.history.pushState(null, "", "/");
   }, []);
 
-  const openAbout = useCallback((slug = "") => {
+  const openAbout = useCallback((slug = "", section = "") => {
     setViewState((current) => {
       if (current !== "about") setLastView(current);
       return "about";
     });
     setAboutSlug(slug);
+    setAboutTarget(section ? { section } : null);
     const path = slug ? `/about/${slug}` : "/about";
     if (window.location.pathname !== path) window.history.pushState(null, "", path);
   }, []);
@@ -439,7 +443,7 @@ export function useStoreState(user: User, initialPrefs: Prefs) {
   const setFilters = useCallback((change: Partial<Filters>) => setScopeFilters(change, "cards"), [setScopeFilters]);
   const clearFilters = useCallback((scope?: FilterScope) => setScopeFilters({ ...EMPTY_FILTERS }, scope), [setScopeFilters]);
   const filtersActive = filtersOn(scopeFilters);
-  const search = useCardSearch(filters, view === "cards", { group: !prefs.searchAllPrintings, currency: prefs.currency, sort: prefs.searchSort.cards });
+  const search = useCardSearch(filters, view === "cards", { group: !prefs.searchAllPrintings, currency: prefs.currency, sort: prefs.searchSort.cards, visibility: searchVisibilityBypass ? undefined : prefs.searchVisibility });
   // the owned counts of every open search: card search, the deck's Add tab and the trade searches register here
   type OwnedHook = (id: string, change: number, finish?: FinishCode, oracleId?: string | null) => void;
   const ownedHooks = useRef(new Set<OwnedHook>());
@@ -1037,7 +1041,7 @@ export function useStoreState(user: User, initialPrefs: Prefs) {
   }, [loadDeck, pushUndo, restoreDeck, flash, fail, refreshAfterChange]);
 
   const createDeck = useCallback(async (name: string, format: string, open = true): Promise<Deck> => {
-    const created = await request<Deck>("/api/decks", { method: "POST", body: JSON.stringify({ name, format, id: crypto.randomUUID() }) });
+    const created = await request<Deck>("/api/decks", { method: "POST", body: JSON.stringify({ name, format, id: newUuid() }) });
     if (open) {
       await openDeck(created.id, true);
       markRecent(created.id);
@@ -1248,8 +1252,8 @@ export function useStoreState(user: User, initialPrefs: Prefs) {
   }, [selection, cards, collection, deck, cardDetail]);
 
   return {
-    user, prefs, setPrefs, adoptPrefs, setLayout, showPanel, focusPanel,
-    view, setView, lastView, aboutSlug, openAbout, closeAbout, adminTab, setAdminTab, openAdmin, closeAdmin, serverName, pictureProgress, adoptPictureProgress,
+    user, prefs, setPrefs, adoptPrefs, searchVisibilityBypass, setSearchVisibilityBypass, setLayout, showPanel, focusPanel,
+    view, setView, lastView, aboutSlug, aboutTarget, openAbout, closeAbout, adminTab, setAdminTab, openAdmin, closeAdmin, serverName, pictureProgress, adoptPictureProgress,
     filters, setFilters, filtersActive, cards, loading, searchError, searchInput, search,
     ownedHooks, filterSets, filterScope, scopeFilters, setScopeFilters, clearFilters, tradeSide, setTradeSide,
     collection, visibleCollection, collectionFilter, setCollectionFilter, reloadCollection, facets, setFacet, binderPage, setBinderPage,

@@ -242,7 +242,7 @@ export function CardResults(props: ResultProps) {
 /** A card search inside a view (the deck's Add tab, the trade searches) whose owned counts follow cards being added. */
 export function useViewSearch(filters: Filters, enabled: boolean, scope: SortScope, group = true): CardSearch {
   const store = useApp();
-  const search = useCardSearch(filters, enabled, { group: group && !store.prefs.searchAllPrintings, currency: store.prefs.currency, sort: store.prefs.searchSort[scope] });
+  const search = useCardSearch(filters, enabled, { group: group && !store.prefs.searchAllPrintings, currency: store.prefs.currency, sort: store.prefs.searchSort[scope], visibility: store.searchVisibilityBypass ? undefined : store.prefs.searchVisibility });
   const hooks = store.ownedHooks;
   useEffect(() => {
     const hook = search.owned;

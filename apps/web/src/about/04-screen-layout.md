@@ -17,9 +17,11 @@ Click a menu to open it. While a menu is open, pointing at another menu opens th
 | File | New collection..., New deck..., Add precon as deck... (Precon deck), Add precon to collection... (Precon to collection), Import..., Export..., Export purchase history... (Export purchases), New purchase..., New card sale... or Sell selected cards... when cards are picked in a collection (Sell), Scan barcode... (Scan barcode), Open virtual packs... (Virtual packs), New notes page... (New page), New page from web address... (From web), Import pages..., Export notes..., Notes templates... (Templates), Scan card..., Download backup, Restore backup..., Update card database (Update database, admins only), Sign out |
 | Edit | Undo, Redo, Find, Select all cards, Clear filters |
 | View | Purchases view (Purchases), Wiki view (Wiki); Light theme, Dark theme, System theme; Prices on pictures; Main price source... (Price source); Buylist prices in lists (Buylist); Card layout...; Filters panel, Collections panel, Decks panel, Card panel, Deck list panel, Import review panel |
-| Help | Keyboard shortcuts, About ManaWorks Vault |
+| Help | Search user guide, Keyboard shortcuts, About ManaWorks Vault |
 
 Undo and Redo show the change they will reverse or repeat, for example "Undo Add Sol Ring". The same two commands are arrow buttons in the title bar right after the Help menu (and in the phone's top bar): the tooltip names the change, such as "Undo Add Sol Ring (Ctrl+Z)", and a button is greyed out when there is nothing to undo or redo. **Import...** and **Export...** open the import and export windows; see [Import and export](/about/import-and-export).
+
+**Search user guide** in Help searches guide page titles, headings and text. Choose a result to open its section. This search does not include personal Wiki pages, and works offline in the Android app.
 
 ## Mode tabs
 
@@ -79,7 +81,7 @@ Right-clicking a card, a collection or a deck opens a menu of what can be done w
 | Collection, in the Collections panel or the collection switcher | Open, Rename..., Collection settings..., Send..., Export..., Delete (Leave for a collection shared with you). Rename, settings and Send are only for your own collections |
 | Deck, in the Decks panel or the deck switcher | Open, Rename..., Deck format..., Add deck to collection..., Send..., Export..., Delete (Leave for a deck shared with you). Rename, format and Send are only for your own decks. Deck format and Export open the deck first |
 
-**Change printing...** opens the printing chooser: every printing of the card, newest first, with its picture, set, number and year, a button with the price for each finish the printing is made in (**Regular**, **Foil**, **Etched**), and a box to find a set, code or number. The current printing shows **Current** with its finish, and its finish button is highlighted. Choose a finish button to switch to that printing in that finish, such as the foil version of the current printing. Clicking a printing, or pressing Enter on it, chooses it in the finish in use (or its first finish when it is not made in that one). For a collection entry or deck card with more than one copy, **How many to change** at the top sets how many copies change (all by default). The same chooser, titled "Version wanted for card", picks the version for **Mark as upgrade wanted...**, and, titled "Add card to name", the printing and finish to add, with the printing shown selected so Enter takes it. Special foils show their name on the finish button and the Current mark, such as **Surge foil**.
+**Change printing...** opens the printing chooser: matching printings of the card, newest first, with its picture, set, number and year, a button with the price for each finish the printing is made in (**Regular**, **Foil**, **Etched**), and a box to find a set, code or number. Personal search visibility applies; the temporary bypass shows all printings. The current printing shows **Current** with its finish, and its finish button is highlighted. Choose a finish button to switch to that printing in that finish, such as the foil version of the current printing. Clicking a printing, or pressing Enter on it, chooses it in the finish in use (or its first finish when it is not made in that one). For a collection entry or deck card with more than one copy, **How many to change** at the top sets how many copies change (all by default). The same chooser, titled "Version wanted for card", picks the version for **Mark as upgrade wanted...**, and, titled "Add card to name", the printing and finish to add, with the printing shown selected so Enter takes it. Special foils show their name on the finish button and the Current mark, such as **Surge foil**.
 
 Commands that can be used are shown in the normal text color.
 
@@ -114,7 +116,7 @@ The card page shows one card in full. It opens from **Card page** in a right-cli
 - Name, mana cost, type line, power and toughness, and the rules text.
 - Where you have it: each collection with its copies (and proxies), and each wishlist that wants it.
 - **Versions**: every printing of the card with set, number, rarity and year, and the market price for Normal, Foil and Etched where the printing exists in that finish. The card shown is first and highlighted; tapping another printing shows it.
-- **Rulings**: the official rulings for the card with their dates, or "No rulings".
+- **Rulings**: the official rulings for the card with their dates, "No rulings" when none exist, or an error when they cannot be loaded.
 - **Oracle** and **Printed**: for an English card whose text or type line was changed by Oracle updates, a switch shows the text as first printed.
 - The formats the card can lead (Can lead Commander, Oathbreaker, Brawl) and a Reprint mark, from MTGJSON.
 - **Prices**: one row per store (TCGplayer, Card Kingdom, CardSphere, Cardmarket, Cardhoarder and Scryfall) with Regular, Foil and Etched prices and their buylist prices. The main price source is first and marked (main). A store with no price shows a blank cell.

@@ -6,6 +6,7 @@ import { DEFAULT_WORKSPACE, isOpen, openPanel, PRESETS, type Layout, type Worksp
 import { DEFAULT_SHEET, PRINT_SORTS, type PrintSort, readSheet, type SheetSettings } from "./proxy-print";
 import { type ListGroup, type ListScope, readGroup, readSort } from "./list-groups";
 import { type CollectionLayout, type CollectionSort, type Currency, type DeckGroup, type DeckSort, type DeckView, type GridSize, SEARCH_SORTS, type SearchSort, type SortScope, type SwitchSort, type Zone } from "./types";
+import { defaultSearchVisibility, isSearchVisibility, type SearchVisibility } from "../../server/src/search-visibility";
 
 export type Theme = "light" | "dark" | "system";
 
@@ -52,6 +53,7 @@ export type Prefs = {
   tradeAllCards: boolean;
   /** Card search shows every printing in its own spot instead of one spot per card (0.12.0). */
   searchAllPrintings: boolean;
+  searchVisibility: SearchVisibility;
   /** How each card search orders its results (0.13.0): card search, the deck's Add tab and the two trade searches. */
   searchSort: Record<SortScope, SearchSort>;
   /** How the collection and deck switchers sort their lists. */
@@ -116,6 +118,7 @@ export function defaultPrefs(): Prefs {
     workspace: DEFAULT_WORKSPACE, workspaces: {}, lastDeckId: null, targetCollection: null, addTo: "collection", openCollection: null,
     currency: "usd", collectionSort: "name", collectionLayout: "grid", collectionLayoutPhone: "grid", gridSize: "m",
     searchLayout: "grid", searchLayoutPhone: "grid", searchSize: "m", allWishlists: false, tradeAllCards: false, searchAllPrintings: false,
+    searchVisibility: defaultSearchVisibility(),
     searchSort: { cards: "best", deckAdd: "best", tradeGive: "best", tradeGet: "best" },
     collectionSwitchSort: "recent", deckSwitchSort: "recent", recent: {}, deckView: "list", deckGroup: "type", deckSort: "name",
     listGroups: { collection: "none", search: "none", print: "none" }, listFolds: [],
@@ -167,6 +170,7 @@ export function mergePrefs(saved: unknown): Prefs {
     allWishlists: value.allWishlists === true,
     tradeAllCards: value.tradeAllCards === true,
     searchAllPrintings: value.searchAllPrintings === true,
+    searchVisibility: isSearchVisibility(value.searchVisibility) ? value.searchVisibility : defaultSearchVisibility(),
     searchSort: readSearchSort(value.searchSort),
     collectionSwitchSort: switchSortOf(value.collectionSwitchSort, ["recent", "name", "created", "cards", "value"]),
     deckSwitchSort: switchSortOf(value.deckSwitchSort, ["recent", "name", "created", "cards", "format", "commander"]),

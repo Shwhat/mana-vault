@@ -17,7 +17,7 @@ The page shows when it was last saved and by whom, and where it is (the deck or 
 
 ### The top page of a deck or collection
 
-The first time a deck's or collection's Notes tab opens, its top page is made, named after the deck or collection. Its child pages hang under it. The top page cannot be deleted or moved, and renaming the deck or collection renames it.
+The first time a deck's or collection's Notes tab opens, its top page is made, named after the deck or collection. Its child pages hang under it, including when the app is opened over HTTP on a local network. The top page cannot be deleted or moved, and renaming the deck or collection renames it.
 
 A deck's top page is the deck's description: what was on the Description tab before 0.22.0 became the text of the top page, and saving either one changes the other.
 

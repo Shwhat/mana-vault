@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { pickFile, request, sendFile } from "../api";
 import { isApp, native } from "../android/platform";
 import type { FoundCard } from "../card-search";
+import { visibilityParameter } from "../filters";
 import {
   type Entry, type EntryKind, type EntryLine, type EntryOpening, KIND_LABELS, type Place, type PlaceKind, PLACE_KINDS, type Product, type PurchaseList, type ReceiptFields, type ReceiptLine, reloadOpening, type SealedChoice, setActiveOpening,
 } from "../purchase-state";
@@ -219,31 +220,37 @@ function singleFrom(card: Pick<ScanCard, "id" | "name" | "set_code" | "collector
 }
 
 /** Find cards: a card search with pictures; picking a card shows its printings, and picking a printing adds it. */
-function SingleFinder({ onAdd, onClose, start = "" }: { onAdd: (card: Printing, finish: FinishCode) => void; onClose: () => void; start?: string }) {
+export function SingleFinder({ onAdd, onClose, start = "" }: { onAdd: (card: Printing, finish: FinishCode) => void; onClose: () => void; start?: string }) {
+  const store = useApp();
   const [term, setTerm] = useState(start);
   const [found, setFound] = useState<FoundCard[]>([]);
   const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
   const [chosen, setChosen] = useState<FoundCard | null>(null);
   useEffect(() => {
-    if (term.trim().length < 2) { setFound([]); return; }
+    if (term.trim().length < 2) { setFound([]); setBusy(false); setError(""); return; }
     const controller = new AbortController();
     const timer = window.setTimeout(() => {
       setBusy(true);
-      void request<{ total: number; cards: FoundCard[] }>(`/api/cards?paged=1&group=1&offset=0&limit=24&sort=best&q=${encodeURIComponent(term.trim())}`, { signal: controller.signal })
-        .then((page) => setFound(page.cards)).catch(() => undefined).finally(() => setBusy(false));
+      setError("");
+      void request<{ total: number; cards: FoundCard[] }>(`/api/cards?paged=1&group=1&offset=0&limit=24&sort=best&q=${encodeURIComponent(term.trim())}${visibilityParameter(store.prefs.searchVisibility, store.searchVisibilityBypass)}`, { signal: controller.signal })
+        .then((page) => setFound(page.cards)).catch((reason: unknown) => { if (!controller.signal.aborted) setError(reason instanceof Error ? reason.message : "Could not search cards."); })
+        .finally(() => { if (!controller.signal.aborted) setBusy(false); });
     }, 250);
     return () => { window.clearTimeout(timer); controller.abort(); };
-  }, [term]);
+  }, [term, store.prefs.searchVisibility, store.searchVisibilityBypass]);
   if (chosen) {
     return (
       <div className="singlefind">
+        {error && <p className="note err">{error}</p>}
         <div className="btnrow"><button type="button" className="btn small" onClick={() => setChosen(null)}>Back to cards</button><b>Choose the printing of {chosen.name}</b></div>
-        <PrintingList single cardId={chosen.id} currentId={chosen.id} finish={0} currency={USD} onPick={(printing, finish) => { onAdd(printing, finish); setChosen(null); }} />
+        <PrintingList single cardId={chosen.id} currentId={chosen.id} finish={0} currency={USD} query={term} onPick={(printing, finish) => { onAdd(printing, finish); setChosen(null); }} />
       </div>
     );
   }
   return (
     <div className="singlefind">
+      {error && <p className="note err" role="alert">{error}</p>}
       <div className="btnrow">
         <Suggest mode="search" className="search grow" autoFocus aria-label="Find a card" placeholder="Card name or search" value={term} onValue={setTerm} />
         <button type="button" className="btn small" onClick={onClose}>Done</button>
@@ -954,7 +961,7 @@ function OpenEditor({ store, entry, line, close, onDone }: { store: Store; entry
   const [precon, setPrecon] = useState<Precon | null>(null);
   const [choosingPrecon, setChoosingPrecon] = useState(false);
   const deckList = !packs && (line.hasDeck || !!precon);
-  const [useDeck, setUseDeck] = useState(true);
+  const [useDeck, setUseDeck] = useState(false);
   const open = async () => {
     if (busy) return;
     setError("");

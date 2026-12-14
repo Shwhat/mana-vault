@@ -266,6 +266,22 @@ test("About guide opens, navigates and closes", async ({ page }) => {
   await expect(page).toHaveURL(/\/$/);
 });
 
+test("Help searches guide sections on desktop and phone", async ({ page }) => {
+  await signUp(page, "guidesearch");
+  await page.locator('#menubar [data-menu="Help"]').dispatchEvent("mousedown");
+  await page.getByLabel("Search user guide").fill("source line");
+  await page.getByRole("button", { name: /Notes and the Wiki: Web pages/ }).click();
+  await expect(page.locator("#view-about .abpage h1")).toHaveText("Notes and the Wiki");
+  await expect(page.locator("#view-about .abpage h2", { hasText: "Web pages" })).toBeInViewport();
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.getByRole("button", { name: "Menu", exact: true }).click();
+  await page.locator(".pmsection").filter({ has: page.locator("summary", { hasText: "Help" }) }).locator("summary").click();
+  await page.getByLabel("Search user guide").fill("source line");
+  await page.getByRole("button", { name: /Notes and the Wiki: Web pages/ }).click();
+  await expect(page.locator("#view-about .abpage h2", { hasText: "Web pages" })).toBeInViewport();
+});
+
 test("backup downloads and restores after a confirmation", async ({ page }) => {
   await signUp(page);
   const download = page.waitForEvent("download");
@@ -291,6 +307,26 @@ test("keyboard shortcut list and dialogs close with Escape", async ({ page }) =>
 
 test.describe("phone layout", () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+
+  test("rulings distinguish a loading error from an empty list", async ({ page }) => {
+    await signUp(page, "rulings-error");
+    await page.route("**/api/cards/*/rulings", (route) =>
+      route.fulfill({ status: 503, json: { error: "Rulings unavailable" } }));
+    await page.locator(".ptab", { hasText: "Search" }).click();
+    await page.locator("#view-cards .row", { hasText: "Counterspell" }).locator(".rowtitle b").click();
+    await page.getByRole("tab", { name: "Rulings" }).click();
+    await expect(page.locator(".cprulings [role=alert]")).toContainText("Rulings unavailable");
+    await expect(page.locator(".cprulings")).not.toContainText("No rulings");
+    await page.getByRole("button", { name: "Back" }).click();
+    await page.unroute("**/api/cards/*/rulings");
+    await page.route("**/api/cards/*/rulings", (route) =>
+      route.fulfill({ json: [{ date: "2026-01-02", text: "A dated ruling." }] }));
+    await page.locator("#view-cards .row", { hasText: "Lightning Bolt" }).locator(".rowtitle b").click();
+    await page.getByRole("tab", { name: "Rulings" }).click();
+    await expect(page.locator(".cprulings")).toContainText("2026-01-02");
+    await expect(page.locator(".cprulings")).toContainText("A dated ruling.");
+    await expect(page.locator(".cprulings [role=alert]")).toHaveCount(0);
+  });
 
   test("tabs, card page and the nested menu", async ({ page }) => {
     await signUp(page, "phone");

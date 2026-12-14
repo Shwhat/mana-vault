@@ -1,5 +1,17 @@
 # ManaWorks Vault handoff
 
+## 0.62.0 (2026-12-14): Sealed inventory, search and page creation
+
+- Add independent collection sealed inventory and optional purchase links, confirmed openings, adjustable fixed-content previews, retained sealed packs, scanned-list copying and backups. Purchase-linked pack separation preserves purchase accounting. Android sealed operations require a connection and completed inventory sync.
+- Add account search visibility for languages, spoilers and universe categories, with query-specific overrides and a session bypass. Existing owned lists remain visible. Android applies preferences to offline search.
+- Use browser cryptographic random bytes to generate UUIDs when `crypto.randomUUID` is unavailable, including for Wiki web imports, deck and collection notes, other creation flows and Android offline changes.
+- Add focused UUID and browser regressions for the reported web address and deck child pages. The opt-in `E2E_LIVE_NOTES=1` browser test also passed against the reported article using the guarded fetcher, with a copied picture and the saved page verified after reload.
+- Search the bundled user guide by title, heading or text from the desktop Help menu and phone Help section. Results show excerpts and navigate to the matching section; Android can use the bundled guide offline.
+- Report a rulings loading failure on the full card page instead of incorrectly saying there are no rulings.
+- Focused sealed server and three browser workflows passed, including fixed-content adjustments and pack accounting. Screenshot checklist generation and its four tests passed; the new screenshot captures remain outstanding. Shared screenshot and UI guidance was read from Agents revision `1232197f5319d0bc5c3d2a968c6306b44495ec16`.
+- Full Chrome-channel `npm run test:all` passed: 472 server, 100 web, six shared-package, three guide and 160 browser tests. Four optional server and six browser tests were skipped. The existing Vite chunk-size warning remains.
+- The user authorized a push and merge. Push, merge, server/container delivery and the Android artifact have not been verified for this batch.
+
 ## 0.61.2 (2026-12-05): API request efficiency
 
 - Fix whole-store effect dependencies in Accounts and Notes, failed Notes save loops, duplicate price preference writes and printing-list fetches, and engine event polling that bypassed its delay. Share catalog/picture request ownership and retain status-bar freshness.

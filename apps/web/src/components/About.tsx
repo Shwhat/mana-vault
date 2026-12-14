@@ -3,7 +3,7 @@ import { APP_NAME } from "../brand.js";
 // The About guide is a set of Markdown files in src/about, bundled with each build. A file named
 // "NN-slug.md" becomes the page /about/slug, ordered by NN, titled by its first "# " heading.
 import { Picker } from "./Picker";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { APP_VERSION } from "../api";
 import { useApp } from "../store";
 
@@ -42,13 +42,14 @@ export function renderMarkdown(source: string): string {
   const lines = source.replace(/\r/g, "").split("\n");
   const out: string[] = [];
   let index = 0;
+  let headingIndex = 0;
   while (index < lines.length) {
     const line = lines[index] ?? "";
     if (!line.trim()) { index += 1; continue; }
     const heading = /^(#{1,4}) (.+)$/.exec(line);
     if (heading) {
       const level = heading[1]!.length;
-      out.push(`<h${level}>${inline(heading[2]!)}</h${level}>`);
+      out.push(`<h${level} id="guide-section-${headingIndex++}">${inline(heading[2]!)}</h${level}>`);
       index += 1;
       continue;
     }
@@ -89,11 +90,15 @@ export function renderMarkdown(source: string): string {
   return out.join("\n");
 }
 
-function Guide({ slug, open }: { slug: string; open: (slug: string) => void }) {
+function Guide({ slug, open, target }: { slug: string; open: (slug: string) => void; target?: { section: string } | null }) {
+  const article = useRef<HTMLElement>(null);
   const current = aboutPages.find((page) => page.slug === slug) ?? (slug ? null : aboutPages[0]);
   const index = current ? aboutPages.indexOf(current) : -1;
   const previous = index > 0 ? aboutPages[index - 1] : undefined;
   const next = index >= 0 && index < aboutPages.length - 1 ? aboutPages[index + 1] : undefined;
+  useEffect(() => {
+    if (target?.section) article.current?.querySelector(`[id="${target.section}"]`)?.scrollIntoView({ block: "start" });
+  }, [slug, target]);
 
   const onClick = (event: React.MouseEvent) => {
     const link = (event.target as HTMLElement).closest("a");
@@ -115,7 +120,7 @@ function Guide({ slug, open }: { slug: string; open: (slug: string) => void }) {
           </nav>
           <Picker className="abselect" label="Guide page" value={current?.slug ?? ""} onChange={open}
             options={aboutPages.map((page) => ({ value: page.slug, label: page.title }))} />
-          <article className="abpage" onClick={onClick}>
+          <article className="abpage" ref={article} onClick={onClick}>
             {current ? (
               <>
                 <div dangerouslySetInnerHTML={{ __html: renderMarkdown(current.body) }} />
@@ -148,7 +153,7 @@ export function About() {
         <span className="phwhere">Version {APP_VERSION}</span>
         <button type="button" className="btn small closebtn" onClick={store.closeAbout} aria-label="Close the About guide">Close</button>
       </div>
-      <Guide slug={store.aboutSlug} open={store.openAbout} />
+      <Guide slug={store.aboutSlug} open={store.openAbout} target={store.aboutTarget} />
     </div>
   );
 }

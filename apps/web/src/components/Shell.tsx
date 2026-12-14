@@ -27,6 +27,7 @@ import { ModeTabs, TitleBar, UndoButtons, useWorkspaceActions } from "./MenuBar"
 import { StatusBar } from "./StatusBar";
 import { SyncChip } from "../android/AppScreens";
 import { isApp } from "../android/platform";
+import { GuideSearch } from "./GuideSearch";
 
 function CenterView({ actions, onFilters }: { actions: Record<string, Action>; onFilters?: () => void }) {
   const store = useApp();
@@ -106,6 +107,7 @@ function PhoneMenu({ actions, close }: { actions: Record<string, Action>; close:
       {sections.map((section) => (
         <details key={section.name} className="pmsection">
           <summary>{section.name}</summary>
+          {section.name === "Help" && <GuideSearch close={close} />}
           {section.rows.map(row)}
         </details>
       ))}

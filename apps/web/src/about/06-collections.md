@@ -2,6 +2,14 @@
 
 A collection holds the cards you own, such as a binder, a box or a set you are completing. Each account has its own collections, and every copy you record lives in exactly one of them.
 
+## Sealed inventory
+
+Open a collection's **Sealed** tab to record unopened products separately from its cards. **Add product...** accepts a name, quantity and packs per product, with an optional catalog match, or links one of your purchase lines in a collection you own instead. Linked quantities come from Purchases and are not counted twice. Remove the inventory link before deleting its purchase or purchase line.
+
+**Open...** lets you confirm how many independent products to open, choose the destination collection and enter the actual cards. A catalog product can preview known fixed cards for review and adjustment; unknown, random and unavailable contents are not guessed. **Copy scanned list** copies its cards into the opening without clearing the list. Confirming adds only the listed cards and reduces sealed stock together. For products containing packs, choose whether to retain those packs as unopened inventory.
+
+For purchase-linked products, **Separate packs...** records packs taken from containers without opening or duplicating them. Open the packs and record their pulls in Purchases. Once packs have been separated, their purchase line's pack count cannot be changed. Sealed inventory is included in backups. On Android it requires a server connection and completed inventory sync.
+
 ## Physical Library
 
 The **Library** tab (also **Physical Library** in View) browses inventory rows from every accessible owned-card collection, excluding wishlists and marking proxies. Search by card, rules text, set or recorded location; filter by collection, decimal role or category, color, creature/noncreature, mana value and cards within a color identity. Colorless cards are included in a chosen color identity. Card colors determine CCNC buckets; color identity is a separate deck-building filter.

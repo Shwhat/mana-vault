@@ -167,6 +167,7 @@ export function initializePurchases(database: DatabaseSync): void {
     database.exec("ALTER TABLE purchase_lines ADD COLUMN packs_opened INTEGER NOT NULL DEFAULT 0");
     database.exec("UPDATE purchase_lines SET packs_opened = opened * packs WHERE packs > 0");
   }
+  if (!lineColumns.has("separated_units")) database.exec("ALTER TABLE purchase_lines ADD COLUMN separated_units INTEGER NOT NULL DEFAULT 0");
   // 0.18.0: each tie keeps the card's price on the day it was added (Value when pulled), from the price history for older ties
   if (!tieColumns.has("value_then")) {
     database.exec("ALTER TABLE purchase_ties ADD COLUMN value_then REAL");
@@ -795,7 +796,7 @@ export type EntrySnapshot = NonNullable<ReturnType<typeof entrySnapshot>>;
 
 const COLUMNS: Record<string, string[]> = {
   purchase_entries: ["id", "user_id", "kind", "date", "place", "place_id", "note", "currency", "tax", "shipping", "shipping_by", "fees", "cash_out", "cash_in", "trade_id", "source", "created_at"],
-  purchase_lines: ["id", "entry_id", "position", "product", "name", "set_code", "quantity", "cost", "packs", "opened", "sold", "card_id", "foil", "condition", "language", "collection_id", "packs_opened"],
+  purchase_lines: ["id", "entry_id", "position", "product", "name", "set_code", "quantity", "cost", "packs", "opened", "sold", "card_id", "foil", "condition", "language", "collection_id", "packs_opened", "separated_units", "sealed_id"],
   purchase_sales: ["id", "entry_id", "position", "what", "card_id", "foil", "condition", "language", "proxy", "collection_id", "name", "quantity", "price", "source_entry_id", "source_line_id"],
   purchase_openings: ["id", "user_id", "entry_id", "line_id", "count", "name", "collection_id", "active", "created_at", "done_at", "pack_number", "group_id", "waiting", "ev"],
   purchase_ties: ["user_id", "entry_id", "line_id", "opening_id", "collection_id", "card_id", "foil", "condition", "language", "proxy", "quantity", "price", "created_at", "value_then"],
@@ -814,6 +815,7 @@ export function restoreSnapshot(database: DatabaseSync, userId: number, snapshot
       if (table === "purchase_receipts" && column === "data") return Buffer.from(String(row.data ?? ""), "base64");
       if (table === "purchase_entries" && column === "shipping_by") return row.shipping_by === "buyer" ? "buyer" : "me";
       if (table === "purchase_entries" && column === "currency") return "usd";
+      if (table === "purchase_lines" && column === "separated_units") return Number(row.separated_units ?? 0);
       return cell(row[column]);
     });
     database.prepare(`INSERT INTO ${table} (${columns.join(", ")}) VALUES (${columns.map(() => "?").join(", ")})`).run(...values as Array<string | number | null | Buffer>);
@@ -1108,6 +1110,10 @@ export function registerPurchaseRoutes(app: FastifyInstance, database: DatabaseS
             const old = line.id ? existing.get(line.id) : undefined;
             if (old) {
               if (line.quantity < Number(old.opened) + Number(old.sold)) throw new Error(`${lineLabel(old)}: ${Number(old.opened) + Number(old.sold)} are opened or sold`);
+              if (Number(old.separated_units) > 0 && line.packs !== Number(old.packs)) throw new Error(`${lineLabel(old)} has separated packs. Its pack count cannot be changed.`);
+              if (line.product === "single" && database.prepare("SELECT 1 FROM sealed_inventory_items WHERE source_line_id = ?").get(String(old.id))) {
+                throw new Error(`${lineLabel(old)} is linked to sealed inventory and cannot become a single card line.`);
+              }
               database.prepare("UPDATE purchase_lines SET position = ?, product = ?, name = ?, set_code = ?, quantity = ?, cost = ?, packs = ? WHERE id = ?")
                 .run(position, old.product === "single" ? "single" : line.product, old.product === "single" ? String(old.name) : line.name, old.product === "single" ? old.set_code as string | null : line.setCode,
                   line.quantity, line.cost, line.packs, String(old.id));
@@ -1121,6 +1127,7 @@ export function registerPurchaseRoutes(app: FastifyInstance, database: DatabaseS
           for (const [id, old] of existing) {
             if (kept.has(id)) continue;
             if (Number(old.opened) || Number(old.sold)) throw new Error(`${lineLabel(old)} has openings or sales and cannot be removed`);
+            if (database.prepare("SELECT 1 FROM sealed_inventory_items WHERE source_line_id = ?").get(id)) throw new Error(`${lineLabel(old)} is linked to sealed inventory. Remove that link first.`);
             database.prepare("DELETE FROM purchase_ties WHERE line_id = ?").run(id);
             database.prepare("DELETE FROM purchase_lines WHERE id = ?").run(id);
           }
@@ -1136,6 +1143,9 @@ export function registerPurchaseRoutes(app: FastifyInstance, database: DatabaseS
   app.delete<{ Params: { entryId: string } }>("/api/purchases/:entryId", async (request, reply) => {
     const entry = own(request);
     if (!entry) return missing(reply);
+    if (database.prepare("SELECT 1 FROM sealed_inventory_items i JOIN purchase_lines l ON l.id = i.source_line_id WHERE l.entry_id = ?").get(String(entry.id))) {
+      return reply.code(409).send({ error: "Remove this purchase's sealed inventory links before deleting it" });
+    }
     const snapshot = entrySnapshot(database, String(entry.id))!;
     transaction(database, () => {
       undoEffects(database, String(entry.id));
@@ -2054,11 +2064,11 @@ function packsLeft(line: Record<string, unknown>): number {
 
 /** Counts a line's opened packs and units from its openings. A unit counts as opened from its first pack. */
 function syncOpened(database: DatabaseSync, lineId: string): void {
-  const line = database.prepare("SELECT packs FROM purchase_lines WHERE id = ?").get(lineId);
+  const line = database.prepare("SELECT packs, separated_units FROM purchase_lines WHERE id = ?").get(lineId);
   if (!line) return;
   const opened = Number(database.prepare("SELECT COALESCE(SUM(count), 0) AS n FROM purchase_openings WHERE line_id = ?").get(lineId)?.n ?? 0);
   const packs = Number(line.packs);
-  if (packs > 0) database.prepare("UPDATE purchase_lines SET packs_opened = ?, opened = ? WHERE id = ?").run(opened, Math.ceil(opened / packs), lineId);
+  if (packs > 0) database.prepare("UPDATE purchase_lines SET packs_opened = ?, opened = ? WHERE id = ?").run(opened, Math.max(Number(line.separated_units), Math.ceil(opened / packs)), lineId);
   else database.prepare("UPDATE purchase_lines SET opened = ? WHERE id = ?").run(opened, lineId);
 }
 

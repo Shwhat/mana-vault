@@ -4,13 +4,26 @@
 
 Live backlog for the [GitHub front page](../README.md).
 
-**43 screenshots outstanding / 11 covered.**
+**47 screenshots outstanding / 11 covered.**
 
-Latest release in the notes: **v0.61.2**.
+Latest release in the notes: **v0.62.0**.
 
 A screenshot disappears from this list when its registered image exists in the repository and is embedded in the README. A file upload or a text link alone does not count. If an image or its embed is removed, the item returns.
 
 ## Outstanding screenshots
+
+### Card search
+
+- [ ] **Personal visibility** (Medium) - Account search visibility preferences showing languages, spoilers and universe categories. Expected: `docs/assets/screenshots/search-visibility.png`.
+
+### Collections
+
+- [ ] **Sealed inventory** (High) - Collection Sealed tab with nonpersonal example products, quantities and actions. Expected: `docs/assets/screenshots/sealed-inventory.png`.
+- [ ] **Confirm sealed opening** (High) - Opening dialog with fixed contents preview and editable confirmed pulls. Expected: `docs/assets/screenshots/sealed-opening.png`.
+
+### Help and guide
+
+- [ ] **Help guide search** (Medium) - Desktop Help menu showing guide search results and excerpts for a nonpersonal example query, with readable matching section names. Expected: `docs/assets/screenshots/help-guide-search.png`.
 
 ### Physical Library
 

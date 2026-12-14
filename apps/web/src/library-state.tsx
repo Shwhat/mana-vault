@@ -1,6 +1,7 @@
 // ---------- library state: collections, row picking, bulk edits, decks admin and offers ----------
 import { packNote } from "./purchase-state";
 import { usePolling } from "./polling";
+import { newUuid } from "./uuid";
 import { useCallback, useEffect, useRef, useState, type MutableRefObject } from "react";
 import { csvCell, downloadText, request, slugify } from "./api";
 import { choiceDialog, confirmDialog } from "./components/Dialog";
@@ -72,7 +73,7 @@ export function useLibraryState(deps: LibraryDeps) {
 
   // ---------- collections ----------
   const createCollection = useCallback(async (input: CollectionInput) => {
-    const created = await request<Collection>("/api/collections", { method: "POST", body: JSON.stringify({ id: crypto.randomUUID(), ...input }) });
+    const created = await request<Collection>("/api/collections", { method: "POST", body: JSON.stringify({ id: newUuid(), ...input }) });
     const list = await reloadCollections();
     const change: Partial<Prefs> = { openCollection: created.id };
     if (!live.current.prefs.targetCollection || list.length === 1) change.targetCollection = created.id;

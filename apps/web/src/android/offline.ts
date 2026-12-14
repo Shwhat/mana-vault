@@ -9,6 +9,7 @@ import { idbAll, idbDelete, idbGet, idbSet } from "./idb";
 import { appFetch, OfflineError, readJson, SignedOutError } from "./net";
 import { native } from "./platform";
 import { startPolling } from "../polling";
+import { newUuid } from "../uuid";
 
 export type SyncState = "online" | "offline" | "syncing";
 export type SyncStatus = { state: SyncState; pending: number; lastSync: number | null; error?: string | null };
@@ -332,7 +333,7 @@ async function addToQueue(method: string, url: string, body: unknown, local: Loc
       return;
     }
   }
-  const id = crypto.randomUUID();
+  const id = newUuid();
   seq = Math.max(seq, ...(await queue()).map((item) => item.seq)) + 1;
   const item: Queued = { id, seq, at: Date.now(), method, url: local.url ?? url, body, label: local.label, ...(local.base !== undefined ? { base: local.base } : {}) };
   await idbSet("queue", id, item);
@@ -450,6 +451,11 @@ const pending = () => status.pending > 0;
 export async function appRequest<T>(url: string, init: RequestInit = {}): Promise<T> {
   const method = (init.method ?? "GET").toUpperCase();
   checkBack();
+  if (/^\/api\/sealed-inventory(?:[/?]|$)/.test(url)) {
+    if (pending()) await syncNow();
+    if (offline() || pending()) throw new OfflineError("Sealed inventory needs a server connection and completed inventory sync.");
+    return network<T>(url, init);
+  }
   if (url.split("?")[0] === "/api/physical-library" || /^\/api\/collections\/[^/]+\/library\//.test(url)) {
     if (pending()) await syncNow();
     if (offline() || pending()) throw new OfflineError("Physical Library needs a server connection and completed inventory sync. Private Library data is not cached.");

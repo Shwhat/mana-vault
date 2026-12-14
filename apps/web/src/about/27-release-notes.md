@@ -7,6 +7,17 @@
 
 The installed version is shown at the top of the in-app guide.
 
+## 0.62.0 (2026-12-14): Sealed inventory, search and page creation
+
+- Track independent sealed inventory in collections, optionally link purchase lines, separate unopened packs, and confirm selected pulls or adjusted fixed contents. Backups include sealed inventory; Android requires a connection and completed inventory sync.
+- Keep preconstructed decklist addition opt-in when opening a purchase.
+- Set personal search visibility for languages, release dates and universe categories, with a temporary bypass for card searches and printing choices.
+- Search the built-in guide from the Help menu on desktop and phone, including offline Android. Results show excerpts and open the matching guide section.
+- Report card-page rulings loading errors instead of showing an empty rulings list.
+
+- Fix creating Wiki pages from web addresses and opening or adding deck and collection notes when the browser does not provide `crypto.randomUUID`, such as on local-network HTTP.
+- Use secure random identifiers in other browser creation and Android offline synchronization flows under the same conditions.
+
 ## 0.61.2 (2026-12-05): API request efficiency
 
 - Load administrative accounts only on the Accounts page, without repeating reads for unrelated app state changes. Reuse recent page-local reads and refresh after modifications and when returning from the background.

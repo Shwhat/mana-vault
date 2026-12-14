@@ -42,9 +42,45 @@
     "0.61.2": {
       "reason": "API caching, request triggers, polling lifecycle and change-only saves preserve existing screen layouts. No new screenshot state is required.",
       "screenshots": []
+    },
+    "0.62.0": {
+      "reason": "Guide search, personal visibility preferences and collection sealed inventory add new interface states.",
+      "screenshots": ["help-guide-search", "search-visibility", "sealed-inventory", "sealed-opening"]
     }
   },
   "items": [
+    {
+      "id": "search-visibility",
+      "group": "Card search",
+      "priority": "Medium",
+      "title": "Personal visibility",
+      "capture": "Account search visibility preferences showing languages, spoilers and universe categories.",
+      "file": "docs/assets/screenshots/search-visibility.png"
+    },
+    {
+      "id": "sealed-inventory",
+      "group": "Collections",
+      "priority": "High",
+      "title": "Sealed inventory",
+      "capture": "Collection Sealed tab with nonpersonal example products, quantities and actions.",
+      "file": "docs/assets/screenshots/sealed-inventory.png"
+    },
+    {
+      "id": "sealed-opening",
+      "group": "Collections",
+      "priority": "High",
+      "title": "Confirm sealed opening",
+      "capture": "Opening dialog with fixed contents preview and editable confirmed pulls.",
+      "file": "docs/assets/screenshots/sealed-opening.png"
+    },
+    {
+      "id": "help-guide-search",
+      "group": "Help and guide",
+      "priority": "Medium",
+      "title": "Help guide search",
+      "capture": "Desktop Help menu showing guide search results and excerpts for a nonpersonal example query, with readable matching section names.",
+      "file": "docs/assets/screenshots/help-guide-search.png"
+    },
     {
       "id": "physical-library",
       "group": "Physical Library",

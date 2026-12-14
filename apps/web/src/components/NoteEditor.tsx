@@ -7,6 +7,7 @@ import { simplifyPasted } from "../notes-html";
 import { SYNCED_EVENT } from "../android/offline";
 import { request } from "../api";
 import { useApp } from "../store";
+import { visibilityParameter } from "../filters";
 import { customDialog, dialog } from "./Dialog";
 
 type Near = { kind: NoteKind | null; itemId: string | null };
@@ -63,6 +64,7 @@ function webPicturesIn(editor: Editor): string[] {
 
 /** The searchable list behind the page link and card link buttons, and behind typing [[. */
 function LinkFinder({ kind, close, onPick }: { kind: "page" | "card"; close: () => void; onPick: (text: string) => void }) {
+  const store = useApp();
   const [term, setTerm] = useState("");
   const [found, setFound] = useState<string[]>([]);
   const [index, setIndex] = useState(0);
@@ -75,7 +77,7 @@ function LinkFinder({ kind, close, onPick }: { kind: "page" | "card"; close: () 
       setFound(titles.slice(0, 50));
     } else if (words.length >= 2) {
       const timer = window.setTimeout(() => {
-        request<unknown>(`/api/cards?q=${encodeURIComponent(term.trim())}&limit=30&group=1`).then((answer) => {
+        request<unknown>(`/api/cards?q=${encodeURIComponent(term.trim())}&limit=30&group=1${visibilityParameter(store.prefs.searchVisibility, store.searchVisibilityBypass)}`).then((answer) => {
           if (!live) return;
           const list = (Array.isArray(answer) ? answer : (answer as { cards?: unknown[] }).cards ?? []) as Array<{ name: string }>;
           setFound([...new Set(list.map((card) => card.name))].slice(0, 30));
@@ -84,7 +86,7 @@ function LinkFinder({ kind, close, onPick }: { kind: "page" | "card"; close: () 
       return () => { live = false; window.clearTimeout(timer); };
     } else setFound([]);
     return () => { live = false; };
-  }, [term, kind]);
+  }, [term, kind, store.prefs.searchVisibility, store.searchVisibilityBypass]);
   useEffect(() => setIndex(0), [term]);
   const typed = term.trim();
   const rows = kind === "page" && typed && !found.some((title) => title.toLowerCase() === typed.toLowerCase()) ? [...found, typed] : found;

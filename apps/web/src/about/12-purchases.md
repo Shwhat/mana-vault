@@ -152,7 +152,7 @@ A product line is sealed until it is opened.
 
 ### Opening a named deck with a decklist
 
-Open... on a line linked to a named deck with a decklist (such as a Commander deck) has **Add the decklist of name**, on to start with. Opening then adds every card of the decklist (the commander and the main deck) to the chosen collection, once for each deck opened, in the printing the decklist names and foil where the decklist says so, in Near Mint and English. Each card is tied to the opening with its value when pulled, and the opening is ended at once. The status bar says "N cards of name added to collection and tied to opening", and how many cards of the decklist are not in the card database.
+Open... on a line linked to a named deck with a decklist (such as a Commander deck) offers **Add the decklist of name**, off to start with. If selected, opening adds every card of the decklist (the commander and the main deck) to the chosen collection, once for each deck opened, in the printing the decklist names and foil where the decklist says so, in Near Mint and English. Each card is tied to the opening with its value when pulled, and the opening is ended at once. The status bar says "N cards of name added to collection and tied to opening", and how many cards of the decklist are not in the card database.
 
 The decklist is downloaded the first time the deck is opened and kept. When it cannot be downloaded, the deck opens as a product with no decklist and the status bar says so. Printings and finishes can be changed afterward in the collection; the cards stay on the opening. With the box cleared, the deck opens as any product with no packs.
 

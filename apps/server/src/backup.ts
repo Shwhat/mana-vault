@@ -2,6 +2,7 @@ import { APP_NAME } from "./brand.js";
 import { cleanSvg } from "./svg.js";
 import { type NotesBackup, notesBackup, restoreNotes } from "./notes.js";
 import { purchaseBackup, restorePurchases } from "./purchases.js";
+import { restoreSealedInventory, sealedInventoryBackup } from "./sealed-inventory.js";
 import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import type { DatabaseSync } from "node:sqlite";
@@ -91,6 +92,7 @@ export interface ManaVaultBackup {
   cardBack: { bytes: string; type: string } | null;
   /** Version 7: the purchase history, entry by entry as kept. */
   purchases: unknown[];
+  sealedInventory?: unknown;
   /** 0.22.0: notes pages, their versions and pictures, pins and templates. */
   notes?: NotesBackup;
   /** Physical Library data, stored only for the backup owner's collections. */
@@ -200,6 +202,7 @@ export function createBackup(database: DatabaseSync, userId: number): ManaVaultB
     format: "mana-vault-backup",
     version: APP_VERSION,
     purchases: purchaseBackup(database, userId),
+    sealedInventory: sealedInventoryBackup(database, userId),
     notes: notesBackup(database, userId),
     customSets,
     customCards,
@@ -413,6 +416,7 @@ export function restoreBackup(database: DatabaseSync, source: string, userId: nu
     }
     // version 7: the purchase history is replaced by the backup's, tied to the restored collections
     if (layoutOf(backup) >= 7) restorePurchases(database, userId, backup.purchases, (id) => collectionIds.get(id) ?? null);
+    restoreSealedInventory(database, userId, backup.sealedInventory, (id) => collectionIds.get(id) ?? null);
     // 0.22.0: the notes pages, on the restored decks and collections and on their own
     restoreNotes(database, userId, backup.notes, (kind, id) => (kind === "deck" ? deckIds : collectionIds).get(id) ?? null);
     database.exec("COMMIT");
@@ -630,6 +634,7 @@ function validateBackup(value: unknown): ManaVaultBackup {
     format: "mana-vault-backup",
     version: Number(value.version) === 7 ? 7 : Number(value.version) === 6 ? 6 : 5,
     purchases: Number(value.version) === 7 && Array.isArray(value.purchases) ? value.purchases : [],
+    sealedInventory: value.sealedInventory,
     notes: isRecord(value.notes) && Array.isArray(value.notes.pages) ? value.notes as unknown as NotesBackup : undefined,
     customSets,
     customCards,

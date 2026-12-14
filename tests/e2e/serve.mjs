@@ -8,6 +8,7 @@ import { fileURLToPath } from "node:url";
 import { buildApp } from "../../apps/server/dist/app.js";
 import { cardExtrasStatement, cardInsertStatement, cardPricesStatement, initializeDatabase } from "../../apps/server/dist/database.js";
 import { saveSets } from "../../apps/server/dist/sets.js";
+import { guardedFetcher } from "../../apps/server/dist/notes-web.js";
 
 const port = Number(process.env.E2E_PORT ?? 4317);
 const directory = mkdtempSync(join(tmpdir(), "mana-vault-e2e-"));
@@ -88,7 +89,8 @@ const ARTICLE = `<!doctype html><html><head><title>Elf ball primer - Example Sit
 <p>Read the <a href="#rules">rules</a> section for every detail about how the combo resolves.</p>
 <p><img src="https://missing.example.test/gone.png" alt="Gone"></p>
 </article><footer>Copyright Example Site</footer></body></html>`;
-const notesFetcher = async (url) => {
+const notesFetcher = async (url, limit) => {
+  if (process.env.E2E_LIVE_NOTES === "1") return guardedFetcher(url, limit);
   if (url === "https://example.test/primer") return { url, type: "text/html; charset=utf-8", bytes: Buffer.from(ARTICLE) };
   if (url === "https://example.test/pics/elf.png") return { url, type: "image/png", bytes: PNG };
   throw new Error("The site was not found");

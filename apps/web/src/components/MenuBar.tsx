@@ -6,6 +6,7 @@ import { ACCOUNT_MENU, MENUS, MODE_TABS } from "../menus";
 import { PRESET_NAMES } from "../dock";
 import { useApp } from "../store";
 import { Icon } from "../icons";
+import { GuideSearch } from "./GuideSearch";
 
 type Open = { id: string; x: number; y: number; items: string[] } | null;
 
@@ -27,6 +28,7 @@ export function DropDown({ open, actions, onClose }: { open: NonNullable<Open>; 
   const items = shown.filter((item, index) => item !== "-" || (index > 0 && index < shown.length - 1 && shown[index - 1] !== "-"));
   return (
     <div id="dropdown" role="menu" style={{ left: open.x, top: open.y }} onMouseDown={(event) => event.stopPropagation()}>
+      {open.id === "help" && <GuideSearch close={onClose} />}
       {items.map((item, index) => {
         if (item === "-") return <div className="ddsep" key={`sep-${index}`} />;
         const action = actions[item]!;

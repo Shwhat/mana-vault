@@ -12,6 +12,7 @@ import { choiceDialog, confirmDialog, customDialog, dialog } from "../components
 import { choosePrinting } from "../components/PrintingDialog";
 import { choices, type Choice, Picker } from "../components/Picker";
 import { parseQuickAdd } from "../deck-rules";
+import { visibilityParameter } from "../filters";
 import { Icon } from "../icons";
 import { entryKey } from "../library-state";
 import {
@@ -193,7 +194,7 @@ function PrintSearch() {
     setError("");
     if (!term.trim()) return setResults(null);
     try {
-      setResults(await request<Card[]>(`/api/cards?q=${encodeURIComponent(term.trim())}&limit=12`));
+      setResults(await request<Card[]>(`/api/cards?q=${encodeURIComponent(term.trim())}&limit=12${visibilityParameter(store.prefs.searchVisibility, store.searchVisibilityBypass)}`));
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Could not search.");
     }

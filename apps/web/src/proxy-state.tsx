@@ -1,6 +1,7 @@
 // ---------- proxy state: the print list, kept per account on the server ----------
 import { useCallback, useEffect, useRef, useState } from "react";
 import { request } from "./api";
+import { newUuid } from "./uuid";
 import type { Faces, PrintCard, PrintLine } from "./proxy-print";
 
 export type ProxyDeps = {
@@ -72,7 +73,7 @@ export function useProxyState({ flash, fail }: ProxyDeps) {
     for (const { card, count, faces = "front" } of cards) {
       const index = next.findIndex((line) => line.cardId === card.id && line.faces === faces);
       if (index >= 0) next[index] = { ...next[index]!, count: Math.min(100, next[index]!.count + count) };
-      else next.push({ id: crypto.randomUUID(), cardId: card.id, count: Math.min(100, Math.max(1, count)), faces, card: toPrintCard(card) });
+      else next.push({ id: newUuid(), cardId: card.id, count: Math.min(100, Math.max(1, count)), faces, card: toPrintCard(card) });
     }
     window.clearTimeout(saveTimer.current);
     pending.current = null;

@@ -6,6 +6,7 @@ import { setFileResolver, setTitleCheck } from "./notes-md";
 import { apiUrl, isApp } from "./android/platform";
 import { localFile } from "./note-files";
 import { SYNCED_EVENT } from "./android/offline";
+import { newUuid } from "./uuid";
 
 // pictures load from the server; in the Android app from its address, or from the phone for pictures not sent yet
 setFileResolver((src) => localFile(src) ?? (isApp() && src.startsWith("/") ? apiUrl(src) : src));
@@ -117,13 +118,13 @@ export function pathOf(pages: PageMeta[], id: string): string {
 export const readPage = (id: string) => request<PageDetail>(`/api/notes/pages/${enc(id)}`);
 
 export async function openItemNotes(kind: NoteKind, itemId: string): Promise<PageDetail> {
-  const page = await request<PageDetail>(`/api/notes/items/${kind}/${enc(itemId)}`, { method: "POST", body: JSON.stringify({ id: crypto.randomUUID() }) });
+  const page = await request<PageDetail>(`/api/notes/items/${kind}/${enc(itemId)}`, { method: "POST", body: JSON.stringify({ id: newUuid() }) });
   if (!tree?.pages.some((item) => item.id === page.id)) void reloadNotes();
   return page;
 }
 
 export async function createPage(input: { title: string; body?: string; parentId?: string | null; kind?: NoteKind | null; itemId?: string | null; before?: string | null }): Promise<PageDetail> {
-  const page = await request<PageDetail>("/api/notes/pages", { method: "POST", body: JSON.stringify({ id: crypto.randomUUID(), ...input }) });
+  const page = await request<PageDetail>("/api/notes/pages", { method: "POST", body: JSON.stringify({ id: newUuid(), ...input }) });
   await reloadNotes();
   return page;
 }
@@ -178,7 +179,7 @@ export const restoreVersion = (id: string, version: number) =>
 export const searchNotes = (query: string) => request<Found[]>(`/api/notes/search?q=${enc(query)}`);
 
 export async function saveTemplate(name: string, body: string): Promise<Template> {
-  const template = await request<Template>("/api/notes/templates", { method: "POST", body: JSON.stringify({ id: crypto.randomUUID(), name, body }) });
+  const template = await request<Template>("/api/notes/templates", { method: "POST", body: JSON.stringify({ id: newUuid(), name, body }) });
   await reloadNotes();
   return template;
 }
@@ -195,7 +196,7 @@ export async function deleteTemplate(id: string): Promise<Template> {
 /** Reads a picture file and sends it to the server. Large pictures are made smaller first (2,000 pixels at most). */
 export async function uploadPicture(file: Blob, name: string, pageId: string | null): Promise<string> {
   const { data, type } = await shrink(file);
-  const result = await request<{ url: string }>("/api/notes/files", { method: "POST", body: JSON.stringify({ id: crypto.randomUUID(), pageId, name, type, data }) });
+  const result = await request<{ url: string }>("/api/notes/files", { method: "POST", body: JSON.stringify({ id: newUuid(), pageId, name, type, data }) });
   return result.url;
 }
 
@@ -228,7 +229,7 @@ async function shrink(file: Blob): Promise<{ data: string; type: string }> {
 
 /** Keeps a copy of a picture from the web (0.23.0). Returns its address on the server. */
 export async function copyPicture(url: string, pageId: string | null): Promise<string> {
-  const result = await request<{ url: string }>("/api/notes/files/copy", { method: "POST", body: JSON.stringify({ id: crypto.randomUUID(), url, pageId }) });
+  const result = await request<{ url: string }>("/api/notes/files/copy", { method: "POST", body: JSON.stringify({ id: newUuid(), url, pageId }) });
   return result.url;
 }
 

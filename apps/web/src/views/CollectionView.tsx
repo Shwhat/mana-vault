@@ -1,5 +1,6 @@
 // ---------- collection view: cards, set completion and missing cards ----------
 import { NotesPane } from "../components/NotesPane";
+import { SealedInventory } from "../components/SealedInventory";
 import { packNote } from "../purchase-state";
 import { newEntry } from "./PurchasesView";
 import { SetIcon } from "../components/CardMarks";
@@ -132,9 +133,10 @@ export function Meter({ owned, total, label }: { owned: number; total: number; l
 function CollectionHeader({ current, actions }: { current: Collection; actions: Record<string, Action> }) {
   const store = useApp();
   // a collection without a completion rule tracks no completion
+  const sealed: Array<[CollectionTab, string]> = !store.allCollections && current.kind === "collection" ? [["sealed", "Sealed"]] : [];
   const tabs: Array<[CollectionTab, string]> = store.allCollections ? [["cards", "Cards"]] : current.completion === "none"
-    ? [["cards", "Cards"], ["stats", "Statistics"], ["notes", "Notes"]]
-    : [["cards", "Cards"], ["completion", "Completion"], ["missing", "Missing"], ["stats", "Statistics"], ["notes", "Notes"]];
+    ? [["cards", "Cards"], ...sealed, ["stats", "Statistics"], ["notes", "Notes"]]
+    : [["cards", "Cards"], ...sealed, ["completion", "Completion"], ["missing", "Missing"], ["stats", "Statistics"], ["notes", "Notes"]];
   const currency = store.prefs.currency;
   const isTarget = store.prefs.targetCollection === current.id;
   const rows = store.collection?.length ?? current.entryCount;
@@ -637,7 +639,10 @@ export function CollectionView({ actions }: { actions: Record<string, Action> })
   return (
     <div className="view" id="view-collection">
       <CollectionHeader current={current} actions={actions} />
-      {(store.collectionTab === "cards" || (current.completion === "none" && store.collectionTab !== "stats" && store.collectionTab !== "notes") || (store.allCollections && store.collectionTab === "notes")) && <CardsTab actions={actions} />}
+      {(store.collectionTab === "cards" || (current.completion === "none" && (store.collectionTab === "completion" || store.collectionTab === "missing"))
+        || (store.allCollections && store.collectionTab === "notes")
+        || ((store.allCollections || current.kind === "wishlist") && store.collectionTab === "sealed")) && <CardsTab actions={actions} />}
+      {store.collectionTab === "sealed" && !store.allCollections && current.kind === "collection" && <SealedInventory key={current.id} collectionId={current.id} />}
       {store.collectionTab === "notes" && !store.allCollections && <NotesPane key={current.id} scope={{ kind: "collection", itemId: current.id, name: current.name }} view="collection" />}
       {store.collectionTab === "completion" && current.completion !== "none" && <CompletionTab current={current} />}
       {store.collectionTab === "missing" && current.completion !== "none" && <MissingTab current={current} actions={actions} />}

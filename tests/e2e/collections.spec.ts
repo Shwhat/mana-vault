@@ -35,6 +35,83 @@ test("a new account has a Main collection that receives cards", async ({ page })
   await expect(page.locator(".pgrp", { has: page.locator("h4", { hasText: /^Owned$/ }) })).toContainText("Main collection");
 });
 
+test("sealed inventory records confirmed cards and keeps packs unopened", async ({ page }) => {
+  await signUp(page, "sealed");
+  await page.keyboard.press("2");
+  await page.getByRole("tab", { name: "Sealed", exact: true }).click();
+  await page.getByRole("button", { name: "Add product..." }).click();
+  const dialog = page.locator("dialog#dlg[open]");
+  await dialog.getByLabel("Product name").fill("Example bundle");
+  await dialog.getByLabel("Sealed quantity").fill("2");
+  await dialog.getByLabel("Packs per product").fill("3");
+  await dialog.getByRole("button", { name: "Save product" }).click();
+  const product = page.locator("#view-collection .pgrp").filter({ has: page.getByText("Example bundle", { exact: true }) });
+  await expect(product).toContainText("2 sealed");
+  await product.getByRole("button", { name: "Open..." }).click();
+  await dialog.getByLabel("Keep the 3 packs per product sealed").check();
+  await dialog.getByRole("button", { name: "Find cards..." }).click();
+  await dialog.getByRole("textbox", { name: "Find a card", exact: true }).fill("Sol Ring");
+  await dialog.getByRole("option", { name: "Sol Ring", exact: true }).click();
+  await dialog.getByRole("button", { name: /Regular/ }).click();
+  await dialog.getByLabel("Quantity of Sol Ring").fill("2");
+  await dialog.getByRole("button", { name: "Confirm opening" }).click();
+  await expect(product).toContainText("1 sealed");
+  await expect(page.locator("#view-collection .pgrp", { hasText: "Example bundle - sealed pack" })).toContainText("3 sealed");
+  await product.getByText("Opening history", { exact: false }).click();
+  await expect(product).toContainText("2 Sol Ring");
+  await page.getByRole("tab", { name: "Cards", exact: true }).click();
+  await expect(rows(page).filter({ hasText: "Sol Ring" })).toContainText("2");
+  await page.reload();
+  await page.waitForSelector("#titlebar");
+  await page.keyboard.press("2");
+  await page.getByRole("tab", { name: "Sealed", exact: true }).click();
+  await expect(page.locator("#view-collection .pgrp", { hasText: "Example bundle - sealed pack" })).toContainText("3 sealed");
+});
+
+test("a purchase link separates sealed packs without duplicating purchase quantities", async ({ page }) => {
+  await signUp(page, "sealedpurchase");
+  const created = await page.request.post("/api/purchases", { headers: { "x-mana-vault": "1" }, data: {
+    kind: "purchase", date: "2026-11-01", lines: [{ product: "booster_box", setCode: "lea", quantity: 2, cost: 100, packs: 3 }],
+  } });
+  expect(created.ok()).toBe(true);
+  const purchase = await created.json();
+  await page.keyboard.press("2");
+  await page.getByRole("tab", { name: "Sealed", exact: true }).click();
+  await page.getByRole("button", { name: "Link purchase..." }).click();
+  const dialog = page.locator("dialog#dlg[open]");
+  await dialog.getByRole("button", { name: "Link", exact: true }).click();
+  const product = page.locator("#view-collection .pgrp", { hasText: "booster box" });
+  await expect(product).toContainText("2 sealed");
+  await product.getByRole("button", { name: "Keep packs sealed..." }).click();
+  await dialog.getByRole("button", { name: "Keep packs sealed", exact: true }).click();
+  await expect(product).toContainText("1 sealed");
+  await expect(product).toContainText("3 loose");
+  const current = await (await page.request.get(`/api/purchases/${purchase.id}`)).json();
+  expect(current.lines[0]).toMatchObject({ quantity: 2, opened: 1, packsLeft: 6 });
+});
+
+test("catalog contents can be previewed and adjusted before opening", async ({ page }) => {
+  await signUp(page, "sealedpreview");
+  await page.keyboard.press("2");
+  await page.getByRole("tab", { name: "Sealed", exact: true }).click();
+  await page.getByRole("button", { name: "Add product..." }).click();
+  const dialog = page.locator("dialog#dlg[open]");
+  await dialog.getByLabel("Product name").fill("Beam Me Up Bundle");
+  await dialog.getByRole("button", { name: "Find catalog product" }).click();
+  await dialog.getByRole("button", { name: "Alpha Beam Me Up Bundle (LEA)" }).click();
+  await dialog.getByRole("button", { name: "Save product" }).click();
+  const product = page.locator("#view-collection .pgrp").filter({ has: page.getByText("Alpha Beam Me Up Bundle", { exact: true }) });
+  await product.getByRole("button", { name: "Open..." }).click();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await dialog.getByRole("button", { name: "Add fixed contents preview" }).click();
+  await expect(dialog.getByText("Variable contents are not added.")).toBeVisible();
+  await dialog.getByLabel("Quantity of Serra Angel").fill("1");
+  await dialog.getByRole("button", { name: "Confirm opening" }).click();
+  await page.getByRole("tab", { name: "Cards", exact: true }).click();
+  await expect(rows(page).filter({ hasText: "Serra Angel" })).toContainText("1");
+  await expect(rows(page).filter({ hasText: "Llanowar Elves" })).toContainText("4");
+});
+
 test("collections link sets, show completion and missing cards", async ({ page }) => {
   await signUp(page);
   await newCollection(page, "Alpha binder", ["Limited Edition Alpha"]);

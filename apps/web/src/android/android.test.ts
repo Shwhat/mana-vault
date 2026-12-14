@@ -2,7 +2,8 @@ import { describe, expect, it, vi } from "vitest";
 import { sortLines } from "../recognize";
 import { newerVersion } from "./AppScreens";
 import { appSettings, isPrivateAddress, normalizeServer, saveSettings } from "./platform";
-import { matchOnPhone, printingsOf, setCatalogForTest } from "./catalog";
+import { matchOnPhone, printingsOf, searchCards, setCatalogForTest } from "./catalog";
+import { defaultSearchVisibility } from "../../../server/src/search-visibility";
 
 describe("server address", () => {
   it("writes phone preferences only when changed, retaining failed values for retry", async () => {
@@ -49,6 +50,35 @@ describe("update check", () => {
 });
 
 describe("text read on the phone", () => {
+  it("applies personal visibility offline without filtering existing catalog entries", async () => {
+    setCatalogForTest({
+      version: "visibility",
+      fields: ["id", "oracle_id", "name", "set_code", "collector_number", "lang", "released_at", "custom", "promo_types", "colors", "type_line", "rarity"],
+      rows: [
+        ["old", "bolt", "Lightning Bolt", "lea", "1", "en", "1993-01-01", 0, "", "R", "Instant", "common"],
+        ["future", "bolt", "Lightning Bolt", "new", "2", "en", "2999-01-01", 0, "", "R", "Instant", "common"],
+        ["ja", "bolt", "Lightning Bolt", "lea", "3", "ja", "1993-01-01", 0, "", "R", "Instant", "common"],
+      ],
+    });
+    try {
+      const visibility = { ...defaultSearchVisibility(), spoilers: false };
+      const params = new URLSearchParams({ q: "Lightning", paged: "1", visibility: JSON.stringify(visibility) });
+      expect((await searchCards(params) as { cards: Array<{ id: string }> }).cards.map((card) => card.id)).toEqual(["old"]);
+      params.set("group", "1");
+      expect((await searchCards(params) as { cards: Array<{ id: string; printings: number }> }).cards).toMatchObject([{ id: "old", printings: 1 }]);
+      params.set("q", "lang:ja");
+      expect((await searchCards(params) as { cards: Array<{ id: string }> }).cards.map((card) => card.id)).toEqual(["ja"]);
+      params.delete("visibility");
+      params.set("q", "Lightning");
+      expect((await searchCards(params) as { cards: Array<{ printings: number }> }).cards).toMatchObject([{ printings: 3 }]);
+      params.delete("group");
+      expect((await searchCards(params) as { total: number }).total).toBe(3);
+      expect(await printingsOf("old")).toHaveLength(3);
+    } finally {
+      setCatalogForTest(null);
+    }
+  });
+
   it("keeps printing languages and distinguishes set-only recognition offline", async () => {
     setCatalogForTest({
       version: "scan-language",

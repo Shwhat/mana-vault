@@ -39,8 +39,9 @@ The server maintains a local card catalog, collection and deck data in SQLite, w
 
 ## Recent updates
 
-**Highlights through v0.61.2 (December 5, 2026)**
+**Highlights through v0.62.0 (December 14, 2026)**
 
+- **Sealed inventory and search (0.62.0):** track unopened products, link purchase lines, confirm pulls and fixed contents, and set personal printing visibility. Search the built-in guide and create Wiki pages on local-network HTTP.
 - **Request efficiency (0.61.2):** on-demand administrative accounts, shared concurrent reads, change-only preference saves and foreground-only polling. [Audit and before/after measurements](docs/API-REQUEST-EFFICIENCY-AUDIT.md).
 - **Engine recovery (0.61.0):** disabled controls during outages and pending actions, fresh authorized state after reconnect, session takeover handling and private restart interruption notices. Manual multiplayer state and privacy have disk-backed restart test coverage.
 - **Manual tabletop controls (0.58.0-0.60.0):** private library ordering, copyable invitations, public card pictures and zone browsing, player-board focus, public card filtering, Untap all and token removal.
@@ -55,9 +56,9 @@ See the [complete release notes](https://github.com/Shwhat/mana-vault/wiki/relea
 
 | Feature | What you can do |
 | --- | --- |
-| **Collection management** | Organize binders, boxes and wishlists; track exact printings, finishes, conditions, languages, proxies and set completion. |
+| **Collection management** | Organize binders, sealed products and wishlists; track exact printings, finishes, conditions, languages, proxies and set completion. |
 | **Physical Library** | Browse owned collections in shared Grid/Binder/List card views with Decimal, CCNC or Hybrid filing suggestions, movable role bubbles, custom taxonomy order/codes and optional actual locations with owner-controlled sharing. Android Library requests require a connection. |
-| **Advanced card search** | Use supported Scryfall-style syntax locally or Scryfall online search, plus art and Oracle tags, pricing, card text and ownership filters. Browse grid, binder or list layouts. |
+| **Advanced card search** | Use supported Scryfall-style syntax locally or Scryfall online search, plus personal printing visibility, art and Oracle tags, pricing, card text and ownership filters. Browse grid, binder or list layouts. |
 | **Deck builder** | Build decks, link owned copies, identify missing cards, check format rules, view statistics and playtest opening hands. |
 | **Play workspace** | Test saved decks offline solo, host private manual Commander games for two or four players, invite spectators, review manual game history, or use optional Playmat Engine AI. |
 | **Card scanning** | Use your desktop or phone camera to recognize cards, select printings and add them to a collection or deck. |
@@ -66,7 +67,7 @@ See the [complete release notes](https://github.com/Shwhat/mana-vault/wiki/relea
 | **Proxy printing** | Prepare customizable print sheets, print double-sided cards and export PDF or MakePlayingCards assets. |
 | **Custom card creator** | Create cards and sets using built-in frames, uploaded artwork, custom symbols and PNG export. |
 | **Notes and wiki** | Write linked notes for decks and collections, organize a personal wiki and import or export Markdown pages. |
-| **Mobile and offline** | Use the Android app for offline card search, scanning, collection and deck edits, and notes. Supported changes sync when connected; Physical Library requires a server connection. |
+| **Mobile and offline** | Use the Android app for offline card search, scanning, collection and deck edits, and notes. Supported changes sync when connected; Physical Library and sealed inventory require a server connection. |
 | **Server administration** | Manage accounts, invitations, storage, device sessions, scheduled data updates and whole-server backups. |
 
 ### Built for collectors who self-host
@@ -135,6 +136,8 @@ Screenshots from the branded build with sample data. Select an image to open it 
 
 Search using local card syntax or the dockable Filters panel. Refine results by card type, set, color, legality, artist, artwork tags, role, power, toughness, finish, release year, ownership, price and mana value.
 
+Personal search visibility controls printing languages, spoilers and universe categories across searches and printing choices, with a temporary session bypass. Existing collection and deck lists remain visible.
+
 [![Advanced desktop card filters](docs/assets/screenshots/vault-advanced-filters.png)](docs/assets/screenshots/vault-advanced-filters.png)
 
 ### Collection management
@@ -187,7 +190,7 @@ Organize your designs into sets with custom codes, collector numbers, rarity-spe
 
 ### Integrated wiki and notes
 
-Keep deck guides, collection notes and personal reference pages in a searchable wiki. Create and organize pages, import existing documents, capture web pages and use templates. The built-in About ManaWorks Vault guide is available directly in the app.
+Keep deck guides, collection notes and personal reference pages in a searchable wiki. Create and organize pages, including over local-network HTTP, import existing documents, capture web pages and use templates. Search the built-in About ManaWorks Vault guide from Help, including offline on Android.
 
 [![Integrated ManaWorks Vault wiki showing searchable notes and the built-in user guide](docs/assets/screenshots/vault-integrated-wiki.png)](docs/assets/screenshots/vault-integrated-wiki.png)
 

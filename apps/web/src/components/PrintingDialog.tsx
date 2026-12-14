@@ -7,6 +7,7 @@ import { type Currency, type FinishCode, finishLabel, money, priceOf } from "../
 import { customDialog } from "./Dialog";
 import { useApp } from "../store";
 import { LayoutRows, OptionsButton } from "./Options";
+import { visiblePrinting } from "../../../server/src/search-visibility";
 
 export type Printing = ScanCard;
 
@@ -57,11 +58,12 @@ export function chooseFinish(title: string, printing: Printing, currency: Curren
   customDialog(title, (close) => <FinishChoice printing={printing} currency={currency} preferred={preferred} onPick={(finish) => { close(); onPick(finish); }} />, 460, "Cancel");
 }
 
-export function PrintingList({ cardId, currentId, finish, currency, onPick, single = false, initialPrintings }: {
+export function PrintingList({ cardId, currentId, finish, currency, onPick, single = false, initialPrintings, query = "" }: {
   cardId: string; currentId: string; finish: FinishCode; currency: Currency; onPick: (printing: Printing, finish: FinishCode) => void;
   /** Adding a card (0.18.0): one printing in one finish is taken at once, one printing in several finishes asks only the finish. */
   single?: boolean;
   initialPrintings?: Printing[];
+  query?: string;
 }) {
   const store = useApp();
   const [printings, setPrintings] = useState<Printing[] | null>(initialPrintings ?? null);
@@ -77,18 +79,20 @@ export function PrintingList({ cardId, currentId, finish, currency, onPick, sing
     return () => { active = false; };
   }, [cardId, initialPrintings]);
   const words = term.trim().toLowerCase().split(/\s+/).filter(Boolean);
-  const shown = useMemo(() => (printings ?? []).filter((card) => {
+  const visibilitySearch = query;
+  const visible = (printings ?? []).filter((card) => store.searchVisibilityBypass || visiblePrinting(card, store.prefs.searchVisibility, visibilitySearch));
+  const shown = useMemo(() => visible.filter((card) => {
     const text = `${card.set_name} ${card.set_code} ${card.collector_number} ${card.released_at ?? ""} ${(card as { lang?: string }).lang ?? ""}`.toLowerCase();
     return words.every((word) => text.includes(word));
-  }), [printings, words]);
-  useEffect(() => setPage(0), [term]);
+  }), [visible, words]);
+  useEffect(() => setPage(0), [term, store.searchVisibilityBypass, store.prefs.searchVisibility]);
   useEffect(() => {
-    if (single && printings?.length === 1 && finishesOf(printings[0]!).length === 1) onPick(printings[0]!, finishesOf(printings[0]!)[0]!);
-  }, [single, printings]); // eslint-disable-line react-hooks/exhaustive-deps
+    if (single && printings?.length === 1 && visible.length === 1 && finishesOf(visible[0]!).length === 1) onPick(visible[0]!, finishesOf(visible[0]!)[0]!);
+  }, [single, printings, store.searchVisibilityBypass, store.prefs.searchVisibility, visibilitySearch]); // eslint-disable-line react-hooks/exhaustive-deps
   if (error) return <p className="note err">{error}</p>;
   if (!printings) return <p className="note">Loading printings</p>;
-  if (single && printings.length === 1) {
-    const only = printings[0]!;
+  if (single && printings.length === 1 && visible.length === 1) {
+    const only = visible[0]!;
     return finishesOf(only).length === 1 ? <p className="note">Adding</p> : <FinishChoice printing={only} currency={currency} preferred={finish} onPick={(code) => onPick(only, code)} />;
   }
   const layout = store.prefs.chooserLayout;
@@ -176,7 +180,9 @@ export function PrintingList({ cardId, currentId, finish, currency, onPick, sing
           <LayoutRows name="Printings" layout={layout} size={size} onLayout={(chooserLayout) => store.setPrefs({ chooserLayout })} onSize={(chooserSize) => store.setPrefs({ chooserSize })} />
         </OptionsButton>
       </div>
+      <label><input type="checkbox" checked={store.searchVisibilityBypass} onChange={(event) => store.setSearchVisibilityBypass(event.target.checked)} /> Temporarily show all printings</label>
       <p className="note">{shown.length} of {printings.length} printings</p>
+      {shown.length === 0 && <p className="note">No printings match your search and visibility settings.</p>}
       <div className={`printlist ${layout === "list" ? "" : `printgrid size-${layout === "binder" ? "binder" : size}`}`} role="listbox" aria-label="Printings">
         {pageShown.map(item)}
       </div>
@@ -217,7 +223,7 @@ function HowManyStep({ name, max, onNext }: { name: string; max: number; onNext:
  * With `quantity` above 1 the chooser first asks how many of the copies change (1 to start with); the rest stay as they are.
  */
 export function choosePrinting(name: string, cardId: string, currentId: string,
-  options: { finish?: FinishCode; currency: Currency; quantity?: number; title?: string; allowCurrent?: boolean; initialPrintings?: Printing[] },
+  options: { finish?: FinishCode; currency: Currency; quantity?: number; title?: string; allowCurrent?: boolean; initialPrintings?: Printing[]; query?: string },
   onPick: (printing: Printing, finish: FinishCode, count: number) => void) {
   const current = options.finish ?? 0;
   const max = Math.max(1, options.quantity ?? 1);
@@ -228,13 +234,13 @@ export function choosePrinting(name: string, cardId: string, currentId: string,
   const title = options.title ?? `Change printing of ${name}`;
   if (max <= 1) {
     customDialog(title, (close) => (
-      <PrintingList cardId={cardId} currentId={currentId} finish={current} currency={options.currency} initialPrintings={options.initialPrintings} onPick={pickWith(close, 1)} />
+      <PrintingList cardId={cardId} currentId={currentId} finish={current} currency={options.currency} initialPrintings={options.initialPrintings} query={options.query} onPick={pickWith(close, 1)} />
     ), CHOOSER_WIDTH, "Cancel");
     return;
   }
   customDialog(title, (close) => (
     <TwoSteps name={name} max={max} render={(count) => (
-      <PrintingList cardId={cardId} currentId={currentId} finish={current} currency={options.currency} initialPrintings={options.initialPrintings} onPick={pickWith(close, count)} />
+      <PrintingList cardId={cardId} currentId={currentId} finish={current} currency={options.currency} initialPrintings={options.initialPrintings} query={options.query} onPick={pickWith(close, count)} />
     )} />
   ), CHOOSER_WIDTH, "Cancel");
 }

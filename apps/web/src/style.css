@@ -322,6 +322,13 @@ dialog::backdrop{background:rgba(20,28,40,.35)}
 .abpage ul,.abpage ol{padding-left:22px}
 .abpager{display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--line);margin-top:16px;padding-top:8px}
 .closebtn{margin-left:auto}
+.guide-search{padding:8px;min-width:240px}
+.guide-search label{display:block;font-weight:600;margin-bottom:4px}
+.guide-search input{width:100%;box-sizing:border-box}
+.guide-search-results{max-height:40vh;overflow:auto;margin-top:6px}
+.guide-search-result{display:flex;flex-direction:column;gap:3px;width:100%;padding:6px;text-align:left;background:transparent;color:var(--text);border:0;cursor:pointer}
+.guide-search-result:hover,.guide-search-result:focus-visible{background:var(--hover)}
+.guide-search-result span{color:var(--muted);font-size:11px}
 
 /* ---------- dark theme (interface) ---------- */
 :root[data-theme=dark]{
