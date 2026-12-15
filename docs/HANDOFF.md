@@ -6,7 +6,7 @@
 - Share the versions, market and card-text presentations with the full card page, include power and toughness in card details, and report retryable price-history failures.
 - Central UI and screenshot guidance was resolved at Agents revision `afabcea754592f6af7da6e18c15dc77e59c7e384`. The new screenshot is registered but not captured.
 - Chrome-channel `npm run test:all` passed: 174 browser tests passed and six were skipped; 473 server tests passed and four were skipped; all 103 web tests and shared-package tests passed. Focused Card panel, phone and card-details API tests passed; the screenshot checklist tests and check passed.
-- The user authorized commit, push and merge. Merge verification and server and Android delivery remain pending.
+- Merged as PR #86 at `7405faf18a4301e3f5790b00ab43dcd2f1e574bf`. The container, Android, Play engine, guide and screenshot workflows passed for that commit. The `mana-vault-0.64.0-debug` workflow artifact and matching debug pre-release APK were verified. The published server image has not been verified on any individual installation.
 
 ## 0.63.1 (2026-12-14): Deck refresh after navigation
 
@@ -444,7 +444,7 @@ ManaWorks Vault is Devon's self-hosted Magic: The Gathering collection and deck 
 
 Shared guidance lives in Agents: [build workflow](https://github.com/Shwhat/Agents/blob/main/skills/program-build-workflow/SKILL.md), [shared UI](https://github.com/Shwhat/Agents/blob/main/skills/shared-ui-development/SKILL.md), [About guide](https://github.com/Shwhat/Agents/blob/main/skills/program-about-guide/SKILL.md), [release management](https://github.com/Shwhat/Agents/blob/main/skills/release-management/SKILL.md) and [Docker setup](https://github.com/Shwhat/Agents/blob/main/skills/docker-server-setup/SKILL.md). Vault-specific details follow:
 
-- At authorized release, ship the server and Android app together and attach the debug APK. Intermediate worker tasks do not publish artifacts or releases. The `Android app` workflow builds it for every pull request and push to main (artifact `mana-vault-X.Y.Z-debug`; pushes to main also replace the `debug` pre-release on the releases page with it), signed with the shared debug key `apps/android/android/app/debug-shared.p12` so debug builds install over each other. The workspace cannot reach Maven Central, so take the APK from the CI run.
+- At authorized release, ship the server and Android app together and attach the debug APK. The `Android app` workflow builds it for every pull request and push to main (artifact `mana-vault-X.Y.Z-debug`; pushes to main also replace the `debug` pre-release on the releases page with it), signed with the shared debug key `apps/android/android/app/debug-shared.p12` so debug builds install over each other. The workspace cannot reach Maven Central, so take the APK from the CI run.
 - Vault versions are synchronized in the root, server, web, Android, play-core and playmat-protocol package manifests and `package-lock.json` (regenerate with `npm install --package-lock-only`). A static test checks they match.
 - Vault's full validation command is `npm run test:all`. Where Playwright cannot download its browser, use an installed Chrome with `PW_CHANNEL=chrome npm run test:all`.
 - Application UI work also follows the [Vault-specific tab contract](tab-implementation-guide.md). Shortcut documentation and handling are in the README, About settings and shortcuts page, `apps/web/src/actions.tsx` and `apps/web/src/main.tsx`.
