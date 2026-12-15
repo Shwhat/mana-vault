@@ -48,6 +48,7 @@ export type Condition = "M" | "NM" | "LP" | "MP" | "HP" | "DMG";
 
 export type OwnedIn = { id: string; name: string; wishlist: boolean; regular: number; foil: number; etched: number; proxies?: number; trade: number; allPrintings: number };
 export type CardDetail = Card & {
+  legalities?: string;
   owned: { regular: number; foil: number; etched: number; proxies?: number; allPrintings: number; collections: OwnedIn[] };
   wanted: OwnedIn[];
   pricesUpdatedAt: string | null;
@@ -417,7 +418,7 @@ export const FORMATS = [
   "alchemy", "oathbreaker", "paupercommander", "duel", "premodern", "oldschool", "penny", "predh", "casual",
 ] as const;
 const FORMAT_NAMES: Record<string, string> = {
-  standardbrawl: "Standard Brawl", paupercommander: "Pauper Commander", duel: "Duel Commander", oldschool: "Old School", penny: "Penny Dreadful",
+  standardbrawl: "Standard Brawl", historicbrawl: "Historic Brawl", paupercommander: "Pauper Commander", duel: "Duel Commander", oldschool: "Old School", penny: "Penny Dreadful",
   predh: "PreDH",
 };
 export const formatName = (format: string) => FORMAT_NAMES[format] ?? capitalize(format);

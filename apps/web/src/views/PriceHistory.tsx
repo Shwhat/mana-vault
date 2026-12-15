@@ -39,6 +39,8 @@ const at = (points: Array<{ day: string; value: number }>, day: string) => {
 export function PriceHistory({ cardId, currency: _currency, mainSource = "tcgplayer" }: { cardId: string; currency: Currency; mainSource?: string }) {
   const [scryfall, setScryfall] = useState<ScryfallPoint[] | null>(null);
   const [stores, setStores] = useState<StorePoint[] | null>(null);
+  const [error, setError] = useState("");
+  const [attempt, setAttempt] = useState(0);
   const [finish, setFinish] = useState<Finish>("regular");
   const [picked, setPicked] = useState("usd");
   const [hover, setHover] = useState<number | null>(null);
@@ -48,10 +50,14 @@ export function PriceHistory({ cardId, currency: _currency, mainSource = "tcgpla
     let live = true;
     setScryfall(null);
     setStores(null);
-    request<ScryfallPoint[]>(`/api/cards/${encodeURIComponent(cardId)}/prices`).then((list) => { if (live) setScryfall(list); }).catch(() => { if (live) setScryfall([]); });
-    request<StorePoint[]>(`/api/cards/${encodeURIComponent(cardId)}/store-history`).then((list) => { if (live) setStores(list); }).catch(() => { if (live) setStores([]); });
+    setError("");
+    Promise.all([
+      request<ScryfallPoint[]>(`/api/cards/${encodeURIComponent(cardId)}/prices`),
+      request<StorePoint[]>(`/api/cards/${encodeURIComponent(cardId)}/store-history`),
+    ]).then(([prices, history]) => { if (live) { setScryfall(prices); setStores(history); } })
+      .catch((reason: unknown) => { if (live) setError(reason instanceof Error ? reason.message : "The request failed."); });
     return () => { live = false; };
-  }, [cardId]);
+  }, [cardId, attempt]);
 
   // every store's points for each finish
   const all = useMemo(() => {
@@ -87,6 +93,7 @@ export function PriceHistory({ cardId, currency: _currency, mainSource = "tcgpla
     .map((store) => ({ ...store, points: all.get(store.id)![shownFinish] }));
   const unit = series[0]?.unit ?? "USD";
 
+  if (error) return <div className="note err" role="alert">Could not load price history: {error} <button type="button" className="btn small" onClick={() => setAttempt((value) => value + 1)}>Retry</button></div>;
   if (scryfall === null || stores === null) return <p className="note">Loading the price history</p>;
   if (!series.length) return <p className="note">No price history yet. Prices are saved with each card database update and each day's MTGJSON prices.</p>;
 

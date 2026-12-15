@@ -54,9 +54,21 @@
     "0.63.1": {
       "reason": "Deck refresh race correction preserves existing screens and requires no new screenshot state.",
       "screenshots": []
+    },
+    "0.64.0": {
+      "reason": "The desktop Card panel has expandable card-page sections including legality, rulings, versions and prices.",
+      "screenshots": ["card-panel-legality-rulings"]
     }
   },
   "items": [
+    {
+      "id": "card-panel-legality-rulings",
+      "group": "Card search",
+      "priority": "Medium",
+      "title": "Card panel information sections",
+      "capture": "Desktop Card panel for a nonpersonal sample card with format legality, a dated ruling and versions expanded, in a readable viewport.",
+      "file": "docs/assets/screenshots/card-panel-legality-rulings.png"
+    },
     {
       "id": "search-visibility",
       "group": "Card search",

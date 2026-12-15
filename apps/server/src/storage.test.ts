@@ -148,6 +148,13 @@ describe("collections and wishlists", () => {
 });
 
 describe("rulings", () => {
+  it("includes creature power and toughness in card details", async () => {
+    const { database, signUp, call } = await server();
+    await signUp("ann");
+    database.prepare("UPDATE cards SET power = ?, toughness = ? WHERE id = ?").run("3", "4", "b2");
+    expect((await call("ann", "GET", "/api/cards/b2")).json()).toMatchObject({ power: "3", toughness: "4" });
+  });
+
   it("lists a card's rulings and offers them all to the phone", async () => {
     const { signUp, call } = await server();
     await signUp("ann");

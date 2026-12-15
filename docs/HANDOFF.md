@@ -1,5 +1,13 @@
 # ManaWorks Vault handoff
 
+## 0.64.0 (2026-12-14): Card panel information
+
+- Add expandable desktop Card panel sections for versions, format legality, rulings, store prices, price history, found-in products, printed text and leadership. Browsing another version leaves the selected collection or deck card unchanged. Add-as-proxy and scan actions match the full card page. Existing card, printing, prices and ownership sections can also be collapsed.
+- Share the versions, market and card-text presentations with the full card page, include power and toughness in card details, and report retryable price-history failures.
+- Central UI and screenshot guidance was resolved at Agents revision `afabcea754592f6af7da6e18c15dc77e59c7e384`. The new screenshot is registered but not captured.
+- Chrome-channel `npm run test:all` passed: 174 browser tests passed and six were skipped; 473 server tests passed and four were skipped; all 103 web tests and shared-package tests passed. Focused Card panel, phone and card-details API tests passed; the screenshot checklist tests and check passed.
+- The user authorized commit, push and merge. Merge verification and server and Android delivery remain pending.
+
 ## 0.63.1 (2026-12-14): Deck refresh after navigation
 
 - Keep deck refreshes running across view changes while rejecting responses for replaced or closed decks.

@@ -4,9 +4,9 @@
 
 Live backlog for the [GitHub front page](../README.md).
 
-**47 screenshots outstanding / 11 covered.**
+**48 screenshots outstanding / 11 covered.**
 
-Latest release in the notes: **v0.63.1**.
+Latest release in the notes: **v0.64.0**.
 
 A screenshot disappears from this list when its registered image exists in the repository and is embedded in the README. A file upload or a text link alone does not count. If an image or its embed is removed, the item returns.
 
@@ -14,6 +14,7 @@ A screenshot disappears from this list when its registered image exists in the r
 
 ### Card search
 
+- [ ] **Card panel information sections** (Medium) - Desktop Card panel for a nonpersonal sample card with format legality, a dated ruling and versions expanded, in a readable viewport. Expected: `docs/assets/screenshots/card-panel-legality-rulings.png`.
 - [ ] **Personal visibility** (Medium) - Account search visibility preferences showing languages, spoilers and universe categories. Expected: `docs/assets/screenshots/search-visibility.png`.
 
 ### Collections
