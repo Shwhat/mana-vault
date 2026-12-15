@@ -69,7 +69,7 @@ export function prepare(state, kind, date, title) {
   // Preserve all historical sections; promote only the explicit Unreleased bullets.
   const m=next.notes.match(/^## Unreleased[ \t]*\r?\n([\s\S]*?)(?=^## )/m);
   if(!m||!m[1].split('\n').some(x=>x.startsWith('- ')))throw Error('Add reviewed Unreleased bullets before preparing a version');
-  next.notes=next.notes.replace(m[0], '## '+version+' ('+date+'): '+title+'\n'+m[1]);
+  next.notes=next.notes.replace(m[0], '## Unreleased\n\n## '+version+' ('+date+'): '+title+'\n'+m[1]);
   validate(next); return next;
 }
 export function gate({channel,dry,sha,current,version,expected,confirm,enabled}) {

@@ -15,6 +15,11 @@ on:
         description: Exact committed application version (prepare via separate PR)
         type: string
         required: true
+      notes_base_sha:
+        description: Optional prior integrated SHA for merged-change notes (first release)
+        type: string
+        required: false
+        default: ''
       dry_run:
         type: boolean
         default: true
@@ -46,6 +51,8 @@ jobs:
       - name: Validate request, source and version
         id: plan
         env:
+          GH_TOKEN: ${{ github.token }}
+          NOTES_BASE: ${{ inputs.notes_base_sha }}
           CHANNEL: ${{ inputs.channel }}
           DRY_RUN: ${{ inputs.dry_run }}
           SOURCE_SHA: ${{ inputs.source_sha }}
@@ -64,6 +71,18 @@ jobs:
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
           node scripts/release-plan.mjs notes > release-notes.txt
           printf '\nSource revision: %s\nChannel: %s\n' "$SOURCE_SHA" "$CHANNEL" >> release-notes.txt
+          if [ -z "$NOTES_BASE" ]; then
+            previous=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '.[] | select(.draft == false and .prerelease == false) | .tag_name' | sed -n '1p')
+            if [ -n "$previous" ]; then NOTES_BASE=$(git rev-parse "refs/tags/$previous^{commit}"); fi
+          fi
+          if [ -n "$NOTES_BASE" ]; then
+            [[ "$NOTES_BASE" =~ ^[0-9a-f]{40}$ ]]
+            git merge-base --is-ancestor "$NOTES_BASE" "$SOURCE_SHA"
+            printf '\nMerged changes since %s:\n' "$NOTES_BASE" >> release-notes.txt
+            git log --first-parent --format='- %s (%h)' "$NOTES_BASE..$SOURCE_SHA" >> release-notes.txt
+          else
+            printf '\nNo previous stable release baseline; using reviewed version notes only.\n' >> release-notes.txt
+          fi
       - uses: actions/upload-artifact@v4
         with:
           name: release-plan
@@ -102,6 +121,10 @@ jobs:
             org.opencontainers.image.version=${{ needs.prepare.outputs.version }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
+      - name: Verify both platform images and source labels
+        env:
+          VERSION: ${{ needs.prepare.outputs.version }}
+        run: python3 scripts/verify-release-oci.py "$RUNNER_TEMP/vault.oci.tar" "$GITHUB_SHA" "$VERSION"
       - name: Record archive checksum
         run: |
           cd "$RUNNER_TEMP"
@@ -145,6 +168,7 @@ jobs:
           mkdir -p "$RUNNER_TEMP/apk"
           cp app/build/outputs/apk/debug/app-debug.apk "$RUNNER_TEMP/apk/mana-vault-$VERSION-debug.apk"
           "$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)/apksigner" verify "$RUNNER_TEMP/apk/mana-vault-$VERSION-debug.apk"
+          "$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)/aapt" dump badging "$RUNNER_TEMP/apk/mana-vault-$VERSION-debug.apk" | grep -F "versionName='$VERSION'"
       - name: Build and verify signed stable APK
         if: inputs.channel == 'stable' && !inputs.dry_run
         working-directory: apps/android/android
@@ -164,6 +188,7 @@ jobs:
           ./gradlew --no-daemon assembleRelease
           "$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)/apksigner" verify app/build/outputs/apk/release/app-release.apk
           cp app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/apk/mana-vault-$VERSION.apk"
+          "$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)/aapt" dump badging "$RUNNER_TEMP/apk/mana-vault-$VERSION.apk" | grep -F "versionName='$VERSION'"
       - name: Record APK checksums
         run: |
           cd "$RUNNER_TEMP/apk"
@@ -220,6 +245,7 @@ jobs:
           node scripts/release-plan.mjs gate
           (cd container && sha256sum -c vault.oci.tar.sha256)
           (cd apk && sha256sum -c SHA256SUMS)
+          python3 scripts/verify-release-oci.py container/vault.oci.tar "$SOURCE_SHA" "$EXPECTED_VERSION"
           test -f "apk/mana-vault-$EXPECTED_VERSION-debug.apk"
           if [ "$CHANNEL" = stable ]; then test -f "apk/mana-vault-$EXPECTED_VERSION.apk"; fi
           # Distinguish absent ref (exit 2) from network/auth failure.

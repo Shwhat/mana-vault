@@ -29,6 +29,7 @@ jobs:
       - name: Release tooling tests and version alignment
         run: |
           node --test scripts/release-plan.test.mjs
+          python3 -m unittest discover -s scripts -p 'test_release_oci.py'
           node scripts/release-plan.mjs check
       - name: Verify source
         run: |
