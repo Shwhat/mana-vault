@@ -28,6 +28,7 @@ Undo and Redo show the change they will reverse or repeat, for example "Undo Add
 Under the title bar, the mode tabs switch the program between its parts. The tab of the part in use is highlighted.
 
 In a web browser, Back and Forward move between main views, individual collections, decks, Wiki pages, purchase entries, trades, card pages and About guide pages. Their addresses can be bookmarked and opened after signing in. Access permissions still apply; an unavailable item reports an error. Filters, sub-tabs, dialogs and live game state are not included in bookmarks.
+Deck updates in progress continue to refresh the selected deck when switching views.
 
 | Tab | Opens | Key |
 |---|---|---|

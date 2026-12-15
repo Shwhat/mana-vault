@@ -50,6 +50,10 @@
     "0.63.0": {
       "reason": "Browser history and bookmark addresses reuse existing screens without adding a distinct screenshot state.",
       "screenshots": []
+    },
+    "0.63.1": {
+      "reason": "Deck refresh race correction preserves existing screens and requires no new screenshot state.",
+      "screenshots": []
     }
   },
   "items": [

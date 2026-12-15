@@ -7,6 +7,10 @@
 
 The installed version is shown at the top of the in-app guide.
 
+## 0.63.1 (2026-12-14): Deck refresh after navigation
+
+- Keep a completed deck edit visible when switching views while the deck refresh is in progress, without allowing an older deck selection to replace a newer one.
+
 ## 0.63.0 (2026-12-14): Browser navigation
 
 - Add browser history and bookmarkable addresses for main views, individual collections, decks, Wiki pages, purchase entries, trades, card pages and the About guide. Return to the destination after sign-in or an expired session; access permissions still apply. Filters, sub-tabs, dialogs and live game state are not included.
