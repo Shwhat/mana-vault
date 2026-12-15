@@ -307,7 +307,8 @@ Use **Administration → Storage and backups** to schedule and restore server ba
 | [Releases](https://github.com/Shwhat/mana-vault/releases) | Available Android APKs |
 | [Issues](https://github.com/Shwhat/mana-vault/issues) | Bug reports and feature requests |
 | [Screenshot checklist](docs/SCREENSHOT-CHECKLIST.md) | Live backlog of missing screenshots and new release reviews |
-| [Project handoff](docs/HANDOFF.md) | Code map and development information |
+| [Development reference](docs/DEVELOPMENT.md) | Technical requirements, code map and release conventions |
+| [Historical handoff](docs/HANDOFF.md) | Historical release evidence and decisions; not current instructions |
 | [Tab implementation guide](docs/tab-implementation-guide.md) | Shared card design, controls, layout migrations and acceptance checklist for new tabs |
 
 The full guide is also available inside the application under **Help → About ManaWorks Vault**.
@@ -323,7 +324,7 @@ npm run dev:web       # Web interface at localhost:5173
 npm run update:cards  # Import the Scryfall catalog
 ```
 
-Run the checks before submitting changes:
+Run focused checks for the assigned change. The following are standard development checks; required CI and full integration/release validation remain in [Development reference](docs/DEVELOPMENT.md):
 
 ```bash
 npm run typecheck

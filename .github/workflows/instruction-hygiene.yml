@@ -1,0 +1,39 @@
+name: Instruction hygiene (advisory)
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  changed-sources:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Inventory changed instruction sources (report only)
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          from pathlib import PurePosixPath
+          import subprocess
+          raw = subprocess.check_output(["git", "diff", "--no-renames", "--name-only", "-z", os.environ["BASE_SHA"], "HEAD"])
+          paths = []
+          for part in raw.split(b"\0"):
+              if not part:
+                  continue
+              path = os.fsdecode(part)
+              p = PurePosixPath(path)
+              parts = [x.lower() for x in p.parts]
+              name = parts[-1]
+              if (p.suffix.lower() == ".md" or name in {".cursorrules", ".windsurfrules", ".clinerules", ".aider.conf.yml"}
+                  or any(x in {".github", ".claude", ".cursor", ".codex", ".agents", ".vscode", ".windsurf", ".clinerules", ".roo", ".continue", ".gemini", "skills", "prompts"} for x in parts[:-1])):
+                  paths.append(path)
+          print(json.dumps({"advisory_review_paths": paths}, ensure_ascii=True, indent=2))
+          print("Review instruction changes against current Agents policy. No findings are blocking; this is a path inventory, not semantic validation.")
+          PY

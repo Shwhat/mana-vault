@@ -1,6 +1,6 @@
 # ManaWorks Vault project constraints
 
-Preserve the project's technical requirements and required CI.
+Preserve the project's technical requirements, data compatibility, security and required CI. Current application-specific development and release details are in [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md). Reusable guidance is retrieved through the [central bootstrap](.github/copilot-instructions.md). This file is a project adapter, not a standing implementation or release mandate. Historical handoffs and progress snapshots are reference only.
 
 ## Screenshot coverage for feature development
 

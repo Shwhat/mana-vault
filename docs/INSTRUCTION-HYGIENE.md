@@ -1,0 +1,7 @@
+# Instruction hygiene (advisory)
+
+The central scanner and local-workspace procedure are maintained in [Shwhat/Agents — Orchestrator local audit](https://github.com/Shwhat/Agents/blob/main/Orchestrator/LOCAL-AUDIT.md). Use an authorized, freshly resolved Agents checkout outside this project; do not copy the scanner or instructions into Vault.
+
+The [local PR workflow](../.github/workflows/instruction-hygiene.yml) inventories changed instruction/documentation paths. It does not execute changed project code, need a private token, read secrets or block merges on findings. Full candidate/phrase scanning is maintained centrally; the Agents scheduled/manual workflow can inspect public Vault main or a supplied PR head once its separate PR is merged. The local path inventory is not a semantic scan and will not discover untracked/ignored files; run the canonical scanner with --local on each worker host when assigned.
+
+Historical evidence is retained in [HANDOFF.md](HANDOFF.md) and [IMPLEMENTATION_PROGRESS.md](IMPLEMENTATION_PROGRESS.md) to preserve existing references. Neither is an active instruction source. Current technical constraints remain in [DEVELOPMENT.md](DEVELOPMENT.md), the applicable specification, code, tests and required CI. The coordinator owns triage and authorizes remediation; a candidate is not proof of conflict or authority to delete. Existing data, security, release and branch policies remain unchanged.

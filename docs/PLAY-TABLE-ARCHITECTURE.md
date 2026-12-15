@@ -1,5 +1,7 @@
 # Play table architecture assessment
 
+> This architecture assessment records the evidence and open risks at its documented revision. Verify current status independently; technical and security constraints remain applicable. Next steps are reference material, not an assignment.
+
 Status: authenticated server-side Playmat routes and per-user sessions now
 connect to the pinned engine. A real saved-deck AI game completed against a
 session-local test server, and the saved deck remained unchanged. Version

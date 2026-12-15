@@ -7,4 +7,4 @@ Vault uses the ManaWorks brand standard, revision 1.0, from [Shwhat/Agents at 23
 - PWA and documentation PNGs are rasterized from those SVGs. Android density-specific icons and splash images center a rasterized Vault mark on Obsidian, with transparent adaptive foregrounds. The monochrome notification vector preserves the white Arcane Core path, 120-unit view box and even-odd cutouts.
 - `node scripts/brand.mjs` updates runtime brand names, CSS tokens, manifest display metadata and the Android launcher background. `npm test` checks those derived files for drift. Vault Blue Ink is the existing light-theme control color for contrast, alongside the canonical Vault Blue identity.
 
-Public use of these assets is pending name clearance and explicit publication authorization.
+The original branding snapshot recorded pending name clearance and explicit publication authorization. The present clearance status is not established by this file. Verify it for new branding publication or changes; this restriction is not a gate for unrelated work. The pinned asset revision is provenance, not a current agent-instruction pin.

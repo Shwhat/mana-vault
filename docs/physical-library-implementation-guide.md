@@ -212,9 +212,7 @@ Actual locations may be recorded separately when the user enables tracking.
 - `apps/web/src/prefs.ts` persists per-user preferences. Settings should survive
   reloads and must not overwrite independently saved classification or
   location data.
-- Update the relevant About pages, Capabilities, README, release notes and local
-  handoff. Follow the repository release workflow for synchronized manifests,
-  lockfile, tests and delivery.
+- For assigned integration or release, update relevant About pages, Capabilities, README and release notes; follow [Vault release requirements](DEVELOPMENT.md) for synchronized manifests, lockfile, tests and delivery. Scoped workers report deferred integration work rather than automatically releasing.
 
 ## Acceptance tests
 
@@ -235,8 +233,7 @@ Actual locations may be recorded separately when the user enables tracking.
    without losing tags or primary selections, reject invalid changes
    atomically, and verify restoration, persistence, backups and sharing.
    Recorded locations remain distinct from revised suggestions.
-8. Run focused server, web and browser tests and the repository's full
-   `npm run test:all` gate, then check versions and `git diff --check`.
+8. Run relevant focused server, web and browser tests for the assigned change. At full integration/release run the repository's required `npm run test:all` gate, version checks and `git diff --check`. Preserve required CI.
 
 ## Implementation status
 
@@ -267,4 +264,4 @@ sharing, backup/restore and desktop/phone navigation.
   from remaining visible.
 
 Focused server, web and browser coverage accompanies the implementation. Release
-validation and delivery results are recorded in `HANDOFF.md`.
+historical validation and delivery results are recorded in [HANDOFF.md](HANDOFF.md); verify current evidence on the assigned PR and CI.

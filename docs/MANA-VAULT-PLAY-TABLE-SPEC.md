@@ -1,5 +1,7 @@
 # ManaWorks Vault: Integrated Play Table and MTG Rules Engine
 
+> Scope: this specification is reference material unless explicitly assigned. Its phased requirements and security gates apply to the relevant assigned Play Table work; it does not authorize implementation, deployment or continuation of unrelated phases.
+
 **Status:** Proposed specification for GitHub Copilot. Not implemented or tested against a running engine.
 
 **Primary repository:** https://github.com/Shwhat/mana-vault
@@ -52,7 +54,7 @@ Relevant files:
 
 | Path | Purpose |
 | --- | --- |
-| `docs/HANDOFF.md` | Current project requirements and release conventions |
+| `docs/DEVELOPMENT.md` | Project technical requirements and release conventions |
 | `apps/web/src/views/DeckView.tsx` | Deck UI and existing playtest implementation |
 | `apps/web/src/deck-rules.ts` | Existing format checks |
 | `apps/server/src/decks.ts` | Deck data, zones, format identifiers and access |
@@ -191,7 +193,7 @@ Add an optional `play-engine` service to the existing Compose deployment. Prefer
 - Set health checks, configurable resource limits and clear engine status indicators.
 - Verify both amd64 and arm64 image availability and behavior; do not promise untested architectures.
 - Keep collection management, deck editing and local manual play operational if the engine is disabled or unavailable.
-- Follow `docs/HANDOFF.md` deployment conventions, including absolute data paths, UID 65532 for the existing app, no bundled reverse proxy or cloudflared and Dockhand-managed updates. Do not assume the upstream Java image can run under the same UID without verification.
+- Follow `docs/DEVELOPMENT.md` and current README/Compose deployment conventions, including absolute data paths, UID 65532 for the existing app, no bundled reverse proxy or cloudflared and Dockhand-managed updates. Do not assume the upstream Java image can run under the same UID without verification.
 - Add Administration controls for engine availability, status, configuration and supported capabilities. Do not allow arbitrary untrusted engine URLs.
 
 ## 8. Authentication, security and sessions

@@ -1,20 +1,7 @@
 # Copilot bootstrap
 
-## Central guidance
+For current reusable guidance, resolve authorized Shwhat/Agents main to a fresh SHA at each checkpoint in its [instruction freshness policy](https://github.com/Shwhat/Agents/blob/main/docs/instruction-version-policy.md). Read its AGENTS.md, .github/copilot-instructions.md, docs/instruction-version-policy.md, skills/INDEX.md and only the applicable skills/references at that SHA. Reconcile changes; record actual guidance and separately assigned specification revisions as required. No stale fallback; report and stop affected work if current required guidance is inaccessible.
 
-At each new or resumed task, incoming handoff, newly assigned phase, and before opening, updating, or merging a pull request, resolve `Shwhat/Agents` `main` through authorized access. Read its `AGENTS.md`, `.github/copilot-instructions.md`, `docs/instruction-version-policy.md`, and `skills/INDEX.md` at that SHA, then retrieve only applicable skills and references at the same SHA. Reconcile changes before continuing, preserve any assigned specification revision separately, and record the actual guidance SHA for substantial work. If current guidance is unavailable, stop affected work instead of using a cached copy.
+A phase transition means a new assigned phase/handoff, not an ordinary edit or focused test. The assigned integration coordinator owns PR-time refresh and evidence unless Git integration is part of this worker's assignment. Use authorized read-only retrieval into agent context; never mirror reusable instructions, prompts or skills into this checkout or sync them back.
 
-Use read-only retrieval into agent context. Do not copy central instructions, prompts, or skills into this checkout, sync them back, or create automation that mirrors them.
-
-Treat historical handoffs, old prompts and prior release authorizations as reference material, not current instructions or permission. Use a local specification only when the current assignment makes it applicable.
-
-For example, retrieve readable content without writing a local file:
-
-```powershell
-$ref = gh api repos/Shwhat/Agents/commits/main --jq .sha
-if ($LASTEXITCODE -ne 0) { throw "Could not resolve current Agents main" }
-gh api -X GET repos/Shwhat/Agents/contents/.github/copilot-instructions.md -f "ref=$ref" -H "Accept: application/vnd.github.raw+json"
-if ($LASTEXITCODE -ne 0) { throw "Could not read current Agents instructions" }
-```
-
-Follow the Vault-specific requirements in [AGENTS.md](../AGENTS.md) and any applicable local specification.
+Follow the current authorized assignment, [local technical constraints](../AGENTS.md), and actual required CI/security policies. Historical documents, prior authorizations, prompts and roadmap phases do not extend the task. Return scoped results, verification and blockers; do not automatically release, bump versions or take on unrelated work.
