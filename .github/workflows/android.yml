@@ -1,10 +1,6 @@
 name: Android app
 
-# Pull requests and pushes to main build a debug APK (signed with the shared
-# debug key in apps/android/android/app) and keep it with the run as
-# mana-vault-X.Y.Z-debug. Pushes to main also replace the "debug" pre-release
-# with that APK. A version tag (vX.Y.Z) builds the signed release APK
-# and attaches it to the GitHub release.
+# CI builds a debug APK as a run artifact only. Publication is handled by release.yml.
 on:
   pull_request:
     paths:
@@ -17,11 +13,10 @@ on:
       - ".github/workflows/android.yml"
   push:
     branches: [main]
-    tags: ["v*"]
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   build:
@@ -54,7 +49,6 @@ jobs:
         working-directory: apps/android
 
       - name: Build the debug app
-        if: "!startsWith(github.ref, 'refs/tags/v')"
         working-directory: apps/android/android
         run: |
           ./gradlew --no-daemon assembleDebug
@@ -64,53 +58,8 @@ jobs:
           echo "VERSION=$version" >> "$GITHUB_ENV"
 
       - name: Keep the debug APK with this run
-        if: "!startsWith(github.ref, 'refs/tags/v')"
         uses: actions/upload-artifact@v4
         with:
           name: mana-vault-${{ env.VERSION }}-debug
           path: ${{ runner.temp }}/debug/*.apk
 
-      - name: Put the debug APK on the Debug build pre-release
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          gh release delete debug --cleanup-tag --yes || true
-          gh release create debug "$RUNNER_TEMP"/debug/*.apk --prerelease --target "$GITHUB_SHA" \
-            --title "Debug build $VERSION" \
-            --notes "Debug APK built from main at $GITHUB_SHA. Signed with the shared debug key, so it installs over the previous debug build. The app's update check ignores this pre-release."
-
-      - name: Build and sign the release app
-        if: startsWith(github.ref, 'refs/tags/v')
-        env:
-          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-          MANAVAULT_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          MANAVAULT_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          MANAVAULT_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-        working-directory: apps/android/android
-        run: |
-          if [ -z "$KEYSTORE_BASE64" ]; then
-            echo "The repository secret ANDROID_KEYSTORE_BASE64 is missing. See the Android app section of the README." >&2
-            exit 1
-          fi
-          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
-          export MANAVAULT_KEYSTORE="$RUNNER_TEMP/release.jks"
-          ./gradlew --no-daemon assembleRelease
-          version=$(node -p "require('../../../package.json').version")
-          "$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)/apksigner" verify app/build/outputs/apk/release/app-release.apk
-          mkdir -p "$RUNNER_TEMP/out"
-          cp app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/out/mana-vault-$version.apk"
-          rm -f "$RUNNER_TEMP/release.jks"
-
-      - name: Keep the APK with this run
-        if: startsWith(github.ref, 'refs/tags/v')
-        uses: actions/upload-artifact@v4
-        with:
-          name: mana-vault-apk
-          path: ${{ runner.temp }}/out/*.apk
-
-      - name: Attach the APK to the release
-        if: startsWith(github.ref, 'refs/tags/v')
-        uses: softprops/action-gh-release@v2
-        with:
-          files: ${{ runner.temp }}/out/*.apk

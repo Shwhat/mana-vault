@@ -3,6 +3,10 @@ name: Publish About guide to wiki
 on:
   push:
     branches: [main]
+    paths:
+      - 'apps/web/src/about/**'
+      - 'scripts/wiki-guide*.mjs'
+      - '.github/workflows/wiki.yml'
   workflow_dispatch:
 
 permissions:

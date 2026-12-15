@@ -1,0 +1,275 @@
+name: Explicit application release
+on:
+  workflow_dispatch:
+    inputs:
+      channel:
+        type: choice
+        options: [preview, stable]
+        default: preview
+        required: true
+      source_sha:
+        description: Full current main commit SHA
+        type: string
+        required: true
+      version:
+        description: Exact committed application version (prepare via separate PR)
+        type: string
+        required: true
+      dry_run:
+        type: boolean
+        default: true
+        required: true
+      confirmation:
+        description: 'For publication only: publish CHANNEL VERSION SHA'
+        type: string
+        required: false
+        default: ''
+permissions:
+  contents: read
+concurrency:
+  group: vault-explicit-release
+  cancel-in-progress: false
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.plan.outputs.version }}
+      tag: ${{ steps.plan.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validate request, source and version
+        id: plan
+        env:
+          CHANNEL: ${{ inputs.channel }}
+          DRY_RUN: ${{ inputs.dry_run }}
+          SOURCE_SHA: ${{ inputs.source_sha }}
+          EXPECTED_VERSION: ${{ inputs.version }}
+          CONFIRM: ${{ inputs.confirmation }}
+          ENABLED: ${{ vars.RELEASE_PUBLICATION_ENABLED }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = refs/heads/main
+          test "$SOURCE_SHA" = "$GITHUB_SHA"
+          export CURRENT_SHA=$(git ls-remote --exit-code origin refs/heads/main | cut -f1)
+          node scripts/release-plan.mjs gate
+          version=$(node scripts/release-plan.mjs check)
+          if [ "$CHANNEL" = stable ]; then tag="v$version"; else tag="preview-$SOURCE_SHA"; fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          node scripts/release-plan.mjs notes > release-notes.txt
+          printf '\nSource revision: %s\nChannel: %s\n' "$SOURCE_SHA" "$CHANNEL" >> release-notes.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-plan
+          path: release-notes.txt
+  verify:
+    needs: prepare
+    uses: ./.github/workflows/publish-container.yml
+    permissions:
+      contents: read
+  engine:
+    needs: prepare
+    uses: ./.github/workflows/play-engine-integration.yml
+    permissions:
+      contents: read
+  container:
+    needs: [prepare, verify, engine]
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: docker/setup-qemu-action@v3
+      - uses: docker/setup-buildx-action@v3
+      - name: Build multi-architecture OCI archive without publishing
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          platforms: linux/amd64,linux/arm64
+          push: false
+          outputs: type=oci,dest=${{ runner.temp }}/vault.oci.tar
+          provenance: false
+          sbom: false
+          labels: |
+            org.opencontainers.image.revision=${{ github.sha }}
+            org.opencontainers.image.version=${{ needs.prepare.outputs.version }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - name: Record archive checksum
+        run: |
+          cd "$RUNNER_TEMP"
+          sha256sum vault.oci.tar > vault.oci.tar.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: container-oci
+          path: |
+            ${{ runner.temp }}/vault.oci.tar
+            ${{ runner.temp }}/vault.oci.tar.sha256
+          compression-level: 0
+          retention-days: 7
+  android:
+    needs: [prepare, verify, engine]
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - run: npm ci
+      - run: npm run build -w @mana-vault/web
+      - run: npx cap sync android
+        working-directory: apps/android
+      - name: Build and verify debug APK
+        working-directory: apps/android/android
+        env:
+          VERSION: ${{ needs.prepare.outputs.version }}
+        run: |
+          set -euo pipefail
+          ./gradlew --no-daemon assembleDebug
+          mkdir -p "$RUNNER_TEMP/apk"
+          cp app/build/outputs/apk/debug/app-debug.apk "$RUNNER_TEMP/apk/mana-vault-$VERSION-debug.apk"
+          "$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)/apksigner" verify "$RUNNER_TEMP/apk/mana-vault-$VERSION-debug.apk"
+      - name: Build and verify signed stable APK
+        if: inputs.channel == 'stable' && !inputs.dry_run
+        working-directory: apps/android/android
+        env:
+          VERSION: ${{ needs.prepare.outputs.version }}
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          MANAVAULT_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          MANAVAULT_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          MANAVAULT_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          test -n "$KEYSTORE_BASE64"
+          umask 077
+          export MANAVAULT_KEYSTORE="$RUNNER_TEMP/release.jks"
+          trap 'rm -f "$MANAVAULT_KEYSTORE"' EXIT
+          printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$MANAVAULT_KEYSTORE"
+          ./gradlew --no-daemon assembleRelease
+          "$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)/apksigner" verify app/build/outputs/apk/release/app-release.apk
+          cp app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/apk/mana-vault-$VERSION.apk"
+      - name: Record APK checksums
+        run: |
+          cd "$RUNNER_TEMP/apk"
+          sha256sum *.apk > SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-apk
+          path: ${{ runner.temp }}/apk/
+          retention-days: 7
+  publish:
+    if: inputs.dry_run == false
+    needs: [prepare, verify, engine, container, android]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: ${{ inputs.channel == 'stable' && 'stable-release' || 'preview-release' }}
+    permissions:
+      contents: write
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-plan
+          path: release-plan
+      - uses: actions/download-artifact@v4
+        with:
+          name: container-oci
+          path: container
+      - uses: actions/download-artifact@v4
+        with:
+          name: android-apk
+          path: apk
+      - name: Revalidate authorization and artifacts before any writes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CHANNEL: ${{ inputs.channel }}
+          DRY_RUN: ${{ inputs.dry_run }}
+          SOURCE_SHA: ${{ inputs.source_sha }}
+          EXPECTED_VERSION: ${{ inputs.version }}
+          CONFIRM: ${{ inputs.confirmation }}
+          ENABLED: ${{ vars.RELEASE_PUBLICATION_ENABLED }}
+          TAG: ${{ needs.prepare.outputs.tag }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = refs/heads/main
+          test "$SOURCE_SHA" = "$GITHUB_SHA"
+          export CURRENT_SHA=$(git ls-remote --exit-code origin refs/heads/main | cut -f1)
+          node scripts/release-plan.mjs gate
+          (cd container && sha256sum -c vault.oci.tar.sha256)
+          (cd apk && sha256sum -c SHA256SUMS)
+          test -f "apk/mana-vault-$EXPECTED_VERSION-debug.apk"
+          if [ "$CHANNEL" = stable ]; then test -f "apk/mana-vault-$EXPECTED_VERSION.apk"; fi
+          # Distinguish absent ref (exit 2) from network/auth failure.
+          set +e
+          git ls-remote --exit-code origin "refs/tags/$TAG" > /dev/null
+          status=$?
+          set -e
+          test "$status" = 2 || { echo "Existing tag or remote check failed; no overwrite"; exit 1; }
+          gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '.[] | [.tag_name, .draft, .prerelease] | @tsv' > "$RUNNER_TEMP/releases"
+          if cut -f1 "$RUNNER_TEMP/releases" | grep -Fxq "$TAG"; then echo "Release already exists; recover manually"; exit 1; fi
+          if [ "$CHANNEL" = stable ]; then
+            while IFS=$'\t' read -r old draft prerelease; do
+              if [ "$draft" = false ] && [ "$prerelease" = false ]; then
+                test "$(node scripts/release-plan.mjs compare "$EXPECTED_VERSION" "${old#v}")" = 1 || { echo "Stable version must increase"; exit 1; }
+              fi
+            done < "$RUNNER_TEMP/releases"
+          fi
+      - name: Install OCI registry transport
+        run: sudo apt-get update && sudo apt-get install -y skopeo
+      - name: Publish exact validated artifacts; advance channel alias last
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CHANNEL: ${{ inputs.channel }}
+          VERSION: ${{ needs.prepare.outputs.version }}
+          TAG: ${{ needs.prepare.outputs.tag }}
+        run: |
+          set -euo pipefail
+          image=ghcr.io/shwhat/mana-vault
+          printf '%s' "$GH_TOKEN" | skopeo login --username "$GITHUB_ACTOR" --password-stdin ghcr.io
+          # No ambiguous registry errors may be treated as missing.
+          if skopeo inspect "docker://$image:$TAG" > /dev/null 2> "$RUNNER_TEMP/inspect-error"; then
+            echo "Image tag already exists; no overwrite"; exit 1
+          fi
+          grep -Eiq 'manifest unknown|name unknown' "$RUNNER_TEMP/inspect-error" || { echo "Could not establish image tag absence"; exit 1; }
+          test "$(git ls-remote --exit-code origin refs/heads/main | cut -f1)" = "$GITHUB_SHA"
+          skopeo copy --all --preserve-digests "oci-archive:container/vault.oci.tar" "docker://$image:$TAG"
+          digest=$(skopeo inspect --raw "docker://$image:$TAG" | sha256sum | cut -d' ' -f1)
+          printf '\nContainer: %s@sha256:%s\n' "$image" "$digest" >> release-plan/release-notes.txt
+          printf '\nAPK SHA-256:\n' >> release-plan/release-notes.txt
+          cat apk/SHA256SUMS >> release-plan/release-notes.txt
+          if [ "$CHANNEL" = stable ]; then
+            gh release create "$TAG" apk/*.apk apk/SHA256SUMS --draft --target "$GITHUB_SHA" --title "Vault $VERSION" --notes-file release-plan/release-notes.txt
+            gh release edit "$TAG" --draft=false --latest=true
+            alias=latest
+          else
+            gh release create "$TAG" apk/*.apk apk/SHA256SUMS --draft --prerelease --target "$GITHUB_SHA" --title "Vault preview $VERSION" --notes-file release-plan/release-notes.txt
+            gh release edit "$TAG" --draft=false --latest=false
+            alias=preview
+          fi
+          test "$(git ls-remote --exit-code origin refs/heads/main | cut -f1)" = "$GITHUB_SHA"
+          skopeo copy --all --preserve-digests "docker://$image@sha256:$digest" "docker://$image:$alias"
+          test "$(skopeo inspect --raw "docker://$image:$alias" | sha256sum | cut -d' ' -f1)" = "$digest"
+          gh release view "$TAG" --json tagName,isDraft,isPrerelease,url,assets

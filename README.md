@@ -50,7 +50,7 @@ The server maintains a local card catalog, collection and deck data in SQLite, w
 - **Play workspace (0.30.0 and later):** offline manual solo, private two- or four-player Commander tables, invited spectators, tabletop controls and manual history with player-reported outcomes and timings.
 - **Trades and Home (0.25.0):** browse other accounts' trade binders, select source and destination collections, and see recent decks, collections and trade activity.
 
-See the [complete release notes](https://github.com/Shwhat/mana-vault/wiki/release-notes) or their [source in the repository](apps/web/src/about/27-release-notes.md). Android APKs are listed on [GitHub Releases](https://github.com/Shwhat/mana-vault/releases); a debug pre-release is not a stable release.
+See the [complete release notes](https://github.com/Shwhat/mana-vault/wiki/release-notes) or their [source in the repository](apps/web/src/about/27-release-notes.md). Android APKs are listed on [GitHub Releases](https://github.com/Shwhat/mana-vault/releases); a debug or preview pre-release is not a stable release. Application publication is explicitly authorized, not triggered by ordinary merges.
 
 ## Features
 
@@ -308,6 +308,7 @@ Use **Administration → Storage and backups** to schedule and restore server ba
 | [Issues](https://github.com/Shwhat/mana-vault/issues) | Bug reports and feature requests |
 | [Screenshot checklist](docs/SCREENSHOT-CHECKLIST.md) | Live backlog of missing screenshots and new release reviews |
 | [Development reference](docs/DEVELOPMENT.md) | Technical requirements, code map and release conventions |
+| [Release operations](docs/RELEASE.md) | Explicit preview/stable releases, version preparation and dry runs |
 | [Historical handoff](docs/HANDOFF.md) | Historical release evidence and decisions; not current instructions |
 | [Tab implementation guide](docs/tab-implementation-guide.md) | Shared card design, controls, layout migrations and acceptance checklist for new tabs |
 
