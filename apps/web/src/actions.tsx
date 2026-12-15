@@ -395,7 +395,7 @@ export function useActions(store: Store): Record<string, Action> {
           dialog("Open deck", [
             ["deck", "Deck", deck?.id ?? store.decks[0]?.id ?? "", "select",
               store.decks.map((item) => [item.id, `${item.name} (${formatName(item.format)}, ${item.card_count ?? 0} cards)`])],
-          ], async (values) => { await store.openDeck(String(values.deck)); store.setView("deck"); }, "Open");
+          ], async (values) => { if (await store.openDeck(String(values.deck))) store.setView("deck"); }, "Open");
         },
       },
       "deck.rename": { label: "Rename deck...", short: "Rename", icon: "rename", disabled: !deck, run: () => renameDeckDialog(store) },

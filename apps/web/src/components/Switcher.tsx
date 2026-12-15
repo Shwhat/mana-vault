@@ -108,7 +108,7 @@ function SwitcherList({ kind, items, currentId, anchor, actions, onClose }: {
       store.openCollection(item.id);
       store.setView("collection");
     } else {
-      void store.openDeck(item.id).then(() => store.setView("deck"));
+      void store.openDeck(item.id).then((opened) => { if (opened) store.setView("deck"); });
     }
   };
   // one click: the row becomes where new cards go and the list stays open

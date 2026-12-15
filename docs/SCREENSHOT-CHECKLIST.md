@@ -6,7 +6,7 @@ Live backlog for the [GitHub front page](../README.md).
 
 **47 screenshots outstanding / 11 covered.**
 
-Latest release in the notes: **v0.62.0**.
+Latest release in the notes: **v0.63.0**.
 
 A screenshot disappears from this list when its registered image exists in the repository and is embedded in the README. A file upload or a text link alone does not count. If an image or its embed is removed, the item returns.
 

@@ -51,12 +51,12 @@ const openCollection = (store: Store, item: Collection) => {
 };
 
 /** Opens a deck in the deck view and makes it where new cards go. */
-const openDeck = (store: Store, deck: Deck) => void store.openDeck(deck.id).then(() => store.setView("deck"));
+const openDeck = (store: Store, deck: Deck) => void store.openDeck(deck.id).then((opened) => { if (opened) store.setView("deck"); });
 
 /** Commands that act on the open deck run on this deck: it is opened first, without changing where new cards go. */
 const withDeck = (store: Store, deck: Deck, run: () => void) => {
   if (store.deck?.id === deck.id) return run();
-  void store.openDeck(deck.id, true).then(run);
+  void store.openDeck(deck.id, true).then((opened) => { if (opened) run(); });
 };
 
 /**

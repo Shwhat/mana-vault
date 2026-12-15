@@ -153,8 +153,14 @@ test("Library uses shared card pictures and movable role bubbles in grid, binder
   await layout.locator('[data-slot="off"]').click();
   await page.keyboard.press("Escape");
   await expect(card.locator(".library-roles")).toHaveCount(0);
-  await expect.poll(async () => (await (await page.request.get("/api/prefs")).json()).cardLayout.sections.library.tr).toEqual([]);
+  await expect.poll(async () => {
+    const layout = (await (await page.request.get("/api/prefs")).json()).cardLayout;
+    return layout.same === false && !Object.values(layout.sections.library).flat().includes("roles");
+  }).toBe(true);
   await page.reload();
+  await expect(catalog).toBeVisible();
+  await expect(card).toHaveCount(1);
+  await expect(card.locator(".library-roles")).toHaveCount(0);
   await modeTab(page, "Library");
   await expect(card.locator(".library-roles")).toHaveCount(0);
   await catalog.getByRole("button", { name: /^Options/ }).click();

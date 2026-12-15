@@ -231,7 +231,10 @@ export async function buildApp(
     if (PUBLIC_PATHS.has(path) || request.user || (path === "/api/devices" && request.method === "POST")
       || ((request.method === "GET" || request.method === "HEAD") && (/^\/share\/[\w-]{10,64}$/.test(path) || CUSTOM_PUBLIC.test(path) || EXTRAS_PUBLIC.test(path) || NOTES_PUBLIC.test(path) || PICTURE_PATH.test(path)))) return;
     if (path.startsWith("/api/")) return reply.code(401).send({ error: "You are signed out. Sign in again to continue." });
-    if (path === "/" || path.endsWith(".html") || !path.includes(".")) return reply.redirect("/login");
+    if (path === "/" || path.endsWith(".html") || !path.includes(".")) {
+      const returnTo = request.method === "GET" && (/^\/app\//.test(path) || /^\/about(?:\/|$)/.test(path)) ? request.url : "";
+      return reply.redirect(returnTo ? `/login?next=${encodeURIComponent(returnTo)}` : "/login");
+    }
     return reply.code(401).send({ error: "Signed out" });
   });
 

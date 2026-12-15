@@ -5,6 +5,7 @@ This page lists what ManaWorks Vault does in the current version, followed by wh
 ## Available now
 
 - Search the built-in user guide from Help on desktop or phone, with excerpts and links to matching sections. Android can search the bundled guide offline.
+- Use browser Back and Forward and bookmark main views, individual collections, decks, Wiki pages, purchase entries, trades, card pages and About guide pages. Access permissions still apply; filters, sub-tabs, dialogs and live game state are not included.
 
 ### Card search
 

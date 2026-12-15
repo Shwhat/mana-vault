@@ -3,6 +3,7 @@ import { appFetch, SignedOutError } from "./android/net";
 import { appRequest } from "./android/offline";
 import { apiUrl, appSettings, isApp, saveBlob } from "./android/platform";
 import { RequestCache } from "./request-cache";
+import { loginPath } from "./navigation";
 
 const reads = new RequestCache();
 export const invalidateRequests = () => reads.clear();
@@ -88,7 +89,7 @@ async function sendRequest<T>(url: string, init: RequestInit): Promise<T> {
   });
   if (response.status === 401 && !url.startsWith("/api/password")) {
     invalidateRequests();
-    window.location.href = "/login";
+    window.location.href = loginPath(window.location);
     throw new SignedOutError("You are signed out.");
   }
   if (!response.ok) {
@@ -106,7 +107,7 @@ export async function fetchFile(url: string): Promise<Response> {
   const response = await fetch(url, { credentials: "same-origin" });
   if (response.status === 401) {
     invalidateRequests();
-    window.location.href = "/login";
+    window.location.href = loginPath(window.location);
     throw new SignedOutError("You are signed out.");
   }
   return response;
@@ -127,7 +128,7 @@ async function uploadFile<T>(url: string, method: "POST" | "PUT", file: Blob, na
   const response = isApp() ? await appFetch(url, init, 180_000)
     : await fetch(url, { ...init, credentials: "same-origin", headers: { ...(init.headers as Record<string, string>), "x-mana-vault": "1" } });
   if (response.status === 401) {
-    if (!isApp()) window.location.href = "/login";
+    if (!isApp()) window.location.href = loginPath(window.location);
     throw new SignedOutError("You are signed out.");
   }
   const body = (await response.json().catch(() => ({}))) as T & { error?: string };

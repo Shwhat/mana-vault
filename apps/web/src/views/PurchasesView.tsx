@@ -675,6 +675,11 @@ export function PurchasesView({ actions: _actions }: { actions: Record<string, A
   const [period, setPeriod] = useKept<Period>("purchases:period", "all");
   const [list, setList] = useState<PurchaseList | null>(null);
   const [open, setOpen] = useKept<string | null>("purchases:open", null);
+  const { navigateItem } = store;
+  const showEntry = useCallback((id: string | null) => {
+    setOpen(id);
+    navigateItem("purchases", id);
+  }, [setOpen, navigateItem]);
   const [error, setError] = useState("");
   const opening = useActiveOpening();
   const load = useCallback(async () => {
@@ -690,7 +695,7 @@ export function PurchasesView({ actions: _actions }: { actions: Record<string, A
   }, [period]);
   useEffect(() => { void load(); }, [load]);
   useEffect(() => {
-    const show = (event: Event) => { const id = (event as CustomEvent<string>).detail; void load(); if (id) setOpen(id); };
+    const show = (event: Event) => { const id = (event as CustomEvent<string>).detail; void load(); if (id) showEntry(id); };
     const reload = () => void load();
     window.addEventListener("mana-vault:purchases", show);
     window.addEventListener(PURCHASES_CHANGED, reload);
@@ -698,12 +703,17 @@ export function PurchasesView({ actions: _actions }: { actions: Record<string, A
       window.removeEventListener("mana-vault:purchases", show);
       window.removeEventListener(PURCHASES_CHANGED, reload);
     };
-  }, [load]);
+  }, [load, showEntry]);
   // undo and redo change entries: the view reloads with them
   const undoCount = store.undoStack.length + store.redoStack.length;
   useEffect(() => { if (list) void load(); }, [undoCount]); // eslint-disable-line react-hooks/exhaustive-deps
-  const saved = (entry: Entry) => { void load(); setOpen(entry.id); };
-  const missingEntry = useCallback(() => { setOpen(null); setTab("history"); }, [setOpen, setTab]);
+  const saved = (entry: Entry) => { void load(); showEntry(entry.id); };
+  const missingEntry = useCallback(() => {
+    store.flash("This purchase entry is unavailable.", "err");
+    setOpen(null);
+    setTab("history");
+    navigateItem("purchases", null, true);
+  }, [setOpen, setTab, navigateItem, store.flash]);
   // each part keeps its scroll position while the tab is closed (0.21.0)
   const wrap = useRef<HTMLDivElement>(null);
   useKeptScroll(`purchases:${open ?? tab}`, wrap, !!list);
@@ -714,7 +724,7 @@ export function PurchasesView({ actions: _actions }: { actions: Record<string, A
         <span className="phname">Purchases</span>
         <div className="seg" role="tablist" aria-label="Purchases view">
           {([["summary", "Summary"], ["history", "History"]] as const).map(([id, label]) => (
-            <button key={id} type="button" role="tab" aria-selected={tab === id && !open} className={tab === id && !open ? "on" : ""} onClick={() => { setTab(id); setOpen(null); }}>{label}</button>
+            <button key={id} type="button" role="tab" aria-selected={tab === id && !open} className={tab === id && !open ? "on" : ""} onClick={() => { setTab(id); showEntry(null); }}>{label}</button>
           ))}
         </div>
         <button type="button" className="btn small primary" disabled={!list}
@@ -725,13 +735,13 @@ export function PurchasesView({ actions: _actions }: { actions: Record<string, A
         <button type="button" className="btn small" onClick={() => virtualPacksDialog(store)}>Open virtual packs...</button>
         <button type="button" className="btn small" onClick={() => placesDialog(store)}>Places...</button>
         <button type="button" className="btn small" onClick={() => void exportPurchases(store, "entries")}>Export...</button>
-        {opening && <button type="button" className="badge opening openingchip" title="Cards added to its collection are tied to this opening. Click to open its purchase" onClick={() => setOpen(opening.entryId)}>Opening: {opening.name}{packLabel(opening) ? ` (${packLabel(opening)})` : ""}</button>}
+        {opening && <button type="button" className="badge opening openingchip" title="Cards added to its collection are tied to this opening. Click to open its purchase" onClick={() => showEntry(opening.entryId)}>Opening: {opening.name}{packLabel(opening) ? ` (${packLabel(opening)})` : ""}</button>}
         {opening?.hasNext && <button type="button" className="btn small" onClick={() => void goNextPack(store)}>Next pack</button>}
       </div>
       <div className="list purchasewrap" ref={wrap}>
         {error && <p className="note err">{error}</p>}
         {!list && !error && <p className="note">Loading the purchase history</p>}
-        {list && open && <EntryPage key={open} id={open} list={list} onClose={() => setOpen(null)} onChanged={() => void load()} onMissing={missingEntry} />}
+        {list && open && <EntryPage key={open} id={open} list={list} onClose={() => showEntry(null)} onChanged={() => void load()} onMissing={missingEntry} />}
         {list && !open && tab === "summary" && (
           <>
             <div className="btnrow">
@@ -742,7 +752,7 @@ export function PurchasesView({ actions: _actions }: { actions: Record<string, A
             <SpendChart key={`${currency}-${list.entries.length}`} currency={currency} />
           </>
         )}
-        {list && !open && tab === "history" && <History list={list} currency={currency} onOpen={setOpen} onChanged={() => void load()} />}
+        {list && !open && tab === "history" && <History list={list} currency={currency} onOpen={showEntry} onChanged={() => void load()} />}
       </div>
     </div>
   );

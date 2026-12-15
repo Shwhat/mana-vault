@@ -77,6 +77,7 @@ See the [complete release notes](https://github.com/Shwhat/mana-vault/wiki/relea
 - Multiple accounts, shareable collections and decks, and per-account preferences.
 - Concurrent JSON reads are shared within a page; preferences save only when changed. Polling and live streams pause in hidden browser tabs/WebViews and refresh on return, without stopping server jobs or Android's native background delivery.
 - Desktop workspace with dockable panels, keyboard shortcuts and light/dark themes.
+- Browser history and bookmarks for main views, individual collections, decks, Wiki pages, purchase entries, trades, card pages and About guide pages. Bookmarks do not include filters, sub-tabs, dialogs or live game state.
 - Home dashboard with recent collections and decks, trade activity, scans and Inbox offers.
 - Import and export support for ManaWorks Vault, Moxfield, ManaBox, Archidekt, Deckbox, TCGplayer and plain text, with supported formats depending on the data type.
 

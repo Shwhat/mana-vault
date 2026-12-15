@@ -7,6 +7,10 @@
 
 The installed version is shown at the top of the in-app guide.
 
+## 0.63.0 (2026-12-14): Browser navigation
+
+- Add browser history and bookmarkable addresses for main views, individual collections, decks, Wiki pages, purchase entries, trades, card pages and the About guide. Return to the destination after sign-in or an expired session; access permissions still apply. Filters, sub-tabs, dialogs and live game state are not included.
+
 ## 0.62.0 (2026-12-14): Sealed inventory, search and page creation
 
 - Track independent sealed inventory in collections, optionally link purchase lines, separate unopened packs, and confirm selected pulls or adjusted fixed contents. Backups include sealed inventory; Android requires a connection and completed inventory sync.

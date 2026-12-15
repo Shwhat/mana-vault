@@ -41,7 +41,8 @@ export type LibraryDeps = {
   refreshAfterChange: () => Promise<void>;
   reloadCollections: () => Promise<Collection[]>;
   reloadDecks: () => Promise<void>;
-  openDeck: (id: string, quiet?: boolean) => Promise<void>;
+  openDeck: (id: string, quiet?: boolean) => Promise<boolean>;
+  onOpenCollection: (id: string) => void;
   closeDeck: () => void;
   collectionName: (id: string | null) => string;
   checked: Set<string>;
@@ -78,6 +79,7 @@ export function useLibraryState(deps: LibraryDeps) {
     const change: Partial<Prefs> = { openCollection: created.id };
     if (!live.current.prefs.targetCollection || list.length === 1) change.targetCollection = created.id;
     setPrefs(change);
+    depsRef.current.onOpenCollection(created.id);
     flash(`${created.name} created`);
     return created;
   }, [live, reloadCollections, setPrefs, flash]);
@@ -88,7 +90,10 @@ export function useLibraryState(deps: LibraryDeps) {
     flash(`${saved.name} saved`);
   }, [refreshAfterChange, flash]);
 
-  const openCollection = useCallback((id: string) => setPrefs({ openCollection: id }), [setPrefs]);
+  const openCollection = useCallback((id: string) => {
+    setPrefs({ openCollection: id });
+    depsRef.current.onOpenCollection(id);
+  }, [setPrefs]);
 
   const setTargetCollection = useCallback((id: string) => {
     setPrefs({ targetCollection: id, addTo: "collection" });
