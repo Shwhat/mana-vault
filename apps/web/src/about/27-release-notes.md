@@ -7,6 +7,11 @@
 
 The installed version is shown at the top of the in-app guide.
 
+## 0.64.0 (2026-12-14): Card panel information
+
+- Expand Card panel sections for versions, format legality, dated rulings, store prices, price history, product contents, printed text and leadership. Browse versions without changing the selected card, and retry failed detail requests. Add proxies and scan from the panel.
+- Include power and toughness in card detail responses. Report price-history loading errors instead of showing an empty history.
+
 ## 0.63.1 (2026-12-14): Deck refresh after navigation
 
 - Keep a completed deck edit visible when switching views while the deck refresh is in progress, without allowing an older deck selection to replace a newer one.

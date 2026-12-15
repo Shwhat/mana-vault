@@ -808,7 +808,7 @@ export async function buildApp(
 
   app.get<{ Params: { cardId: string } }>("/api/cards/:cardId", async (request, reply) => {
     const row = database.prepare(
-      `SELECT id, oracle_id, name, mana_cost, mana_value, type_line, oracle_text, colors, color_identity, legalities,
+      `SELECT id, oracle_id, name, mana_cost, mana_value, type_line, oracle_text, power, toughness, colors, color_identity, legalities,
               set_code, set_name, collector_number, rarity, image_url, released_at, artist, ${cardPriceColumns("cards")}
        FROM cards WHERE id = ?`,
     ).get(request.params.cardId);

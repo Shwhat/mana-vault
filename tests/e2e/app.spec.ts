@@ -305,6 +305,147 @@ test("Help searches guide sections on desktop and phone", async ({ page }) => {
   await expect(page.locator("#view-about .abpage h2", { hasText: "Web pages" })).toBeInViewport();
 });
 
+test("Card panel shows expandable format legality and rulings", async ({ page }) => {
+  await signUp(page, "card-info");
+  await page.route(/\/api\/cards\/[^/?]+$/, async (route) => {
+    const response = await route.fetch();
+    const card = await response.json() as Record<string, unknown>;
+    const legalities = card.name === "Sol Ring" ? JSON.stringify({ commander: "legal", vintage: "restricted", legacy: "banned", modern: "not_legal" }) : "{";
+    await route.fulfill({ response, json: { ...card, legalities } });
+  });
+  let attempts = 0;
+  await page.route("**/api/cards/*/rulings", (route) => {
+    attempts += 1;
+    return attempts === 1
+      ? route.fulfill({ status: 503, json: { error: "Rulings unavailable" } })
+      : route.fulfill({ json: attempts === 2 ? [{ date: "2026-01-02", text: "A dated ruling." }] : [] });
+  });
+  await search(page, "Sol Ring");
+  await page.locator("#view-cards .row", { hasText: "Sol Ring" }).first().locator(".rowtitle b").click();
+  const panel = page.locator(".pbody").filter({ has: page.locator("summary", { hasText: "Format legality" }) });
+  const legality = panel.locator("details").filter({ has: page.locator("summary", { hasText: "Format legality" }) });
+  await legality.locator("summary").click();
+  await expect(legality).toContainText("Commander");
+  await expect(legality).toContainText("restricted");
+  await expect(legality).toContainText("banned");
+  await expect(legality).toContainText("not legal");
+  const rulings = panel.locator("details").filter({ has: page.locator("summary", { hasText: "Rulings" }) });
+  expect(attempts).toBe(0);
+  await rulings.locator("summary").click();
+  await expect(rulings.getByRole("alert")).toContainText("Rulings unavailable");
+  await rulings.getByRole("button", { name: "Retry" }).click();
+  await expect(rulings).toContainText("2026-01-02");
+  await expect(rulings).toContainText("A dated ruling.");
+  const prices = panel.locator("details").filter({ has: page.locator("summary", { hasText: /^Prices$/ }) });
+  await prices.locator("summary").click();
+  await expect(prices).not.toHaveAttribute("open");
+  await search(page, "Lightning Bolt");
+  await page.locator("#view-cards .row", { hasText: "Lightning Bolt" }).first().locator(".rowtitle b").click();
+  await expect(panel.locator(".ident")).toHaveText("Lightning Bolt");
+  expect(attempts).toBe(2);
+  await legality.locator("summary").click();
+  await rulings.locator("summary").click();
+  await expect(legality.getByRole("alert")).toContainText("Could not read format legality");
+  await expect(rulings).toContainText("No rulings");
+  await expect(rulings).not.toContainText("A dated ruling.");
+});
+
+test("Card panel offers the app card page sections and browses versions without changing selection", async ({ page }) => {
+  await signUp(page, "card-sections");
+  await page.route(/\/api\/cards\/bolt-m10$/, async (route) => {
+    const response = await route.fetch();
+    const card = await response.json() as Record<string, unknown>;
+    await route.fulfill({ response, json: { ...card, power: "3", toughness: "4" } });
+  });
+  let versionRequests = 0;
+  await page.route("**/api/cards/*/printings", (route) => {
+    versionRequests += 1;
+    return versionRequests === 1 ? route.fulfill({ status: 503, json: { error: "Versions unavailable" } }) : route.continue();
+  });
+  let marketRequests = 0;
+  await page.route("**/api/cards/*/market", (route) => {
+    marketRequests += 1;
+    return marketRequests === 1 ? route.fulfill({ status: 503, json: { error: "Market unavailable" } }) : route.fulfill({ json: {
+      mainSource: "cardkingdom", prices: [{ store: "cardkingdom", label: "Card Kingdom", currency: "USD", r: 4, rf: null, re: null, b: null, bf: null, be: null }],
+      hasRecord: true, foundIn: [{ id: "box", name: "Example Box", setCode: "m10", product: "box", productLabel: "Boxes", deckName: null, deckCode: null, finishes: [0] }],
+      printedText: "Printed wording.", oracleText: "Oracle wording.", printedType: "Printed Instant", typeLine: "Instant",
+      leadership: { commander: true, oathbreaker: false, brawl: false }, isReprint: true,
+    } });
+  });
+  let historyRequests = 0;
+  await page.route("**/api/cards/*/prices", (route) => {
+    historyRequests += 1;
+    return historyRequests === 1 ? route.fulfill({ status: 503, json: { error: "History unavailable" } })
+      : route.fulfill({ json: [{ day: "2026-01-02", usd: 2.5, usdFoil: null, usdEtched: null }] });
+  });
+  await page.route("**/api/cards/*/store-history", (route) => route.fulfill({ json: [] }));
+  await search(page, "Lightning Bolt");
+  await page.locator("#view-cards .row", { hasText: "Lightning Bolt" }).first().locator(".rowtitle b").click();
+  const panel = page.locator(".cardpanel");
+  const section = (name: string) => panel.locator("details").filter({ has: page.locator("summary", { hasText: new RegExp(`^${name}$`) }) });
+  await expect(panel.locator(".ident")).toHaveText("Lightning Bolt");
+  await expect(panel).toContainText("3/4");
+  expect(versionRequests).toBe(0);
+  const versions = section("Versions");
+  await versions.locator("summary").focus();
+  await page.keyboard.press("Enter");
+  await expect(versions.getByRole("alert")).toContainText("Versions unavailable");
+  await versions.getByRole("button", { name: "Retry" }).click();
+  await expect(versions.getByRole("button", { name: /Limited Edition Alpha/ })).toBeVisible();
+  const prices = section("Store prices");
+  await prices.locator("summary").click();
+  await expect(prices.getByRole("alert")).toContainText("Market unavailable");
+  await prices.getByRole("button", { name: "Retry" }).click();
+  await expect(prices).toContainText("Card Kingdom (main)");
+  await expect(prices).toContainText("$4.00");
+  const details = section("Printed text and leadership");
+  await details.locator("summary").click();
+  await details.getByRole("button", { name: "Printed" }).click();
+  await expect(details).toContainText("Printed wording.");
+  await expect(details).toContainText("Can lead Commander");
+  await expect(details).toContainText("Reprint");
+  const history = section("Price history");
+  await history.locator("summary").click();
+  await expect(history.getByRole("alert")).toContainText("History unavailable");
+  await history.getByRole("button", { name: "Retry" }).click();
+  await expect(history.getByRole("img", { name: /Price history/ })).toBeVisible();
+  await expect.poll(() => panel.evaluate((element) => element.scrollWidth <= element.clientWidth + 1)).toBe(true);
+  const found = section("Found in");
+  await found.locator("summary").click();
+  await expect(found.getByRole("button", { name: /Example Box/ })).toBeVisible();
+  const originalUrl = page.url();
+  await versions.getByRole("button", { name: /Limited Edition Alpha/ }).focus();
+  await page.keyboard.press("Enter");
+  await expect(panel).toContainText("Limited Edition Alpha (LEA)");
+  await expect(panel.getByRole("button", { name: "Back to selected card" })).toBeVisible();
+  await expect(panel.getByRole("button", { name: "Add as proxy" })).toBeVisible();
+  await expect(panel.getByRole("button", { name: "Scan cards" })).toBeVisible();
+  await expect(page.locator("#view-cards .row", { hasText: "Lightning Bolt" })).toHaveAttribute("aria-selected", "true");
+  expect(page.url()).toBe(originalUrl);
+  await panel.getByRole("button", { name: "Add to wishlist" }).click();
+  await expect(page.locator("dialog[open] [role=option][aria-selected=true]")).toContainText("Limited Edition Alpha");
+  await page.locator("dialog[open]").getByRole("button", { name: "Cancel" }).click();
+  await panel.getByRole("button", { name: "Back to selected card" }).click();
+  await expect(panel).toContainText("Magic 2010 (M10)");
+  await section("Found in").locator("summary").click();
+  await section("Found in").getByRole("button", { name: /Example Box/ }).click();
+  await expect(page.locator("#view-cards")).toBeVisible();
+});
+
+test("desktop card page version buttons accept Enter without adding a card", async ({ page }) => {
+  await signUp(page, "card-version-keyboard");
+  await search(page, "Lightning Bolt");
+  const result = page.locator("#view-cards .row", { hasText: "Lightning Bolt" }).first();
+  await result.locator(".rowtitle b").click();
+  await result.click({ button: "right" });
+  await page.locator("#ctxmenu .dd", { hasText: "Card page" }).click();
+  const version = page.locator("#view-card").getByRole("button", { name: /Limited Edition Alpha/ });
+  await version.focus();
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/\/card\/bolt-lea$/);
+  await expect(page.locator("dialog[open]")).toHaveCount(0);
+});
+
 test("backup downloads and restores after a confirmation", async ({ page }) => {
   await signUp(page);
   const download = page.waitForEvent("download");
@@ -330,6 +471,24 @@ test("keyboard shortcut list and dialogs close with Escape", async ({ page }) =>
 
 test.describe("phone layout", () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+
+  test("card page versions still open the selected printing", async ({ page }) => {
+    await signUp(page, "phone-versions");
+    await page.route("**/api/cards/*/market", (route) => route.fulfill({ json: {
+      mainSource: "tcgplayer", prices: [], foundIn: [], hasRecord: true,
+      printedText: "Printed wording.", oracleText: "Oracle wording.", printedType: "Printed Instant", typeLine: "Instant",
+      leadership: null, isReprint: true,
+    } }));
+    await page.locator(".ptab", { hasText: "Search" }).click();
+    await page.locator("#view-cards .row", { hasText: "Lightning Bolt" }).locator(".rowtitle b").click();
+    const card = page.locator("#view-card");
+    await card.getByRole("button", { name: "Printed" }).click();
+    await expect(card).toContainText("Printed wording.");
+    await expect(card).toContainText("Reprint");
+    await card.getByRole("button", { name: /Limited Edition Alpha/ }).click();
+    await expect(card.locator(".cpver.on")).toContainText("Limited Edition Alpha");
+    await expect(page).toHaveURL(/\/card\/bolt-lea$/);
+  });
 
   test("rulings distinguish a loading error from an empty list", async ({ page }) => {
     await signUp(page, "rulings-error");

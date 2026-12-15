@@ -9,11 +9,11 @@ import { request } from "../api";
 import { Icon } from "../icons";
 import { type Store, useApp } from "../store";
 import { preconAsDeck } from "../components/Precons";
-import { capitalize, type CardDetail, money, type PriceFields } from "../types";
+import { capitalize, type CardDetail, type Currency, money, type PriceFields } from "../types";
 
-type Version = PriceFields & {
+export type Version = PriceFields & {
   id: string; name: string; set_code: string; set_name: string; collector_number: string; rarity: string; image_url: string | null; finishes: string;
-  released_at: string | null;
+  released_at: string | null; lang?: string;
 };
 type Ruling = { date: string; text: string };
 
@@ -30,7 +30,6 @@ export function CardPage({ actions }: { actions: Record<string, Action> }) {
   const [tab, setTab] = useState<"versions" | "rulings" | "prices" | "stores" | "found">("versions");
   // MTGJSON details (0.21.0): every store's prices, the printed text, leadership and where the printing comes from
   const [market, setMarket] = useState<Market | null>(null);
-  const [printed, setPrinted] = useState(false);
   const [menu, setMenu] = useState(false);
   const [error, setError] = useState("");
   const currency = store.prefs.currency;
@@ -55,10 +54,6 @@ export function CardPage({ actions }: { actions: Record<string, Action> }) {
   if (error) return <div className="view cardpage"><div className="cpbar"><button type="button" className="btn" onClick={close}>Back</button></div><div className="emptynote err">{error}</div></div>;
   if (!card) return <div className="view cardpage"><div className="emptynote">Loading the card</div></div>;
 
-  const price = (fields: PriceFields, finish: "regular" | "foil" | "etched") => {
-    return finish === "regular" ? fields.price_usd : finish === "foil" ? fields.price_usd_foil : fields.price_usd_etched;
-  };
-  const rows = [...versions].sort((a, b) => (a.id === card.id ? -1 : b.id === card.id ? 1 : 0));
   const owned = card.owned;
   const fab: Array<[string, () => void]> = [
     ...addMenuItems(store, card).map((item): [string, () => void] => [item.label, item.run]),
@@ -76,24 +71,7 @@ export function CardPage({ actions }: { actions: Record<string, Action> }) {
           <div><h2>{card.name}</h2><div className="cptype">{card.type_line}</div></div>
           <div className="cpright"><span className="mana">{card.mana_cost ? <SymbolText text={card.mana_cost} /> : null}</span>{card.power != null && <b className="cppt">{card.power}/{card.toughness}</b>}</div>
         </div>
-        {market && market.printedText && (market.printedText !== market.oracleText || (market.printedType && market.printedType !== market.typeLine)) && (
-          <div className="cptextbar">
-            <div className="seg" role="group" aria-label="Card text">
-              <button type="button" className={printed ? "" : "on"} aria-pressed={!printed} onClick={() => setPrinted(false)}>Oracle</button>
-              <button type="button" className={printed ? "on" : ""} aria-pressed={printed} onClick={() => setPrinted(true)}>Printed</button>
-            </div>
-            {printed && market.printedType && <span className="sub">{market.printedType}</span>}
-          </div>
-        )}
-        {(() => {
-          const text = printed && market?.printedText ? market.printedText : card.oracle_text;
-          return text ? <div className="cptext">{text.split("\n").map((line, index) => <p key={index}><SymbolText text={line} /></p>)}</div> : null;
-        })()}
-        {market?.leadership && (market.leadership.commander || market.leadership.oathbreaker || market.leadership.brawl) && (
-          <div className="cplead">{(["commander", "oathbreaker", "brawl"] as const).filter((format) => market.leadership![format]).map((format) => (
-            <span key={format} className="badge">Can lead {format === "commander" ? "Commander" : format === "oathbreaker" ? "Oathbreaker" : "Brawl"}</span>
-          ))}{market.isReprint && <span className="badge">Reprint</span>}</div>
-        )}
+        <CardTextAndLeadership key={card.id} card={card} market={market} />
         <div className="cpowned">
           {owned.allPrintings + (owned.proxies ?? 0) === 0 ? <span className="sub">Not in your collections</span> : owned.collections.map((place) => (
             <span key={place.id} className="badge">{place.name}: {place.allPrintings}{place.proxies ? ` (+${place.proxies} proxy)` : ""}</span>
@@ -107,28 +85,7 @@ export function CardPage({ actions }: { actions: Record<string, Action> }) {
           <button type="button" role="tab" aria-selected={tab === "prices"} className={tab === "prices" ? "on" : ""} onClick={() => setTab("prices")}>Price history</button>
           <button type="button" role="tab" aria-selected={tab === "found"} className={tab === "found" ? "on" : ""} onClick={() => setTab("found")}>Found in</button>
         </div>
-        {tab === "versions" && (
-          <div className="cpversions">
-            <div className="cpnote sub">Market price ({currency.toUpperCase()})</div>
-            {rows.map((version) => {
-              const finishes = version.finishes ? version.finishes.split(",") : ["nonfoil", "foil"];
-              return (
-                <div key={version.id} className={version.id === card.id ? "cpver on" : "cpver"} onClick={() => store.setCardPage(version.id)}>
-                  {version.image_url ? <img className="thumb-img" src={version.image_url} alt="" loading="lazy" /> : <span className="thumb-img none">MV</span>}
-                  <div className="cpvermain">
-                    <b><SetIcon code={version.set_code} />{version.set_name} ({version.set_code.toUpperCase()}) <LanguagePip lang={(version as { lang?: string }).lang} /></b>
-                    <span className="sub">#{version.collector_number} {capitalize(version.rarity)}{version.released_at ? `, ${version.released_at.slice(0, 4)}` : ""}</span>
-                  </div>
-                  <div className="cpprices">
-                    {finishes.includes("nonfoil") && <span><span className="sub">Normal</span> {money(price(version, "regular"), currency)}</span>}
-                    {finishes.includes("foil") && <span><span className="sub">Foil</span> {money(price(version, "foil"), currency)}</span>}
-                    {finishes.includes("etched") && <span><span className="sub">Etched</span> {money(price(version, "etched") ?? price(version, "foil"), currency)}</span>}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        )}
+        {tab === "versions" && <VersionList cardId={card.id} versions={versions} currency={currency} onSelect={store.setCardPage} />}
         {tab === "prices" && <PriceHistory cardId={card.id} currency={currency} mainSource={market?.mainSource} />}
         {tab === "stores" && <StorePrices market={market} />}
         {tab === "found" && <FoundIn store={store} market={market} />}
@@ -152,17 +109,65 @@ export function CardPage({ actions }: { actions: Record<string, Action> }) {
   );
 }
 
+export function VersionList({ cardId, versions, currency, onSelect }: {
+  cardId: string; versions: Version[]; currency: Currency; onSelect: (id: string) => void;
+}) {
+  const rows = [...versions].sort((a, b) => (a.id === cardId ? -1 : b.id === cardId ? 1 : 0));
+  return <div className="cpversions">
+    <div className="cpnote sub">Market price ({currency.toUpperCase()})</div>
+    {rows.length === 0 && <p className="note">No versions found.</p>}
+    {rows.map((version) => {
+      const finishes = version.finishes ? version.finishes.split(",") : ["nonfoil", "foil"];
+      return <button type="button" key={version.id} className={version.id === cardId ? "cpver on" : "cpver"} onClick={() => onSelect(version.id)}
+        onKeyDown={(event) => { if (event.key === "Enter") event.stopPropagation(); }}>
+        {version.image_url ? <img className="thumb-img" src={version.image_url} alt="" loading="lazy" /> : <span className="thumb-img none">MV</span>}
+        <span className="cpvermain">
+          <b><SetIcon code={version.set_code} />{version.set_name} ({version.set_code.toUpperCase()}) <LanguagePip lang={version.lang} /></b>
+          <span className="sub">#{version.collector_number} {capitalize(version.rarity)}{version.released_at ? `, ${version.released_at.slice(0, 4)}` : ""}</span>
+        </span>
+        <span className="cpprices">
+          {finishes.includes("nonfoil") && <span><span className="sub">Normal</span> {money(version.price_usd, currency)}</span>}
+          {finishes.includes("foil") && <span><span className="sub">Foil</span> {money(version.price_usd_foil, currency)}</span>}
+          {finishes.includes("etched") && <span><span className="sub">Etched</span> {money(version.price_usd_etched ?? version.price_usd_foil, currency)}</span>}
+        </span>
+      </button>;
+    })}
+  </div>;
+}
+
 type StoreRow = { store: string; label: string; currency: string; r: number | null; rf: number | null; re: number | null; b: number | null; bf: number | null; be: number | null };
-type Market = {
+export type Market = {
   mainSource: string; prices: StoreRow[]; oracleText: string | null; typeLine: string | null; printedText: string | null; printedType: string | null;
   isReprint: boolean; isStarter: boolean; leadership: { commander: boolean; oathbreaker: boolean; brawl: boolean } | null; hasRecord: boolean;
   foundIn: Array<{ id: string; name: string; setCode: string; product: string; productLabel: string; deckName: string | null; deckCode: string | null; finishes: number[] }>;
 };
 
+export function CardTextAndLeadership({ card, market }: { card: CardDetail; market: Market | null }) {
+  const [printed, setPrinted] = useState(false);
+  const text = printed && market?.printedText ? market.printedText : card.oracle_text;
+  const leaders = (["commander", "oathbreaker", "brawl"] as const).filter((format) => market?.leadership?.[format]);
+  return <>
+    {market?.printedText && (market.printedText !== market.oracleText || (market.printedType && market.printedType !== market.typeLine)) && (
+      <div className="cptextbar">
+        <div className="seg" role="group" aria-label="Card text">
+          <button type="button" className={printed ? "" : "on"} aria-pressed={!printed} onClick={() => setPrinted(false)}>Oracle</button>
+          <button type="button" className={printed ? "on" : ""} aria-pressed={printed} onClick={() => setPrinted(true)}>Printed</button>
+        </div>
+        {printed && market.printedType && <span className="sub">{market.printedType}</span>}
+      </div>
+    )}
+    {text && <div className="cptext">{text.split("\n").map((line, index) => <p key={index}><SymbolText text={line} /></p>)}</div>}
+    {(leaders.length > 0 || market?.isReprint) && <div className="cplead">
+      {leaders.map((format) => <span key={format} className="badge">Can lead {format === "commander" ? "Commander" : format === "oathbreaker" ? "Oathbreaker" : "Brawl"}</span>)}
+      {market?.isReprint && <span className="badge">Reprint</span>}
+    </div>}
+  </>;
+}
+
 const storeMoney = (value: number | null, unit: string) => (value === null ? "" : unit === "USD" ? money(value, "usd") : unit === "EUR" ? `€${value.toFixed(2)}` : `${value.toFixed(2)} tix`);
 
 /** Prices (0.21.0): one row per store, regular, foil and etched, retail and buylist. A store with no price shows a blank cell. */
-function StorePrices({ market }: { market: Market | null }) {
+export function StorePrices({ market }: { market: Market | null }) {
   if (!market) return <p className="note">Loading the prices</p>;
   const rows = [...market.prices].sort((a, b) => (a.store === market.mainSource ? -1 : b.store === market.mainSource ? 1 : 0));
   return (
@@ -184,7 +189,7 @@ function StorePrices({ market }: { market: Market | null }) {
 }
 
 /** Found in (0.21.0): every sealed product and precon the printing can come from, grouped by product type. */
-function FoundIn({ store, market }: { store: Store; market: Market | null }) {
+export function FoundIn({ store, market }: { store: Store; market: Market | null }) {
   if (!market) return <p className="note">Loading the products</p>;
   if (!market.foundIn.length) return <p className="note">No product lists this printing.</p>;
   const groups = new Map<string, Market["foundIn"]>();

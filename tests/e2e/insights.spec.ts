@@ -46,10 +46,11 @@ test("prices show in search and the Card panel, in US dollars only (0.17.0)", as
   await expect(page.locator("#view-cards .row").first()).toContainText("Also printed as Shivan the Mighty");
   await expect(page.locator("#view-cards .row .price").first()).toHaveText("$900.00");
   await page.locator("#view-cards .row").first().locator(".rowtitle b").click();
-  await expect(page.locator(".pgrp", { hasText: "Prices" })).toContainText("$900.00");
+  const prices = page.locator(".pgrp", { has: page.locator("summary", { hasText: /^Prices$/ }) });
+  await expect(prices).toContainText("$900.00");
   // the currency choice is gone: no PRICES toggle in the status bar and no euro prices
   await expect(page.locator("#st-toggles")).not.toContainText("PRICES");
-  await expect(page.locator(".pgrp", { hasText: "Prices" })).not.toContainText("800,00");
+  await expect(prices).not.toContainText("800,00");
   await search(page, "usd<20");
   await expect(page.locator("#view-cards .row .rowtitle b")).toHaveText(["Atraxa, Praetors' Voice", "Lightning Bolt"]);
 });
