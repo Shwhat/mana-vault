@@ -110,6 +110,7 @@ export function useStoreState(user: User, initialPrefs: Prefs) {
   const shownView = useRef(view);
   shownView.current = view;
   const deckRequest = useRef(0);
+  const deckSelectionRequest = useRef(0);
   const items = useRef<Partial<Record<ItemView, string | null>>>({
     collection: initialPrefs.openCollection, deck: initialPrefs.lastDeckId,
     ...(initialAddress && isItemView(initialAddress.view) ? { [initialAddress.view]: initialAddress.item } : {}),
@@ -434,6 +435,7 @@ export function useStoreState(user: User, initialPrefs: Prefs) {
 
   const openDeck = useCallback(async (id: string, quiet = false, navigating = false) => {
     const generation = ++deckRequest.current;
+    deckSelectionRequest.current++;
     try {
       const detail = await loadDeck(id);
       if (generation !== deckRequest.current) return false;
@@ -460,12 +462,12 @@ export function useStoreState(user: User, initialPrefs: Prefs) {
   const reloadDeck = useCallback(async () => {
     const current = live.current.deck;
     if (!current) return;
-    const generation = deckRequest.current;
+    const generation = deckSelectionRequest.current;
     try {
       const next = await loadDeck(current.id);
-      if (generation === deckRequest.current && live.current.deck?.id === current.id) setDeck(next);
+      if (generation === deckSelectionRequest.current && live.current.deck?.id === current.id) setDeck(next);
     } catch (reason) {
-      if (generation === deckRequest.current) fail(reason, "Could not reload the deck.");
+      if (generation === deckSelectionRequest.current) fail(reason, "Could not reload the deck.");
     }
   }, [loadDeck, fail]);
 
@@ -1201,6 +1203,7 @@ export function useStoreState(user: User, initialPrefs: Prefs) {
       if (!ok) return;
       await request("/api/backup/restore", { method: "POST", headers, body: content });
       clearUndo();
+      deckSelectionRequest.current++;
       setDeck(null);
       setPrefs({ lastDeckId: null });
       setReview(null);
@@ -1283,7 +1286,7 @@ export function useStoreState(user: User, initialPrefs: Prefs) {
   const library = useLibraryState({
     userId: user.id, live, currency: () => live.current.prefs.currency, flash, fail, setPrefs, pushUndo, clearUndo, setCounts, refreshAfterChange, reloadCollections, reloadDecks,
     openDeck, onOpenCollection: (id) => recordItem("collection", id),
-    closeDeck: () => { setDeck(null); setPrefs({ lastDeckId: null }); }, collectionName, checked, setChecked, visibleCollection,
+    closeDeck: () => { deckSelectionRequest.current++; setDeck(null); setPrefs({ lastDeckId: null }); }, collectionName, checked, setChecked, visibleCollection,
   });
 
   const trading = useTradeState({ live, flash, fail, pushUndo, refreshAfterChange, collectionName, recordItem, initialAddress });
@@ -1299,6 +1302,7 @@ export function useStoreState(user: User, initialPrefs: Prefs) {
       void openDeck(address.item, true, true);
     } else if (address.view === "deck") {
       deckRequest.current++;
+      deckSelectionRequest.current++;
       setDeck(null);
     } else if (address.view === "trade") {
       trading.chooseTrade(address.item, false);

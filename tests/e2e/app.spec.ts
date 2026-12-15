@@ -93,17 +93,40 @@ test("deck building with zones, moves and undo", async ({ page }) => {
   await expect(status(page)).toHaveText("Lightning Bolt added to Burn test");
   await page.keyboard.press("Shift+Enter");
   await takePrinting(page);
+  await expect(page.getByText("Commander, 2 cards", { exact: true })).toBeVisible();
   // Z cycles All, Commander, Main, Sideboard and Maybe
   for (const key of ["z", "z", "z"]) await page.keyboard.press(key);
   await expect(page.locator("#st-toggles")).toContainText("ZONE: SIDEBOARD");
+  const decks = await (await page.request.get("/api/decks")).json() as { id: string; name: string }[];
+  const deckId = decks.find((deck) => deck.name === "Burn test")!.id;
+  let written = false;
+  let reads = 0;
+  let releaseRefresh = () => {};
+  let refreshStarted = () => {};
+  const holdRefresh = new Promise<void>((resolve) => { releaseRefresh = resolve; });
+  const refreshPending = new Promise<void>((resolve) => { refreshStarted = resolve; });
+  await page.route("**/api/decks/**", async (route) => {
+    const request = route.request();
+    const path = new URL(request.url()).pathname;
+    if (path === `/api/decks/${deckId}/cards` && request.method() === "POST") {
+      written = true;
+    } else if (written && path === `/api/decks/${deckId}` && request.method() === "GET" && ++reads === 2) {
+      refreshStarted();
+      await holdRefresh;
+    }
+    await route.continue();
+  });
   // another printing, picked in the chooser
   await page.keyboard.press("Shift+Enter");
   await page.locator("dialog[open] .printrow").nth(1).click();
   await expect(status(page)).toHaveText("Lightning Bolt added to Burn test (sideboard)");
 
+  await refreshPending;
   await page.keyboard.press("3");
+  releaseRefresh();
   // a zone shows only that zone; Z on to All shows every zone again
   await expect(page.locator("#view-deck .boardhead")).toHaveText(["Sideboard 1"]);
+  await page.unrouteAll({ behavior: "wait" });
   for (const key of ["z", "z"]) await page.keyboard.press(key);
   await expect(page.locator("#view-deck .boardhead")).toHaveText(["Main deck 2", "Sideboard 1"]);
   const side = page.locator("#view-deck .row").nth(1);

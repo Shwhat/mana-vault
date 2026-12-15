@@ -1,5 +1,12 @@
 # ManaWorks Vault handoff
 
+## 0.63.1 (2026-12-14): Deck refresh after navigation
+
+- Keep deck refreshes running across view changes while rejecting responses for replaced or closed decks.
+- The 0.63.0 post-merge container workflow failed twice because switching views discarded an in-flight deck refresh. A focused regression holds the refresh across the switch.
+- Chrome-channel `npm run test:all` passed: 170 browser tests passed and six were skipped; 472 server tests passed and four were skipped; all 103 web tests and shared-package tests passed. The focused Chromium regression passed three times; screenshot checklist tests and check passed.
+- Central release and screenshot guidance was resolved at Agents revision `afabcea754592f6af7da6e18c15dc77e59c7e384`. Push, merge and delivery verification are pending.
+
 ## 0.63.0 (2026-12-14): Browser navigation
 
 - Add browser history and bookmarkable addresses for main views, individual collections, decks, Wiki pages, purchase entries, trades, card pages and About guide pages. Restore addresses after sign-in or session expiration. Permissions still apply; filters, sub-tabs, dialogs and live game state are not included.
