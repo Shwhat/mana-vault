@@ -41,3 +41,12 @@ jobs:
         run: |
           npx playwright install --with-deps chromium
           npm run test:e2e:run
+
+  # Retain the legacy check context without any registry credentials or writes.
+  publish:
+    needs: verify
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - run: echo 'Application publication is available only through the explicit release workflow.'

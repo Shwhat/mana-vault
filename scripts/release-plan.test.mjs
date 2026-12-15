@@ -38,3 +38,15 @@ test('dry run does not require opt-in; publication needs exact authorization and
   assert.throws(()=>gate({...cfg,expected:'0.65.0'}));
   assert.throws(()=>gate({...cfg,channel:'unexpected'}));
 });
+
+import { readFileSync } from 'node:fs';
+test('legacy triggers cannot publish and manual dry-run is default',()=>{
+  const read=name=>readFileSync(new URL('../.github/workflows/'+name,import.meta.url),'utf8');
+  const ci=read('publish-container.yml'), android=read('android.yml'), release=read('release.yml');
+  assert.doesNotMatch(ci,/packages: write|push: true|docker\/login-action/);
+  assert.doesNotMatch(android,/contents: write|gh release|ANDROID_KEYSTORE|action-gh-release/);
+  assert.match(release,/on:\s*\n  workflow_dispatch:/);
+  assert.doesNotMatch(release,/^  (push|pull_request|schedule|release|workflow_call):/m);
+  assert.match(release,/dry_run:\s*\n\s*type: boolean\s*\n\s*default: true/);
+  assert.match(release,/publish:\s*\n\s*if: inputs\.dry_run == false/);
+});

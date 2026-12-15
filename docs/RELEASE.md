@@ -1,6 +1,6 @@
 # Vault release operations
 
-This is the application-specific implementation of the central release contract. A merge to main validates source; it does not publish the server, APK or stable/preview aliases. Existing CI workflow/check names are retained for branch protection; Android CI uploads a debug run artifact only. Wiki synchronization is independent and path-scoped. Required engine/security checks remain intact.
+This is the application-specific implementation of the central release contract. A merge to main validates source; it does not publish the server, APK or stable/preview aliases. Existing CI workflow/check names (including the former publish job, now a read-only marker) are retained for branch protection; Android CI uploads a debug run artifact only. Wiki synchronization is independent and path-scoped. Required engine/security checks remain intact.
 
 ## Prepare a version (coordinator only, separately authorized)
 

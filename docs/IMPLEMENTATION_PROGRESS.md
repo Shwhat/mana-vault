@@ -1,4 +1,4 @@
-# ManaWorks Vault rebranding — historical evidence
+# ManaWorks Vault rebranding - historical evidence
 
 > Historical snapshot of the branding work for version 0.61.0. Statuses, tool availability, approvals, next actions and pinned guidance describe that work at the time, not current Vault state or instructions. Do not resume or block unrelated work from this record. Current branding clearance must be verified separately; no clearance is inferred. The pinned revision documents provenance only.
 
