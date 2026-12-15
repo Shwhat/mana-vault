@@ -91,6 +91,7 @@ Card layout applies to picture views; List keeps role bubbles in row metadata.
       overflow are verified with focused browser coverage.
 - [ ] Existing data semantics, sharing, offline behavior and mutation guards
       remain intact; no unrelated state is overwritten.
+
 ## Integration and release checklist (coordinator or explicitly assigned release)
 
 - [ ] Update affected Capabilities, About pages, README and release notes as relevant; synchronize versions/lockfile when a release version changes and run required full validation. No historical handoff update is required.

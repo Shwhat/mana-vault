@@ -11,7 +11,6 @@ Reusable procedures (load only when applicable to the assignment) live in Agents
 - For full integration or release validation, Vault's command is `npm run test:all`. Where Playwright cannot download its browser, use an installed Chrome with `PW_CHANNEL=chrome npm run test:all`.
 - Application UI work also follows the [Vault-specific tab contract](tab-implementation-guide.md). Shortcut documentation and handling are in the README, About settings and shortcuts page, `apps/web/src/actions.tsx` and `apps/web/src/main.tsx`.
 
-
 ## Code map
 
 | Path | Contents |
@@ -105,5 +104,7 @@ Reusable procedures (load only when applicable to the assignment) live in Agents
 | `tests/e2e/` | Playwright suites (`release090.spec.ts` for 0.9.0 and the 0.10.0 foil switch, `app.spec.ts`, `collections.spec.ts`, `insights.spec.ts`, `scanner.spec.ts`, `android.spec.ts` with a stand-in for the native plugin and the built files served as Capacitor does; the browser runs with a fake camera), fixtures, sample-data server (`serve.mjs`, with sample prices and a flavor name) |
 | `docker-compose.yml`, `.env.example`, `Dockerfile` | Dockhand-ready deployment (unchanged in 0.3.0) |
 
+
+See [instruction hygiene](INSTRUCTION-HYGIENE.md) for the advisory audit and worker/coordinator responsibilities.
 
 Historical feature decisions and validation evidence remain in [historical handoff](HANDOFF.md). Verify facts against current code, tests and GitHub before using them.

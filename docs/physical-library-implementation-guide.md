@@ -263,5 +263,5 @@ sharing, backup/restore and desktop/phone navigation.
   refreshes close unsaved editors with a notice, preventing stale private data
   from remaining visible.
 
-Focused server, web and browser coverage accompanies the implementation. Release
-historical validation and delivery results are recorded in [HANDOFF.md](HANDOFF.md); verify current evidence on the assigned PR and CI.
+Focused server, web and browser coverage accompanies the implementation.
+Historical release validation and delivery results are recorded in [HANDOFF.md](HANDOFF.md); verify current evidence on the assigned PR and CI.
