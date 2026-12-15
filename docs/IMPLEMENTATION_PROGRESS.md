@@ -1,5 +1,7 @@
 # ManaWorks Vault implementation progress
 
+> Historical snapshot of the branding work for version 0.61.0. The status table and next actions describe that work at the time, not the current Vault release state.
+
 The internal implementation is based on `5d883e8` from `origin/main` and implemented in `32db795805726561028eb1417fc0021e42b40abb` with a follow-up PWA upgrade fix on `brand/manaworks-vault`. The original feature worktree and its untracked files were kept in place.
 
 Canonical source: [Shwhat/Agents at 23fa66b20d3cc20b1913d4e87d0d120148db4017](https://github.com/Shwhat/Agents/tree/23fa66b20d3cc20b1913d4e87d0d120148db4017/specifications/ManaWorks), brand revision 1.0. Skills loaded at this revision: manaworks-branding, autonomous-development, software-audit, github-readme-maintenance, screenshot-management, release-management, technical-documentation, application-style-guide.
