@@ -1,4 +1,6 @@
-# ManaWorks Vault handoff
+# ManaWorks Vault historical handoff and release evidence
+
+> Historical reference only. Each entry describes the state at its recorded version/date, not the current assignment, approval, blocker, environment, release status or instruction revision. Do not resume any work from this record. Current project status is established from code, release notes, issues and current CI; current development requirements are in [DEVELOPMENT.md](DEVELOPMENT.md). Reusable agent guidance lives in Shwhat/Agents. Historical commits and test results are retained for provenance.
 
 ## 0.64.0 (2026-12-14): Card panel information
 
@@ -21,7 +23,7 @@
 - Guard collection and deck reads against stale navigation responses, and report unavailable bookmarks instead of opening a different item. Existing Android navigation remains separate.
 - Central screenshot and shared UI guidance was resolved at Agents revision `afabcea754592f6af7da6e18c15dc77e59c7e384`. This change does not add a visual screen state requiring a screenshot.
 - Chrome-channel `npm run test:all` passed: 170 browser tests passed and six were skipped; 472 server tests passed and four were skipped; all 103 web tests and shared-package tests passed. Screenshot checklist tests and check passed.
-- The user authorized push and merge. Commit, push, merge, server/container delivery and Android delivery are pending verification.
+- At the time of this entry, commit, merge and server/Android delivery had not been verified.
 
 ## 0.62.0 (2026-12-14): Sealed inventory, search and page creation
 
@@ -33,7 +35,7 @@
 - Report a rulings loading failure on the full card page instead of incorrectly saying there are no rulings.
 - Focused sealed server and three browser workflows passed, including fixed-content adjustments and pack accounting. Screenshot checklist generation and its four tests passed; the new screenshot captures remain outstanding. Shared screenshot and UI guidance was read from Agents revision `1232197f5319d0bc5c3d2a968c6306b44495ec16`.
 - Full Chrome-channel `npm run test:all` passed: 472 server, 100 web, six shared-package, three guide and 160 browser tests. Four optional server and six browser tests were skipped. The existing Vite chunk-size warning remains.
-- The user authorized a push and merge. Push, merge, server/container delivery and the Android artifact have not been verified for this batch.
+- At the time of this entry, merge and server/Android delivery had not been verified.
 
 ## 0.61.2 (2026-12-05): API request efficiency
 
@@ -361,7 +363,7 @@ Reusable screenshot and framework-neutral UI procedures are consolidated in the 
 - Synchronized workspace manifests, lockfile, release notes, Capabilities, Play guide, README, roadmap and handoff for 0.32.0.
 - Validation: `PW_CHANNEL=chrome npm run test:all` passed: typechecks, 426 server tests (3 skipped), 64 web tests, 3 play-core tests, 3 Playmat protocol tests, 3 Wiki tests and 125 browser tests. The live-engine browser test was skipped locally because no Playmat URL is configured; it must pass in CI on the pushed head. The production build reports the existing large-chunk warning. `git diff --check` and version/lockfile checks passed.
 - Phase 1 production deployment and engine reconnect/outage acceptance remain open. Phase 2 still lacks a non-concession completed game and broader prompt, spell, target and combat coverage. Phase 3 and Phase 4 acceptance remain incomplete.
-- Delivery: PR #52 is a draft. Commit/push, current-head CI and review status remain pending. Do not merge until required checks and approvals pass; post-merge server/container and Android artifacts are also pending.
+- Delivery: PR #52 is a draft. Commit/push, current-head CI and review status remain pending. At that snapshot, required checks and approvals had not yet been established; post-merge server/container and Android artifacts were also pending.
 
 ## 0.31.1 (2026-11-27): Multiplayer play acceptance
 
@@ -430,7 +432,7 @@ Reusable screenshot and framework-neutral UI procedures are consolidated in the 
 
 - The public GitHub wiki was initialized with the 0.24.7 About guide. The publishing workflow updates managed pages on pushes to main and preserves unrelated wiki pages.
 - Validation: `PW_CHANNEL=chrome npm run test:all` passed, including 119 browser tests. `git diff --check` passed.
-- At handoff, version 0.24.8 and automatic synchronization are pending delivery. Verify the workflow, container, Android build and debug APK for the merged commit.
+- At the recorded handoff, version 0.24.8 and synchronization delivery had not been verified.
 
 ## Historical next steps (0.34.0)
 
@@ -440,14 +442,9 @@ At that handoff, private-engine browser acceptance, production deployment and en
 
 ManaWorks Vault is Devon's self-hosted Magic: The Gathering collection and deck manager (repository Shwhat/mana-vault). It runs as one Docker container (Node.js 22, Fastify, SQLite) and serves a React interface for desktop browsers and phones. Version 0.1.0 rebuilt the interface in the OpenSchem design style (program-design-guide skill, "look and shell" adoption), added sign-in, per-account preferences, undo, the About guide and Dockhand-ready deployment. Version 0.2.0 added multiple collections per account, set completion, bulk editing, per-account ownership of collections and decks, sending (copy, share, transfer) with an Inbox, and deck rename and delete. Version 0.3.0 added prices and values, statistics, deck ownership, wishlists, the trade list and trade calculator, copy details (finish, condition, language, trade count), filter tags, the binder layout and flavor name matching. The 0.3.0 features came from a comparison with AeroEagle/mtg-collection-viewer. Version 0.4.0 rebuilt the camera scanner as a continuous, ManaBox-style live scanner with a scanned list. Version 0.5.0 added the Android app (Capacitor around the same interface) with device sign-in, offline use and sync, phone text recognition and Inbox notifications. Version 0.6.0 linked deck cards to collection copies, added proxies and copy details, import and export windows for seven formats, a ManaBox-style scanner with settings and a printing picker, the card page with rulings, a ribbon-only menu with right-click menus, and the phone Home screen. Version 0.7.0 added the Moxfield-style deck builder (Quick add, Edit as text, four views, groups, tags, maybeboard, format checks, playtest, description, history, tokens), the shared collection and deck switcher, the Grid collection layout, and layout fixes from Devon's screenshots. Version 0.8.0 added saved trades (two-column builder, complete with undo, trading between accounts with counter-offers, wishlist matches, public trade binder), card search views (Grid, Binder, List) with paging and owned counts, filters that follow the open view, All collections, the deck header and Add tab, one picker everywhere, ribbon cleanup and scanner fixes (outline and light). Version 0.9.0 added Proxies (a print list kept on the server, sheet settings with a page preview, PDF, MakePlayingCards and MPC Autofill exports, adding printed cards as proxies), the card maker (custom cards in custom sets, saved to the card database for every account), change printing for deck cards and collection copies, adding to the collection or deck selected last, the Decks panel grouped by format with values, right-click menus on collections and decks, `*F*` and `*E*` marks in deck lists, and card database updates that skip bad records. Version 0.10.0 added a finish for every deck card and finish buttons in the printing chooser, so deck cards and collection copies can switch to their foil or etched version. Version 0.11.0 refined card tracking between decks and collections: exact-printing links from Edit as text and imports, Link owned copies, Owned and Other version owned marks with Switch, deck cards that follow their copies' printing and finish, a choice to keep a deck's version when a copy changes, How many to change, Upgrade wanted, finish badges everywhere, Remove how many and Reduce to 1, Add buttons with finishes that name the destination, and Target and Adding here marks. Version 0.12.0 added the admin role and Administration (first-run Setup, Accounts, Sign-up with invite codes, Card database, Pictures, Storage and backups, Devices, Security, Server, Activity), card pictures kept on the server, the full Scryfall data offline (Art and Oracle tags, raw records, unofficial languages), price history, grouped card search, one Add to name button with the printing chooser, picture stacks with finish lines, special foils and many new filters. Version 0.13.0 made one click on a collection or deck pick where cards go (a double click opens it), added Sort to every card search with Best match first, removed the trade buttons and T and G keys outside Trade, replaced prices and text lines on card pictures with pips, added zone buttons that show one zone and set the add zone, added Add deck to collection, and removed Ctrl+N. Version 0.13.1 made card search faster. Version 0.14.0 replaced the ribbon with a menu bar (File, Edit, View, Help) and mode tabs, fixed account delete and blank proxy pictures, added the card maker's symbol picker, frame styles and phone preview, print list sort and views, and prices on pictures. Version 0.15.0 added the pip bar under card pictures, one tap to open in the app, custom set editing with SVG and Scryfall set symbols, one Symbols window, the art library, more Scryfall data (set symbols, symbols, printing changes, name and keyword lists, card back), suggestions, card backs for proxies and card languages. Version 0.16.0 added purchase history (the Purchases tab). Version 0.17.0 reworked purchases (single cards by search, scan or scanned list, a set list, receipts, shared places, who paid shipping, trade figures, opening buttons), added grouped list views everywhere, made prices USD only, added Send to print list... on decks, In Deck marks with Move to this deck, the wishlist question, undo that restores deck links, the card maker's new styles, frames, crown, P/T box, split and saga layouts, frame picker and fonts, one shared art library, phone layout fixes, and Android sharing, background sync, full offline search, https only and server update checks. Version 0.18.0 added the card layout (View, Card layout...: pips and buttons placed around card pictures, per account, one layout or one per section), one OWNED pip in search, live updates (server-sent events), scanning on the phone into an opening started on the web, pulls that stay on their pack (Gone, Remove from pack..., Value when pulled, Pulled value, Value now), purchase tables as grids, the finish choice for cards with one printing, the new click rules for collections and decks, a kept search when coming back, workspaces in the account menu and the Administration overlap fix. Version 0.19.0 added the printing chooser's Grid, List and Binder, Finish lines as a card layout item, Undo and Redo buttons in the top bar, picking several rows in purchase history, Add existing copies... by collection, the Match cards step and reading fixes for receipts, and packs opened one at a time. Version 0.19.1 joins receipt names that wrap over rows, always skips Subtotal, and keeps product names out of Bought from. Version 0.20.0 added named products (a Product name on every purchase line, MTGJSON's sealed products of each set, names read from receipts, and named Commander decks opened with their decklist) and the Custom sets tab with a symbol for each rarity. Version 0.21.0 added MTGJSON's data (records, store prices with history, booster contents, sealed contents and barcodes, SKUs, catalogs), a main price source per account, buylist prices, the card page's Prices, Printed text and Found in, precons as decks and collections, Scan barcode, expected value, virtual packs and the pull check, new search syntax, import matching by store ids, tabs that keep their place, New collection... everywhere, Change collection... on a pack, rarity colors for PNG and WebP symbols with a white common, and the card maker without its Custom sets... button. Version 0.22.0 added notes and the Wiki: a Notes tab on every deck (replacing Description; the deck's top page is its description) and collection with trees of child pages, a rich text editor (Tiptap) saved as markdown with page links, card links, checklists, tables and pictures, the Wiki tab (search, Pinned, Recent, Decks, Collections, My pages, drag and drop), templates, page history and clash handling, notes that follow sharing, markdown import and zip export, and offline notes in the Android app. Version 0.23.0 added web pages into notes: pasting from a browser with pictures copied to the server, Import pages... with .html files and saved web pages, and New page from web address... keeping the main article. Version 0.23.1 put type groups in Moxfield's order and fixed the deck's zone buttons stretching on phones.
 
-## Rules
+## Development reference
 
-Shared guidance lives in Agents: [build workflow](https://github.com/Shwhat/Agents/blob/main/skills/program-build-workflow/SKILL.md), [shared UI](https://github.com/Shwhat/Agents/blob/main/skills/shared-ui-development/SKILL.md), [About guide](https://github.com/Shwhat/Agents/blob/main/skills/program-about-guide/SKILL.md), [release management](https://github.com/Shwhat/Agents/blob/main/skills/release-management/SKILL.md) and [Docker setup](https://github.com/Shwhat/Agents/blob/main/skills/docker-server-setup/SKILL.md). Vault-specific details follow:
-
-- At authorized release, ship the server and Android app together and attach the debug APK. The `Android app` workflow builds it for every pull request and push to main (artifact `mana-vault-X.Y.Z-debug`; pushes to main also replace the `debug` pre-release on the releases page with it), signed with the shared debug key `apps/android/android/app/debug-shared.p12` so debug builds install over each other. The workspace cannot reach Maven Central, so take the APK from the CI run.
-- Vault versions are synchronized in the root, server, web, Android, play-core and playmat-protocol package manifests and `package-lock.json` (regenerate with `npm install --package-lock-only`). A static test checks they match.
-- Vault's full validation command is `npm run test:all`. Where Playwright cannot download its browser, use an installed Chrome with `PW_CHANNEL=chrome npm run test:all`.
-- Application UI work also follows the [Vault-specific tab contract](tab-implementation-guide.md). Shortcut documentation and handling are in the README, About settings and shortcuts page, `apps/web/src/actions.tsx` and `apps/web/src/main.tsx`.
+Current technical requirements and the code map are in [DEVELOPMENT.md](DEVELOPMENT.md). This historical document is not an instruction source.
 
 ## Historical follow-ups from 0.24.0
 
@@ -462,7 +459,7 @@ Shared guidance lives in Agents: [build workflow](https://github.com/Shwhat/Agen
 
 ## Decisions (0.23.0 web pages into notes)
 
-- Specification: `docs/SPEC-0.23.0.md` in the claude.ai project. Devon answered by click-through prompts (all three ways, keep copies of pictures, main article only, simplify) and said "build it".
+- Specification: `docs/SPEC-0.23.0.md` in the claude.ai project. Historical design choices: all three ways, keep copies of pictures, main article only, simplify.
 - Server (notes-web.ts): POST /api/notes/fetch {url} returns {url (after redirects), html} (10 MB, decoded by the header's or the page's charset); POST /api/notes/files/copy {url, pageId?, id?} keeps a picture (20 MB, kind sniffed from the bytes, name from the path). `guardedFetcher` uses node http/https with a `lookup` that refuses private, loopback, link-local, CGNAT, unique-local and multicast addresses (so a public name pointing inward is refused at connect time), checks `refusedUrl` again at each of up to 5 redirects, 20 s timeout. `notesFetcher` in buildApp options replaces it in tests (server tests and the browser tests' serve.mjs serve a stand-in example.test).
 - Pictures kept before their page is saved (`page_id` NULL) join the page whose body shows them on POST and PUT (`claimPictures`), and imports claim them as before.
 - Browser (notes-html.ts): `simplifyDocument` (drops scripts, forms, styling attributes and svg; iframes, video, audio, embed and object become "Watch the video", "Open the map", "Listen to the audio" or "Open the embedded content" links; same-page and relative-without-base links are unwrapped; lazy and srcset pictures resolved), `simplifyPasted` (editor `transformPastedHTML`), `pageFromHtml` (Readability on a copy, falls back to the body when the article text is under 40 characters, title shortened to the first h1 when the title starts with it, repeated first heading dropped, `generateJSON` with the editor's extensions then `writeNote`), `savedFrom` (Chrome's saved-from comment, canonical link, og:url), `sourceLine`, `webPictures`. Saved-page pictures keep relative paths through Readability by a temporary `mv-local:` scheme; the server import finds them by path or file name.
@@ -471,7 +468,7 @@ Shared guidance lives in Agents: [build workflow](https://github.com/Shwhat/Agen
 
 ## Decisions (0.22.0 notes and the Wiki)
 
-- Specification: `docs/SPEC-0.22.0.md` in the claude.ai project. Devon answered by click-through prompts and said "build it". Devon chose a rich text editor with a toolbar (not live preview or split), merging Description into Notes, every extra (page links, card links, checklists and tables, pictures), notes that follow sharing, three Wiki sections, drag and drop, search, Recent and pinned, templates (built in plus own), versions with a clash question, markdown zip export and import, the deck primer in deck exports, and offline read and edit in the app.
+- Specification: `docs/SPEC-0.22.0.md` in the claude.ai project. Historical specification decisions follow. Devon chose a rich text editor with a toolbar (not live preview or split), merging Description into Notes, every extra (page links, card links, checklists and tables, pictures), notes that follow sharing, three Wiki sections, drag and drop, search, Recent and pinned, templates (built in plus own), versions with a clash question, markdown zip export and import, the deck primer in deck exports, and offline read and edit in the app.
 - Server (notes.ts): `note_pages` (id, owner_id, kind deck/collection/NULL, item_id, parent_id, title, body markdown, position, version, updated_by, deleted_at), `note_versions` (page_id, title, body, at, by, client), `note_pins`, `note_recent`, `note_templates`, `note_files` (BLOB). Triggers delete pages with their deck or collection and versions, pins, recent and files with their page. Deletes are soft (`deleted_at`, purged after a day at startup) so undo works through POST /api/notes/restore.
 - Access: `READABLE` SQL: unattached pages by owner, attached pages through deck or collection ownership or `members` (every member can edit; there are no read-only members in ManaWorks Vault). Moving a page to My pages makes its owner the mover.
 - Top page: one per deck or collection (`parent_id` NULL with an item), made by POST /api/notes/items/:kind/:id (and when a page is created or moved with kind and itemId but no parent). Its title shown is always the item's name; it cannot be moved or deleted. Deck description sync: saving a deck's top page writes `decks.description`; PATCH /api/decks/:id with description calls `setDeckTopBody`. `descriptionPages` (startup and after restore) makes top pages from non-empty descriptions.
@@ -485,7 +482,7 @@ Shared guidance lives in Agents: [build workflow](https://github.com/Shwhat/Agen
 
 ## Decisions (0.21.0 MTGJSON data, prices, precons, boosters, tabs, collections)
 
-- Specification: `docs/SPEC-0.21.0.md` in the claude.ai project. Devon answered by click-through prompts and said "build it".
+- Specification: `docs/SPEC-0.21.0.md` in the claude.ai project. Historical specification decisions were recorded at that release.
 - MTGJSON (mtgjson.ts): AllPrintings, AllPrices, AllPricesToday and TcgplayerSkus are downloaded as .gz to `<data>/mtgjson` and read one `data` entry at a time with stream-json (`dataEntries`), then deleted. `mtgjson_records` (uuid, card_id or NULL, set_code, gzip record), `mtgjson_ids` (store, ext_id, card_id, finish: tcgplayer, cardkingdom, cardsphere, cardmarket, mtgo, multiverse, mtgjson), `mtgjson_sources` (card_id, finish, product_id from sourceProducts), `boosters` (set_code, name, raw config with uuids, resolved through mtgjson_records when read), `mtgjson_skus`, `mtgjson_meta` (keywords, card_types, history_choice), `mtgjson_parts` (part, count, bytes, at, result). Sealed products get `contents`, `identifiers`, `upc` (any identifier key matching upc/gtin/ean/barcode), `release_date`. AllPrintings commits every 20 sets so the app can keep writing; ids, sources and boosters are replaced set by set.
 - Card columns added: `mtgjson_uuid`, `original_text`, `original_type`, `is_reprint`, `is_starter`, `lead_commander`, `lead_oathbreaker`, `lead_brawl` (NULL when MTGJSON has no record), and six price columns per store `<prefix>_r, _rf, _re, _b, _bf, _be` (prefixes tcg, ck, cs, cm, ch). `store_price_history` (card_id, store code 1-5, day, the six prices) keeps a day only when it differs from the day before and never rewrites a day (INSERT OR IGNORE). A store's current prices are its newest saved day.
 - Weekly parts run with each card database update when older than six days (`importMtgjsonWeekly`, also `force` from Administration); today's prices when not saved today; the 90-day AllPrices only from Administration (`history_choice`: ask, downloaded, skipped). `startMtgjsonRunner` (mtgjson-routes.ts) runs Administration's updates in the background on a second connection to the database file (the same connection for a database in memory) and checks hourly for today's prices (`mtgjsonSchedule`, off in tests). `busy_timeout` 10 s on every connection.
@@ -501,7 +498,7 @@ Shared guidance lives in Agents: [build workflow](https://github.com/Shwhat/Agen
 
 ## Decisions (0.20.0 named products, decklists, Custom sets tab)
 
-- Specification: `docs/SPEC-0.20.0.md` in the claude.ai project. Devon answered by click-through prompts and said "build it". Scryfall has no sealed product data; MTGJSON does.
+- Specification: `docs/SPEC-0.20.0.md` in the claude.ai project. Historical specification decisions follow. Scryfall has no sealed product data; MTGJSON does.
 - Sealed data (sealed.ts): `sealed_products` (MTGJSON uuid, set code, name, `short_name` from `productNameOf`, category, subtype, mapped `product`, deck name and code) from `SetList.json` (`sealedProduct` and `decks[].sealedProductUuids`), and `sealed_decks` (code, name, file name, cached `cards` JSON) from `DeckList.json`, both saved by `importSealedData` at the end of `importCatalogExtras`. A deck file (`decks/<fileName>.json`) is downloaded on the first open of the deck through the app's `fetcher` and kept; a refreshed deck list keeps cached cards while the file name is the same.
 - Product name: `purchase_lines.name` is the product name for every product (Other still requires it); `purchase_lines.sealed_id` is set by `setSealed` on every insert and update with `matchSealed` (exact short or full name, case and punctuation ignored, in the line's set, its parent and children, filtered by product). GET /api/purchases/products?set=&product= lists the choices (GET /api/purchases/sealed was already the sealed value list). Lines carry `sealedId` and `hasDeck`.
 - Receipts: `productNameOf` (receipts.ts) strips the brand, the set name (and its base without " Commander") and product words, keeping the parts between colons, dashes, commas and brackets with 3 or more letters. `matchReceiptCards` matches non-Other lines to sealed products by the short name found in the line text and sets `productName` and `sealedId`.
@@ -511,7 +508,7 @@ Shared guidance lives in Agents: [build workflow](https://github.com/Shwhat/Agen
 
 ## Decisions (0.19.0 chooser views, packs, Match cards, picking)
 
-- Specification: `docs/SPEC-0.19.0.md` in the claude.ai project. Devon answered by click-through prompts and said "build it".
+- Specification: `docs/SPEC-0.19.0.md` in the claude.ai project. Historical specification decisions were recorded at that release.
 - Printing chooser: `PrintingList` in PrintingDialog.tsx renders List rows or Grid and Binder cards (`.printcard`, still `.printrow` for keyboard focus and tests); prefs `chooserLayout` (default grid) and `chooserSize`. The window is 980 wide. The oversized set symbol came from `.printrow img` hitting the SetIcon; now `.printrow > img`.
 - Finish lines: card layout item `lines` (version 2 of `cardLayout`; older layouts get it on the second line). `chooseKind` in CardFrame.tsx asks which kind when lines are hidden (collection Stack, deck Picture).
 - Undo and Redo: `UndoButtons` in MenuBar.tsx (title bar and phone bar), running the `undo` and `redo` actions.
@@ -523,7 +520,7 @@ Shared guidance lives in Agents: [build workflow](https://github.com/Shwhat/Agen
 
 ## Decisions (0.18.0 card layout, live updates, openings across devices, pulls on packs)
 
-- Specification: `docs/SPEC-0.18.0.md` in the claude.ai project. Devon answered by click-through prompts and said "build it".
+- Specification: `docs/SPEC-0.18.0.md` in the claude.ai project. Historical specification decisions were recorded at that release.
 - Card layout: `card-layout.ts` (model: items count, printings, finish, marks, price, buttons; places tl, tr, bl, br, left, right, full, bottom; `moveItem`, `setSame`, `readCardLayout`) and `components/CardFrame.tsx` (`CardFrame` used by search results, collection Stack, deck Picture and the print list picture; the Card layout window). Pref `cardLayout` (`same`, `all`, `sections`). Sections: search, collection, deck, trade, proxies. Deck Stacks puts the rows above the picture (`above`).
 - The FOIL count pip was the owned foil count, not printings; search now shows one OWNED pip with the total (tooltip by finish).
 - Click rules: `pickOrOpen(key, pick, open, opensOnClick)` in PickOpen.tsx. Panels open on one click in the collection and deck views; elsewhere one click picks and `event.detail >= 2` (or a double tap within 350 ms) opens. Switchers always open on one click. The Android app follows the same rules.
@@ -536,7 +533,7 @@ Shared guidance lives in Agents: [build workflow](https://github.com/Shwhat/Agen
 
 ## Decisions (0.17.0 purchases, list views, USD only, card maker, Android)
 
-- Specification: `docs/SPEC-0.17.0.md` in the claude.ai project. Devon answered every question by click-through prompts and said "build it".
+- Specification: `docs/SPEC-0.17.0.md` in the claude.ai project. Historical specification decisions were recorded at that release.
 - Single cards in a purchase are never typed: Find cards (search grid, then the printing list inline), Scan (scanner target "This purchase", `scanningForPurchase` in PurchaseDialogs.tsx) or From scanned list.... A purchase starts with no lines.
 - Places are server-wide (`places` table, `purchase_entries.place_id`). Any account adds and edits; admins merge (undo with `/api/places/restore`) and delete. The first start of 0.17.0 turns existing place text into places. Backups restore places by name.
 - Shipping on sales is per entry (`shipping_by`: `buyer` default, `me`). Fees always lower the money in.
@@ -553,104 +550,15 @@ Shared guidance lives in Agents: [build workflow](https://github.com/Shwhat/Agen
 - Backups (0.17.1): the `version` field holds the ManaWorks Vault version that made the backup (`APP_VERSION` in backup.ts, read from the server's package.json), not a separate number. A backup from a newer version is refused (`compareVersions`); numbered backups 1 to 7 still restore. Entry snapshots carry the place, who paid shipping and the receipt, and a restore joins places by name. Pictures in the shared art library are backed up by the account that added them.
 - Offline search uses `compileQuery` (query-match.ts), mirroring the server parser; `art:` and `otag:` still need the server.
 
-## Code map
+## Historical code map
 
-| Path | Contents |
-|---|---|
-| `apps/server/src/app.ts` | Fastify app: request guard and security headers, account routes (new accounts get a Main collection), prefs, card search and card detail (prices, flavor name, owned per collection with etched and trade, wanted in wishlists), collection imports, decks (scoped by owner and members, rename, delete), backups, catalog status, SPA fallback for `/about/...` |
-| `apps/server/src/library.ts` | Access checks, collections CRUD (kind), `collectionValue`, `ENTRY_COLUMNS`, copy keys in POST/PUT (`trade`)/move, bulk add `POST /cards/add` (returns before and after for undo), set completion and missing, members, shares |
-| `apps/server/src/insights.ts` | `summarize` (stat tiles and buckets), `deckOwnership`, routes `/api/collections/:id/stats`, `/api/decks/:id/stats`, `/api/decks/:id/ownership`, `/api/trade` |
-| `apps/server/src/copies.ts` | Copy key parsing (`readCopyKey`, `readCondition`, `readLanguage`, `readFinish`), conditions and languages, `priceSql` per currency |
-| `apps/server/src/scan.ts` | Scan matching: `NameMatcher` (in-memory trigram index of names, front faces and flavor names, rebuilt when the catalog changes), `readInfoLine`, `matchScan`; routes `POST /api/scan/match` and `GET /api/cards/:cardId/printings` |
-| `apps/server/src/sets.ts` | Scryfall set list storage (`saveSets`, with symbol address and details), set search (`listSets`), `setDetails`, `setsWithSymbols` |
-| `apps/server/src/scryfall-extras.ts` | Set symbols, symbology, migrations (`applyMigrations`, `mergePrinting`, `mergeHooks`), catalogs and `suggest`, card back, `importScryfallExtras` |
-| `apps/server/src/receipts.ts` | Receipt reading: `pdfText`, `pictureText`, `parseReceipt` (date, place, products, set codes, product names, tax, shipping), `productNameOf` |
-| `apps/server/src/sealed.ts` | MTGJSON named sealed products and decklists: tables, `importSealedData`, `sealedChoices`, `matchSealed`, `deckList`, `listedCopies`, `sealedDeckCards` |
-| `apps/server/src/mtgjson.ts` | MTGJSON data (0.21.0): tables and card columns, stores and price SQL (`sourcePrice`, `priceColumns`, `buylistSql`, `sourceChain`, `priceSourceOf`), downloads and `dataEntries`, `importAllPrintings`, `importPrices`, `importSkus`, `importCatalogs`, `importMtgjson`, parts status |
-| `apps/server/src/mtgjson-routes.ts`, `boosters.ts`, `price-context.ts` | Administration's MTGJSON routes and `startMtgjsonRunner`, card market data, precons, barcodes, booster values and virtual packs; expected value, `openPacks`, `pullsAllowed`; the request's main price source |
-| `apps/server/src/app-updates.ts` | `/api/app/latest` and `/api/app/apk` (public), the APK fetched once from the GitHub release |
-| `apps/server/src/extras.ts` | Routes for set symbols, symbology, suggestions and lists, card backs, the art library and Administration's card database parts and language estimate; `importCustomArt`, `addToArtLibrary` |
-| `apps/server/src/svg.ts` | `cleanSvg` and `SVG_HEADERS` |
-| `apps/server/src/purchases.ts`, `copy-events.ts` | Purchase history tables, figures, chart, routes, backups; events for copies added or lowered and trades done or undone |
-| `apps/web/src/views/PurchasesView.tsx`, `components/PurchaseDialogs.tsx`, `purchase-state.ts` | The Purchases view, its windows and the active opening |
-| `apps/web/src/components/CustomSets.tsx`, `SymbolPicker.tsx`, `ArtLibrary.tsx`, `Suggest.tsx` | Custom sets tab (`SetMaker`), set menu, `symbolFor`, `openSetsTab`, `askMaker`; Symbols window, `SymbolGlyph`, `SymbolText`; art library window; text fields with suggestions |
-| `apps/server/src/auth.ts` | Users (admin, disabled, must change), sessions (token hashes), prefs table, PBKDF2, rate limiter, cookie helpers |
-| `apps/server/src/settings.ts` | Server settings with defaults, input checks, environment locks (`settingsFromEnvironment`) |
-| `apps/server/src/admin.ts` | Administration routes (`/api/admin/...`): overview, settings, accounts, invites, devices, activity, server check and log, folder browser, server backups and restore; `logActivity`, `startBackupSchedule`, `applyPendingRestore` |
-| `apps/server/src/pictures.ts` | Card pictures on the server: `/pictures/*`, the onSend address rewrite, background downloads, estimates, move; `localPicture` |
-| `apps/server/src/logs.ts` | `captureLogs` keeps the newest 500 log lines for Administration |
-| `apps/web/src/views/AdminView.tsx` | Administration and Setup pages, `chooseServerFolder`, `forcePasswordChange` |
-| `apps/web/src/views/PriceHistory.tsx` | Price history chart and table on the card page |
-| `apps/server/src/index.ts` | Startup, environment variables, `-healthcheck` flag |
-| `apps/server/src/database.ts` | Schema and migrations: cards (finishes, promo, variation; prices and flavor_name in 0.3.0), sets, collections (kind), collection_cards (0.3.0 key with condition, language, trade; `upgradeCopies` rebuilds the 0.2.0 table), members, shares, decks.owner_id; `cardPricesStatement` |
-| `apps/server/src/custom.ts` | Custom sets and custom cards: routes, card data reading (`readCardInput`, `manaValueOf`, `colorsIn`), `customCardUse`, pictures and art, `CUSTOM_PUBLIC` |
-| `apps/server/src/proxies.ts` | Print list, full-size card pictures through the server (`scryfallSize`), mana symbols, tokens of a list |
-| `apps/web/src/card-render.ts` | Card maker drawing: `FaceDesign`, frames and palettes, `frameOf`, text layout with symbols, `renderCard`, `loadPicture` |
-| `apps/web/src/components/CardMaker.tsx` | The card maker: list, fields, art, card data, the rarity's set symbol, save, duplicate, delete, PNG export |
-| `apps/web/src/proxy-print.ts`, `proxy-state.tsx` | Page layout (`layoutPages`, `facesOf`, `readSheet`), PDF, MakePlayingCards zip, MPC Autofill list; the print list state |
-| `apps/web/src/views/ProxiesView.tsx` | Proxies view: Print tab (adding, lines, sheet settings, preview, exports) and the Card maker tab; `addFromDeckDialog` |
-| `apps/web/src/components/PrintingDialog.tsx`, `ItemMenus.tsx` | The printing chooser (How many to change); collection and deck right-click menus and rename dialogs |
-| `apps/web/src/components/CardMarks.tsx`, `AddButtons.tsx` | Shared card marks (finish and Upgrade wanted badges, CountPip and FinishPip for pictures, Owned and Other version owned, Remove how many); Add buttons and menu items with finishes that name the destination |
-| `apps/web/src/components/PickOpen.tsx`, `zones.ts`, `search-sort.ts` | One click picks and a second opens (`pickOrOpen`); the zone button actions; search sorting kept in the browser (`sortFound`, `matchRank`, `plainWords`) |
-| `apps/server/src/backup.ts` | Account backups marked with the app version since 0.17.1 (`APP_VERSION`, `compareVersions`); numbered layouts before that: 7 purchases, 6 art library, 5 custom sets and cards; version 4 (proxy, copy details, deck collection, deck links); before that version 3 (collections with kind, copies with finish, condition, language, trade, decks, deck cards, card records); versions 1 and 2 restore with defaults |
-| `apps/server/src/collection-import.ts`, `deck-import.ts`, `card-search.ts`, `catalog-updater.ts`, `import-*.ts` | Import (condition, language, etched, tradelist counts, `nameMatch` for flavor and front face names), search (`usd`, `eur`, flavor names) and catalog logic; the bulk import stores prices and flavor names |
-| `apps/server/src/decks.ts` | Deck routes: list, create (id from the caller), rename, format, description, cover card and deck collection, cards with links, tags, legality data and missing counts, link copies (`linkCopies`, switches printing), candidates; `ZONES`, `FORMATS`, `logDeck` |
-| `apps/server/src/deck-builder.ts` | Deck builder routes: `GET /api/cards/resolve`, deck card tags, `replace` (edit as text, `replaceDeck`), history, tokens |
-| `apps/server/src/links.ts` | Deck link helpers: `linkedCount`, `trimLinks`, `addLink`, `moveLinks`, `capDeckCardLinks`, `deckLinks`, `collectionLinks`, `touchDeckCollections` |
-| `apps/web/src/formats.ts` | Export formats (`EXPORT_FORMATS`, `exportText`) |
-| `apps/web/src/components/FileWindows.tsx`, `ContextMenu.tsx` | Import and Export windows; right-click and long-press row menus |
-| `apps/web/src/views/HomeView.tsx`, `CardPage.tsx` | Phone Home screen; card page (versions, rulings, card actions button) |
-| `apps/server/src/events.ts`, `apps/web/src/live.ts` | Live updates: `Events` (streams per account, `audience`, `publish`), `areasOf`, `/api/events`; the browser side (`useLiveUpdates`, `startOpeningScan`, `PURCHASES_CHANGED`) |
-| `apps/web/src/card-layout.ts`, `components/CardFrame.tsx` | Card layout model and the frame every card picture uses, with the Card layout window and `chooseKind` |
-| `apps/server/src/notes.ts` | Notes (0.22.0): tables and triggers, `READABLE`, top pages and description sync, versions, links, search, files, backups (`notesBackup`, `restoreNotes`), routes |
-| `apps/server/src/notes-web.ts`, `apps/web/src/notes-html.ts` | Web pages and pictures fetched for notes (0.23.0): `guardedFetcher`, `refusedUrl`, `privateAddress`, routes; simplifying HTML, the article, source line |
-| `apps/web/src/notes-md.ts`, `notes-state.ts`, `notes-io.ts`, `note-files.ts` | Notes editor parts and markdown, the tree store and calls, markdown import reading, offline pictures and `NOTE_CLASH` |
-| `apps/web/src/components/NoteEditor.tsx`, `components/NotesPane.tsx`, `views/WikiView.tsx`, `android/notes-offline.ts` | The editor and toolbar; the tree, page view, dialogs, import and export; the Wiki tab; notes in the app offline |
-| `apps/web/src/kept.ts`, `components/CollectionPicker.tsx`, `components/Precons.tsx` | Tab state kept for the session (0.21.0); New collection... in collection lists; Add precon as deck... and Add precon to collection... |
-| `apps/web/src/components/Picks.tsx` | Picking several rows (check boxes, Ctrl and Shift click, Select all) and the pick bar |
-| `apps/web/src/main.tsx` | Boot (`WebRoot`, or `AppRoot` with the app sign-in screen), keyboard shortcuts, desktop or phone shell, scanner, `useAppFeatures` (Back button, sync events, offers from notifications, update check) |
-| `apps/web/src/android/` | `platform.ts` (native plugin interface, settings, server address rules, Back button), `net.ts` (requests with the device token), `offline.ts` (copy, queue, local changes, sync), `catalog.ts` (card list, offline search and scan matching), `idb.ts`, `AppScreens.tsx` (sign-in screen, sync chip, Devices, Changes not applied, update check) |
-| `apps/server/src/mobile.ts` | Devices table and routes, `deviceUser`, CORS for https://localhost, `/api/sync`, `/api/sync/state`, `Revision`, `/api/catalog/compact` |
-| `apps/server/src/scan-core.ts` | Scan matching rules shared with the app: `normalize`, `buildNameIndex`, `bestName`, `readInfoLine` |
-| `apps/android/` | Capacitor project: `capacitor.config.json`, `android/` (Gradle, `ManaVaultPlugin.java`, `Settings.java`, `InboxWorker.java`, `MainActivity.java`, icons). Version from the root package.json. `.github/workflows/android.yml` builds it |
-| `apps/web/src/store.tsx` | App state (`useStoreState`): undo stack, collections, facets and sort (`visibleCollection`), binder page, statistics, ownership, trade list, trade calculator (`TradeLine`), imports and exports (Moxfield CSV with condition, language, finish, tradelist) |
-| `apps/web/src/scan-state.tsx` | Scanned list (`useScanState`, kept in localStorage), finishes (`finishCode`), `matchText`, Add to as one undo step, `scanTargets` |
-| `apps/web/src/recognize.ts` | Tesseract worker from `/ocr`, the card outline geometry (`guideBox`, `guideInVideo`), crop and contrast (`prepare`), read modes (`readCard`); `window.__manaVaultScanText` replaces recognition in tests |
-| `apps/web/src/library-state.tsx` | Collections CRUD, row picking, bulk remove and move, `editCopy`, `markTrade`, wishlist helpers, deck missing export, offers |
-| `apps/web/src/types.ts` | Shared types; `priceOf`, `money`, `copyKey`, `copyLabel`, facet helpers (`cardTypes`, `colorKey`, `curveKey`, same rules as the server) |
-| `apps/web/src/components/LibraryDialogs.tsx` | Collection settings (Wishlist checkbox) with the set picker, Copy details (`copyDialog`), Move, Send, Inbox, Accept, Sharing and Rename deck dialogs |
-| `apps/web/src/views/CollectionView.tsx` | Collection header (switcher, Options, + Add, count line) and the Cards (chips, list, `Binder`, `Grid`, `Pocket`), Completion, Missing and Statistics tabs; the `Meter` |
-| `apps/web/src/views/StatsView.tsx` | `StatsPanel`: stat tiles, `BarList`, mana curve columns |
-| `apps/web/src/views/TradeView.tsx` | Trade view: trade picker, balance bar, two columns with lines (`LineRow`) and searches (`GiveSearch`, `GetSearch`), wishlist matches |
-| `apps/web/src/trade-state.tsx` | `useTradeState`: trades, open trade, lines, complete with undo, send, accept, decline, copy, export, share link |
-| `apps/web/src/components/TradeDialogs.tsx` | New, Rename, Complete, Send, Accept and Share trade binder dialogs |
-| `apps/server/src/trades.ts` | Trade tables and routes, completing and reopening, proposals, matches, share link and the public `/share/:token` page |
-| `apps/web/src/card-search.ts`, `filters.ts` | Paged card search hook; filter scopes, `matchesFilters`, `searchParams` |
-| `apps/web/src/components/CardResults.tsx`, `Options.tsx`, `Picker.tsx` | Search result views and `useViewSearch`; the Options button, `Segments`, `LayoutRows`; the app's choice list |
-| `apps/web/src/views/Views.tsx` | Card search (prices, tags, + Wishlist), `OwnershipTab`, `NoDeck`, `Quantity`, `zoneGroups` |
-| `apps/web/src/views/DeckView.tsx` | The deck view: header with switcher and format badge, Cards tab (Quick add, legality bar, List, Text, Stacks, Grid, tokens, hover preview), Ownership, Statistics with Mana symbols and sources, Playtest, Description, History |
-| `apps/web/src/deck-rules.ts` | Grouping and sorting deck cards, `checkDeck` legality, `manaBalance`, `deckText`, `parseQuickAdd`, `shuffle` |
-| `apps/web/src/components/Switcher.tsx`, `DeckDialogs.tsx` | The collection and deck switcher; Tags, Deck format and Edit as text dialogs |
-| `apps/web/src/narrow.ts` | `useNarrow`, `usePhone` |
-| `apps/web/src/actions.tsx` | The `ACTIONS` map: every command with label, short label, icon, key; shortcut list; workspace list |
-| `apps/web/src/menus.ts` | `MENUS` (File, Edit, View, Help menus as action names), `MODE_TABS`, `ACCOUNT_MENU`, `APP_MENU`, `DESKTOP_ONLY` |
-| `apps/web/src/dock.ts` | Panel registry, layout model, presets, move and remove operations |
-| `apps/web/src/prefs.ts` | Preference defaults (currency, collectionSort, collectionLayout), merge, save to server, theme |
-| `apps/web/src/icons.tsx` | `RI` inline SVG icon table (trade, stats, binder, edit, wish, copy, owned, usd, eur added) |
-| `apps/web/src/components/` | MenuBar (TitleBar with the menus, ModeTabs, DropDown), Dock, StatusBar (PRICES toggle), Dialog, Shell (desktop and phone, Scan tab), About, CardScanner (camera with focus and torch, scanning loop and lock-on, last card strip, scanned list, edit and Add to dialogs) |
-| `apps/web/src/panels/Panels.tsx` | Filters, Collections (values, Wishlist badge), Decks, Card (prices, etched, wanted), Deck list, Import review panels |
-| `apps/web/src/about/` | About guide pages `01-overview.md` to `24-release-notes.md` (09 Prices and statistics and 10 Wishlists and trading added in 0.3.0, 11 Proxies and the card maker in 0.9.0, Android app in 0.5.0, 17 Administration in 0.12.0) |
-| `apps/web/src/static.test.ts` | Static checks: guide order and links, release note version, every label in the guide, versions equal, no em dashes |
-| `apps/web/public/login.html` | Self-contained sign-in page |
-| `apps/web/vite.config.ts` | Vite config, including the plugin that serves and bundles the OCR files under `/ocr` |
-| `tests/e2e/` | Playwright suites (`release090.spec.ts` for 0.9.0 and the 0.10.0 foil switch, `app.spec.ts`, `collections.spec.ts`, `insights.spec.ts`, `scanner.spec.ts`, `android.spec.ts` with a stand-in for the native plugin and the built files served as Capacitor does; the browser runs with a fake camera), fixtures, sample-data server (`serve.mjs`, with sample prices and a flavor name) |
-| `docker-compose.yml`, `.env.example`, `Dockerfile` | Dockhand-ready deployment (unchanged in 0.3.0) |
+Moved to [DEVELOPMENT.md](DEVELOPMENT.md) without discarding the original entries. Validate file paths against current code.
 
-## Open bugs
+## Historical bug status
 
-None known.
+None were known at the original snapshot; this is not a current issue inventory.
 
-## Open ideas
+## Historical ideas (not assigned)
 
 - Android app: deep links, instant notifications, more than one server or account; leaving the browser OCR files (about 11 MB) and the x86 libraries out of the APK (55 MB now).
 - Price change alerts (price history is kept since 0.12.0).
@@ -659,7 +567,7 @@ None known.
 - Card maker: printing both faces of a custom card on a double-sided MPC order.
 - Proxies: saving several named print lists; a preview of the back pages.
 
-## Known limits
+## Historical known limits (verify against current code)
 
 - Web pages into notes: the article reader can miss or cut articles on unusual sites (the whole page is kept when it finds none); sites that block servers or need a sign-in cannot be fetched (paste works); pasted relative picture addresses without a known page address are not copied; the stand-in example.test site was used in tests, not real sites.
 - Notes: two people editing one page are asked which text to keep at save time; there is no live co-editing. Picture addresses are public random codes. Pictures from the server in the app are shown offline only when the phone's web view kept them. Template edits other than rename and delete (changing a template's text) are done by saving a page as a template with the same name and deleting the old one. A copy sent to another account does not copy its notes. Read-only sharing does not exist, so the spec's read mode for read-only members is the phone's reading mode only.
@@ -691,6 +599,6 @@ None known.
 - Whole-server backups include the card database (with raw records) and can be large; keep the number kept small on small drives.
 - The server serves the built files registered at startup; restart it after rebuilding the interface (Docker does this on every deploy).
 
-## Where work stopped
+## Historical delivery checkpoint (0.61.0–0.61.1)
 
-The 0.61.0 release merged in PR #77. Its exact-merge private-engine, server container and Android workflows passed, and the 0.61.0 debug artifact and debug pre-release APK were published. Engine-process restart recovery and production deployment remain unverified. Version 0.61.1 handoff guidance changes are in progress and are not yet delivered.
+The 0.61.0 release merged in PR #77. Its exact-merge private-engine, server container and Android workflows passed, and the 0.61.0 debug artifact and debug pre-release APK were published. Engine-process restart recovery and production deployment remain unverified. At that historical checkpoint, version 0.61.1 guidance changes had not yet been delivered. Later entries above supersede this status.

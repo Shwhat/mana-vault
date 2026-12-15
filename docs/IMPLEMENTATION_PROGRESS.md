@@ -1,6 +1,6 @@
-# ManaWorks Vault implementation progress
+# ManaWorks Vault rebranding — historical evidence
 
-> Historical snapshot of the branding work for version 0.61.0. The status table and next actions describe that work at the time, not the current Vault release state.
+> Historical snapshot of the branding work for version 0.61.0. Statuses, tool availability, approvals, next actions and pinned guidance describe that work at the time, not current Vault state or instructions. Do not resume or block unrelated work from this record. Current branding clearance must be verified separately; no clearance is inferred. The pinned revision documents provenance only.
 
 The internal implementation is based on `5d883e8` from `origin/main` and implemented in `32db795805726561028eb1417fc0021e42b40abb` with a follow-up PWA upgrade fix on `brand/manaworks-vault`. The original feature worktree and its untracked files were kept in place.
 
@@ -34,6 +34,6 @@ The repository and package names, Docker references, Compose service/network/vol
 
 The literal legacy display name is retained in the canonical token and generated old-guide alias, picture marker contents, an outbound user-agent, regression fixtures, and references to the actual *Mana Vault* trading card. The built-in Wiki guide projects default legacy text under the new brand without modifying its stored row or links. Existing user-entered content and previously rendered or exported art retain their original text.
 
-## Current state and next action
+## Status at the recorded snapshot
 
-Four of six applicable requirements are verified. MW-06 and MW-08 are blocked on the remaining device captures and publication gate, respectively. Refresh native search, scanner camera and scan results screenshots on an Android device. Public push, PR, merge and deployments require the documented clearance and publication authorization, then normal GitHub credentials, checks and review.
+Four of six applicable requirements are verified. MW-06 and MW-08 are blocked on the remaining device captures and publication gate, respectively. At that snapshot, the outstanding captures were native search, scanner camera and scan results on an Android device; public delivery was subject to the recorded branding clearance and authorization. Verify the current state independently.

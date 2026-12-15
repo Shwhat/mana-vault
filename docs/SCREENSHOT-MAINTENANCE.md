@@ -1,6 +1,6 @@
 # Vault screenshot integration
 
-The reusable capture and release-review procedure is maintained in the private [Agents screenshot-management skill](https://github.com/Shwhat/Agents/blob/main/skills/screenshot-management/SKILL.md), not duplicated here. Retrieve it through authorized access and record the resolved Agents commit for substantial tasks. If access fails, report the blocker.
+The reusable capture and release-review procedure is maintained in the private [Agents screenshot-management skill](https://github.com/Shwhat/Agents/blob/main/skills/screenshot-management/SKILL.md), not duplicated here. Retrieve it through authorized access and record the resolved Agents commit for substantial tasks. If access fails, report the affected screenshot-work blocker; this does not create a release mandate for unrelated tasks.
 
 ## Local configuration
 

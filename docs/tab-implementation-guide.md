@@ -3,7 +3,7 @@
 ## Design contract
 
 The framework-neutral workflow is maintained in the private [Agents shared-ui-development skill](https://github.com/Shwhat/Agents/blob/main/skills/shared-ui-development/SKILL.md).
-Retrieve it with authorized access, pin the resolved Agents revision for substantial tasks,
+Retrieve it with authorized access, record the freshly resolved Agents revision for substantial tasks,
 and report access failures. This document contains the Vault-specific integration contract.
 
 A new tab reuses Vault's navigation, card presentation, controls, dialogs and size scales.
@@ -78,7 +78,7 @@ Card layout applies to picture views; List keeps role bubbles in row metadata.
 - Explicitly choose Android caching/queueing behavior. A connection-only operation
   must not show apparent success offline or leak private data from a stale cache.
 
-## Acceptance and release checklist
+## Acceptance checklist for assigned UI work
 
 - [ ] Desktop and phone can open the tab through existing navigation.
 - [ ] Card images, missing-image fallback, finish/proxy/count and metadata use the
@@ -91,7 +91,8 @@ Card layout applies to picture views; List keeps role bubbles in row metadata.
       overflow are verified with focused browser coverage.
 - [ ] Existing data semantics, sharing, offline behavior and mutation guards
       remain intact; no unrelated state is overwritten.
-- [ ] Update Capabilities, affected About pages, README, release notes and handoff,
-      synchronize versions/lockfile, and run `npm run test:all`.
-- [ ] Follow the release workflow for authorized commit/PR/merge and exact-commit
-      server plus Android delivery. A passed local build is not deployed delivery.
+
+## Integration and release checklist (coordinator or explicitly assigned release)
+
+- [ ] Update affected Capabilities, About pages, README and release notes as relevant; synchronize versions/lockfile when a release version changes and run required full validation. No historical handoff update is required.
+- [ ] Follow [Vault development and release requirements](DEVELOPMENT.md) for authorized commit/PR/merge and exact-commit server plus Android delivery. A passed local build is not deployed delivery. Worker assignments report deferred integration items instead of automatically performing them.

@@ -1,5 +1,7 @@
 # Play table roadmap and proposed file plan
 
+> Scope: roadmap and acceptance evidence, not a standing assignment. The coordinator selects phases explicitly. Verify current state against code and CI; historical open items do not authorize continuation. Preserve all actual engine security and deployment gates.
+
 Status: the 0.30.0 work adds an initial native Play workspace, offline solo
 play, and server-stored private manual tables for two or four players. Focused
 tests cover table membership, hidden hands and libraries, revision-checked
