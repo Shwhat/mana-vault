@@ -76,7 +76,12 @@ $('f').onsubmit = async e => {
   $('go').disabled = true; $('msg').textContent = '';
   try {
     const r = await fetch(mode === 'up' ? '/api/signup' : '/api/login', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Mana-Vault': '1' }, body: JSON.stringify(mode === 'up' ? { name, password, invite: $('invite').value.trim() } : { name, password }) });
-    if (r.ok) { location.href = '/'; return; }
+    if (r.ok) {
+      const next = new URLSearchParams(location.search).get('next');
+      const target = next && /^\/(?:app\/|about(?:[/?#]|$))/.test(next) && !next.includes('\\') ? new URL(next, location.origin) : null;
+      location.href = target && target.origin === location.origin ? target.href : '/';
+      return;
+    }
     const j = await r.json().catch(() => ({}));
     $('msg').textContent = j.error || 'Something went wrong.';
   } catch (err) { $('msg').textContent = 'The server could not be reached.'; }

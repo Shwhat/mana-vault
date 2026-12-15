@@ -44,6 +44,8 @@ describe("sign-in", () => {
     expect(api.statusCode).toBe(401);
     expect(api.json().error).toContain("signed out");
     expect((await app.inject({ method: "GET", url: "/api/health" })).statusCode).toBe(200);
+    const bookmark = await app.inject({ method: "GET", url: "/app/cards/card/abc" });
+    expect(bookmark.headers.location).toBe("/login?next=%2Fapp%2Fcards%2Fcard%2Fabc");
   });
 
   it("creates an account, keeps the session in an HTTP-only cookie, and signs out", async () => {

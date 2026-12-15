@@ -46,6 +46,10 @@
     "0.62.0": {
       "reason": "Guide search, personal visibility preferences and collection sealed inventory add new interface states.",
       "screenshots": ["help-guide-search", "search-visibility", "sealed-inventory", "sealed-opening"]
+    },
+    "0.63.0": {
+      "reason": "Browser history and bookmark addresses reuse existing screens without adding a distinct screenshot state.",
+      "screenshots": []
     }
   },
   "items": [

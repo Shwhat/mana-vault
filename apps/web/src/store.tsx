@@ -21,10 +21,11 @@ import {
 import { candidateLabel } from "./components/LibraryDialogs";
 import { type Finish, parseQuickAdd } from "./deck-rules";
 import { usePhone } from "./narrow";
-import { resetTab } from "./kept";
+import { keptValue, resetTab, setKept } from "./kept";
 import { useCardSearch } from "./card-search";
 import { emptyScopes, type FilterScope, filtersOn, matchesFilters, useServerMatch } from "./filters";
 import { newUuid } from "./uuid";
+import { appAddress, appPath, isItemView, ITEM_NAVIGATION, type AppAddress, type ItemNavigation, type ItemView } from "./navigation";
 
 export type Selection = { view: "cards" | "collection" | "deck"; key: string; printingId: string } | null;
 export type Flash = { text: string; kind: "ok" | "err"; id: number } | null;
@@ -43,11 +44,17 @@ const COLOR_RANK = "WUBRGMC";
 const colorRank = (colors: string | null | undefined) => (!colors ? "C" : colors.length > 1 ? "M" : colors);
 
 export function useStoreState(user: User, initialPrefs: Prefs) {
-  const [prefs, setPrefsState] = useState(initialPrefs);
+  const initialAddress = useRef(isApp() ? null : appAddress(window.location.pathname, window.location.search)).current;
+  const [prefs, setPrefsState] = useState(() => initialAddress?.view === "collection" && initialAddress.item
+    ? { ...initialPrefs, openCollection: initialAddress.item } : initialPrefs);
   const [searchVisibilityBypass, setSearchVisibilityBypass] = useState(false);
   const phone = usePhone();
   const [view, setViewState] = useState<View>(() => {
     if (window.location.pathname.startsWith("/about")) return "about";
+    if (!isApp()) {
+      const address = appAddress(window.location.pathname, window.location.search);
+      if (address) return address.view;
+    }
     // phones open on Home
     if (isApp() || window.innerWidth < 900) return "home";
     return PRESETS[initialPrefs.workspace]?.().view ?? initialPrefs.workspaces[initialPrefs.workspace]?.view ?? "cards";
@@ -94,11 +101,41 @@ export function useStoreState(user: User, initialPrefs: Prefs) {
   const undoQueue = useRef<Promise<void>>(Promise.resolve());
   const [scannerOpen, setScannerOpen] = useState(false);
   // the card page shows over the view it was opened from (0.21.0: each tab keeps its own card page)
-  const [cardPages, setCardPages] = useState<Record<string, string | null>>({});
+  const [cardPages, setCardPages] = useState<Record<string, string | null>>(() => {
+    const address = initialAddress;
+    return address?.card ? { [address.view]: address.card } : {};
+  });
+  const cardPagesRef = useRef(cardPages);
+  cardPagesRef.current = cardPages;
   const shownView = useRef(view);
   shownView.current = view;
+  const deckRequest = useRef(0);
+  const items = useRef<Partial<Record<ItemView, string | null>>>({
+    collection: initialPrefs.openCollection, deck: initialPrefs.lastDeckId,
+    ...(initialAddress && isItemView(initialAddress.view) ? { [initialAddress.view]: initialAddress.item } : {}),
+  });
+  const pathFor = useCallback((next: Exclude<View, "about">, card: string | null = null) =>
+    appPath(next, card, isItemView(next) ? items.current[next] ?? null : null), []);
+  const writePath = useCallback((path: string, replace = false) => {
+    if (`${window.location.pathname}${window.location.search}` === path) return;
+    if (replace) window.history.replaceState(null, "", path);
+    else window.history.pushState(null, "", path);
+  }, []);
+  const recordItem = useCallback((next: ItemView, id: string | null, replace = false) => {
+    items.current[next] = id;
+    if (!isApp() && shownView.current === next) writePath(pathFor(next, cardPagesRef.current[next] ?? null), replace);
+  }, [pathFor, writePath]);
+  const restoreAddress = useRef<(address: AppAddress) => void>(() => {});
+  const initialRestored = useRef(false);
   const cardPage = cardPages[view] ?? null;
-  const setCardPage = useCallback((id: string | null) => setCardPages((pages) => (pages[shownView.current] === id ? pages : { ...pages, [shownView.current]: id })), []);
+  const setCardPage = useCallback((id: string | null) => {
+    const current = shownView.current;
+    cardPagesRef.current = { ...cardPagesRef.current, [current]: id };
+    setCardPages(cardPagesRef.current);
+    if (!isApp() && current !== "about") {
+      writePath(pathFor(current, id));
+    }
+  }, [pathFor, writePath]);
   const [contextMenu, setContextMenu] = useState<ContextMenu>(null);
   const searchInput = useRef<HTMLInputElement | null>(null);
   const flashTimer = useRef<number | undefined>(undefined);
@@ -173,13 +210,23 @@ export function useStoreState(user: User, initialPrefs: Prefs) {
   // ---------- views ----------
   const setView = useCallback((next: View) => {
     if (next === "about") return;
+    if (next !== shownView.current) deckRequest.current++;
     // each tab keeps its card page and what it was showing (0.21.0)
+    if (!isApp()) {
+      if (next === "wiki" || next === "purchases") {
+        const kept = keptValue(`${next}:open`);
+        if (typeof kept === "string" || kept === null) items.current[next] = kept;
+      }
+      writePath(pathFor(next, cardPagesRef.current[next] ?? null));
+    }
+    shownView.current = next;
     setViewState(next);
     setLastView(next);
     if (window.location.pathname.startsWith("/about")) window.history.pushState(null, "", "/");
-  }, []);
+  }, [pathFor, writePath]);
 
   const openAbout = useCallback((slug = "", section = "") => {
+    deckRequest.current++;
     setViewState((current) => {
       if (current !== "about") setLastView(current);
       return "about";
@@ -191,9 +238,11 @@ export function useStoreState(user: User, initialPrefs: Prefs) {
   }, []);
 
   const closeAbout = useCallback(() => {
+    shownView.current = lastView;
     setViewState(lastView);
-    window.history.pushState(null, "", "/");
-  }, [lastView]);
+    const path = isApp() ? "/" : pathFor(lastView, cardPagesRef.current[lastView] ?? null);
+    writePath(path);
+  }, [lastView, pathFor, writePath]);
 
   /**
    * A tab's button (0.21.0): another tab opens where it was left; the tab already shown goes back to its first screen
@@ -201,32 +250,40 @@ export function useStoreState(user: User, initialPrefs: Prefs) {
    */
   const pressTab = useCallback((next: View) => {
     if (next === shownView.current) {
-      setCardPages((pages) => ({ ...pages, [next]: null }));
+      deckRequest.current++;
+      if (next === "wiki" || next === "purchases") items.current[next] = null;
+      setCardPage(null);
       resetTab(next);
       return;
     }
     setView(next);
-  }, [setView]);
+  }, [setCardPage, setView]);
 
   /** Administration replaces the work area; closing it goes back to where it was opened from. */
   const openAdmin = useCallback((tab = "accounts") => {
+    deckRequest.current++;
     setViewState((current) => {
       if (current !== "admin" && current !== "about") setAdminReturn(current);
       return "admin";
     });
     setAdminTab(tab);
-    if (window.location.pathname.startsWith("/about")) window.history.pushState(null, "", "/");
-  }, []);
-  const closeAdmin = useCallback(() => setViewState(adminReturn), [adminReturn]);
+    shownView.current = "admin";
+    if (!isApp()) {
+      writePath(pathFor("admin", cardPagesRef.current.admin ?? null));
+    } else if (window.location.pathname.startsWith("/about")) window.history.pushState(null, "", "/");
+  }, [pathFor, writePath]);
+  const closeAdmin = useCallback(() => setView(adminReturn), [adminReturn, setView]);
 
   /** Going anywhere else closes the About guide, so it never hides what was opened. */
-  const leaveAbout = useCallback(() => {
-    setViewState((current) => {
-      if (current !== "about") return current;
-      if (window.location.pathname.startsWith("/about")) window.history.pushState(null, "", "/");
-      return lastView;
-    });
-  }, [lastView]);
+  const leaveAbout = useCallback((skipHistory = false) => {
+    if (shownView.current !== "about") return;
+    shownView.current = lastView;
+    setViewState(lastView);
+    if (!skipHistory || isApp()) {
+      const path = isApp() ? "/" : pathFor(lastView, cardPagesRef.current[lastView] ?? null);
+      writePath(path);
+    }
+  }, [lastView, pathFor, writePath]);
 
   /** Remembers when a collection or deck was opened, for the switcher's Recently opened order. */
   const markRecent = useCallback((id: string) => {
@@ -234,15 +291,40 @@ export function useStoreState(user: User, initialPrefs: Prefs) {
   }, [setPrefs]);
 
   useEffect(() => {
+    if (!isApp() && window.location.pathname === "/" && shownView.current !== "about") {
+      window.history.replaceState(null, "", pathFor(shownView.current, cardPagesRef.current[shownView.current] ?? null));
+    }
+    if (initialAddress && !initialRestored.current) {
+      initialRestored.current = true;
+      restoreAddress.current(initialAddress);
+    }
     const onPop = () => {
+      deckRequest.current++;
       if (window.location.pathname.startsWith("/about")) {
+        shownView.current = "about";
         setViewState("about");
         setAboutSlug(window.location.pathname.replace(/^\/about\/?/, ""));
-      } else setViewState((current) => (current === "about" ? lastView : current));
+        setAboutTarget(null);
+      } else {
+        const address = !isApp() ? appAddress(window.location.pathname, window.location.search) : null;
+        if (address) {
+          shownView.current = address.view;
+          cardPagesRef.current = { ...cardPagesRef.current, [address.view]: address.card };
+          setCardPages(cardPagesRef.current);
+          setViewState(address.view);
+          setLastView(address.view);
+          restoreAddress.current(address);
+        } else setViewState((current) => (current === "about" ? lastView : current));
+      }
     };
     window.addEventListener("popstate", onPop);
-    return () => window.removeEventListener("popstate", onPop);
-  }, [lastView]);
+    const onItem = (event: Event) => {
+      const { view: itemView, id } = (event as CustomEvent<ItemNavigation>).detail;
+      recordItem(itemView, id);
+    };
+    window.addEventListener(ITEM_NAVIGATION, onItem);
+    return () => { window.removeEventListener("popstate", onPop); window.removeEventListener(ITEM_NAVIGATION, onItem); };
+  }, [initialAddress, lastView, pathFor, recordItem]);
 
   // ---------- loading ----------
   const reloadCollections = useCallback(async (): Promise<Collection[]> => {
@@ -254,7 +336,12 @@ export function useStoreState(user: User, initialPrefs: Prefs) {
       const first = list[0]?.id ?? null;
       const { openCollection, targetCollection } = live.current.prefs;
       const change: Partial<Prefs> = {};
-      if (!openCollection || (openCollection !== ALL_COLLECTIONS && !ids.has(openCollection))) change.openCollection = first;
+      if (!openCollection || (openCollection !== ALL_COLLECTIONS && !ids.has(openCollection))) {
+        const address = !isApp() ? appAddress(window.location.pathname, window.location.search) : null;
+        if (address?.view === "collection" && address.item === openCollection) {
+          flash("This collection is unavailable or you no longer have access.", "err");
+        } else change.openCollection = first;
+      }
       if (!targetCollection || !ids.has(targetCollection)) change.targetCollection = first;
       if (Object.keys(change).length) setPrefs(change);
       return list;
@@ -262,7 +349,7 @@ export function useStoreState(user: User, initialPrefs: Prefs) {
       fail(reason, "Could not load your collections.");
       return live.current.collections ?? [];
     }
-  }, [fail, setPrefs]);
+  }, [fail, flash, setPrefs]);
 
   const reloadCompletion = useCallback(async () => {
     const id = live.current.prefs.openCollection;
@@ -277,18 +364,24 @@ export function useStoreState(user: User, initialPrefs: Prefs) {
     }
   }, [fail]);
 
+  const collectionRequest = useRef(0);
   const reloadCollection = useCallback(async () => {
+    const generation = ++collectionRequest.current;
     const id = live.current.prefs.openCollection;
     if (!id) {
       setCollection([]);
       return;
     }
     try {
-      setCollection(await request<CollectionEntry[]>(id === ALL_COLLECTIONS
+      const entries = await request<CollectionEntry[]>(id === ALL_COLLECTIONS
         ? `/api/library/cards${live.current.prefs.allWishlists ? "?wishlists=1" : ""}`
-        : `/api/collections/${encodeURIComponent(id)}/cards`));
+        : `/api/collections/${encodeURIComponent(id)}/cards`);
+      if (generation === collectionRequest.current) setCollection(entries);
     } catch (reason) {
-      fail(reason, "Could not load the collection.");
+      if (generation === collectionRequest.current) {
+        setCollection([]);
+        fail(reason, "Could not load the collection.");
+      }
     }
   }, [fail]);
 
@@ -339,30 +432,40 @@ export function useStoreState(user: User, initialPrefs: Prefs) {
 
   const loadDeck = useCallback(async (id: string) => request<DeckDetail>(`/api/decks/${encodeURIComponent(id)}`), []);
 
-  const openDeck = useCallback(async (id: string, quiet = false) => {
+  const openDeck = useCallback(async (id: string, quiet = false, navigating = false) => {
+    const generation = ++deckRequest.current;
     try {
       const detail = await loadDeck(id);
+      if (generation !== deckRequest.current) return false;
+      items.current.deck = id;
       setDeck(detail);
       // a deck opened from the Decks panel or a switcher is where new cards go
       setPrefs(quiet ? { lastDeckId: id } : { lastDeckId: id, addTo: "deck" });
       if (!quiet) {
+        recordItem("deck", id);
         markRecent(id);
         leaveAbout();
         flash(`${detail.name} opened`);
       }
+      return true;
     } catch (reason) {
-      if (!quiet) fail(reason, "Could not open the deck.");
+      if (generation !== deckRequest.current) return false;
+      if (navigating) { setDeck(null); fail(reason, "Could not open the bookmarked deck."); }
+      else if (!quiet) fail(reason, "Could not open the deck.");
       else setPrefs({ lastDeckId: null });
+      return false;
     }
-  }, [loadDeck, setPrefs, flash, fail, markRecent, leaveAbout]);
+  }, [loadDeck, setPrefs, flash, fail, markRecent, leaveAbout, recordItem]);
 
   const reloadDeck = useCallback(async () => {
     const current = live.current.deck;
     if (!current) return;
+    const generation = deckRequest.current;
     try {
-      setDeck(await loadDeck(current.id));
+      const next = await loadDeck(current.id);
+      if (generation === deckRequest.current && live.current.deck?.id === current.id) setDeck(next);
     } catch (reason) {
-      fail(reason, "Could not reload the deck.");
+      if (generation === deckRequest.current) fail(reason, "Could not reload the deck.");
     }
   }, [loadDeck, fail]);
 
@@ -388,7 +491,7 @@ export function useStoreState(user: User, initialPrefs: Prefs) {
 
   useEffect(() => {
     void reloadDecks();
-    if (initialPrefs.lastDeckId) void openDeck(initialPrefs.lastDeckId, true);
+    if (initialPrefs.lastDeckId && !(initialAddress?.view === "deck" && initialAddress.item)) void openDeck(initialPrefs.lastDeckId, true);
     // first load only
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -399,6 +502,7 @@ export function useStoreState(user: User, initialPrefs: Prefs) {
 
   // switching collections empties the list and the picked rows, then loads the new one; filters, tags and the filter box stay
   useEffect(() => {
+    collectionRequest.current++;
     setCollection(null);
     setCompletion(null);
     setCollectionStats(null);
@@ -406,6 +510,14 @@ export function useStoreState(user: User, initialPrefs: Prefs) {
     setChecked(new Set());
     anchor.current = null;
   }, [prefs.openCollection, prefs.allWishlists]);
+
+  useEffect(() => {
+    if (prefs.openCollection) recordItem("collection", prefs.openCollection, true);
+  }, [prefs.openCollection, recordItem]);
+
+  useEffect(() => {
+    if (deck) recordItem("deck", deck.id, true);
+  }, [deck?.id, recordItem]);
 
   useEffect(() => {
     if (view === "collection" && collectionTab === "stats") void reloadCollectionStats();
@@ -1043,13 +1155,15 @@ export function useStoreState(user: User, initialPrefs: Prefs) {
   const createDeck = useCallback(async (name: string, format: string, open = true): Promise<Deck> => {
     const created = await request<Deck>("/api/decks", { method: "POST", body: JSON.stringify({ name, format, id: newUuid() }) });
     if (open) {
-      await openDeck(created.id, true);
-      markRecent(created.id);
+      if (await openDeck(created.id, true)) {
+        recordItem("deck", created.id);
+        markRecent(created.id);
+      }
     }
     await reloadDecks();
     flash(`${created.name} created`);
     return created;
-  }, [openDeck, reloadDecks, flash, markRecent]);
+  }, [openDeck, reloadDecks, flash, markRecent, recordItem]);
 
   // ---------- imports, exports and backups ----------
   const showReview = useCallback((title: string, report: ImportReport, done: boolean) => {
@@ -1168,10 +1282,33 @@ export function useStoreState(user: User, initialPrefs: Prefs) {
 
   const library = useLibraryState({
     userId: user.id, live, currency: () => live.current.prefs.currency, flash, fail, setPrefs, pushUndo, clearUndo, setCounts, refreshAfterChange, reloadCollections, reloadDecks,
-    openDeck, closeDeck: () => { setDeck(null); setPrefs({ lastDeckId: null }); }, collectionName, checked, setChecked, visibleCollection,
+    openDeck, onOpenCollection: (id) => recordItem("collection", id),
+    closeDeck: () => { setDeck(null); setPrefs({ lastDeckId: null }); }, collectionName, checked, setChecked, visibleCollection,
   });
 
-  const trading = useTradeState({ live, flash, fail, pushUndo, refreshAfterChange, collectionName });
+  const trading = useTradeState({ live, flash, fail, pushUndo, refreshAfterChange, collectionName, recordItem, initialAddress });
+  restoreAddress.current = (address) => {
+    if (!isItemView(address.view)) return;
+    items.current[address.view] = address.item;
+    if (address.view === "collection" && address.item) {
+      collectionRequest.current++;
+      setCollection(null);
+      setPrefs({ openCollection: address.item });
+    } else if (address.view === "deck" && address.item) {
+      setDeck(null);
+      void openDeck(address.item, true, true);
+    } else if (address.view === "deck") {
+      deckRequest.current++;
+      setDeck(null);
+    } else if (address.view === "trade") {
+      trading.chooseTrade(address.item, false);
+    } else if (address.view === "wiki" || address.view === "purchases") {
+      setKept(`${address.view}:open`, address.item);
+    }
+  };
+  useEffect(() => {
+    if (trading.openTradeId) recordItem("trade", trading.openTradeId, true);
+  }, [trading.openTradeId, recordItem]);
   const proxies = useProxyState({ flash, fail });
 
   const scan = useScanState({ userId: user.id, live, flash, fail, pushUndo, setCounts, loadDeck, restoreDeck, restoreWishes, refreshAfterChange });
@@ -1203,7 +1340,7 @@ export function useStoreState(user: User, initialPrefs: Prefs) {
   }, [listItems, selection, select, library]);
 
   const showCardPage = useCallback((id: string | null) => {
-    if (id) leaveAbout();
+    if (id) leaveAbout(true);
     setCardPage(id);
   }, [leaveAbout]);
   const openCollection = useCallback((id: string) => {
@@ -1222,7 +1359,7 @@ export function useStoreState(user: User, initialPrefs: Prefs) {
     if (name) flash(`Adding to ${name}`);
   }, [setPrefs, flash]);
   const targetDeck = useCallback(async (id: string) => {
-    if (live.current.deck?.id !== id) await openDeck(id, true);
+    if (live.current.deck?.id !== id && !(await openDeck(id, true))) return;
     setPrefs({ addTo: "deck" });
     const name = decks.find((item) => item.id === id)?.name;
     if (name) flash(`Adding to ${name}`);
@@ -1253,7 +1390,7 @@ export function useStoreState(user: User, initialPrefs: Prefs) {
 
   return {
     user, prefs, setPrefs, adoptPrefs, searchVisibilityBypass, setSearchVisibilityBypass, setLayout, showPanel, focusPanel,
-    view, setView, lastView, aboutSlug, aboutTarget, openAbout, closeAbout, adminTab, setAdminTab, openAdmin, closeAdmin, serverName, pictureProgress, adoptPictureProgress,
+    view, setView, navigateItem: recordItem, lastView, aboutSlug, aboutTarget, openAbout, closeAbout, adminTab, setAdminTab, openAdmin, closeAdmin, serverName, pictureProgress, adoptPictureProgress,
     filters, setFilters, filtersActive, cards, loading, searchError, searchInput, search,
     ownedHooks, filterSets, filterScope, scopeFilters, setScopeFilters, clearFilters, tradeSide, setTradeSide,
     collection, visibleCollection, collectionFilter, setCollectionFilter, reloadCollection, facets, setFacet, binderPage, setBinderPage,

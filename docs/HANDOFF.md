@@ -1,5 +1,13 @@
 # ManaWorks Vault handoff
 
+## 0.63.0 (2026-12-14): Browser navigation
+
+- Add browser history and bookmarkable addresses for main views, individual collections, decks, Wiki pages, purchase entries, trades, card pages and About guide pages. Restore addresses after sign-in or session expiration. Permissions still apply; filters, sub-tabs, dialogs and live game state are not included.
+- Guard collection and deck reads against stale navigation responses, and report unavailable bookmarks instead of opening a different item. Existing Android navigation remains separate.
+- Central screenshot and shared UI guidance was resolved at Agents revision `afabcea754592f6af7da6e18c15dc77e59c7e384`. This change does not add a visual screen state requiring a screenshot.
+- Chrome-channel `npm run test:all` passed: 170 browser tests passed and six were skipped; 472 server tests passed and four were skipped; all 103 web tests and shared-package tests passed. Screenshot checklist tests and check passed.
+- The user authorized push and merge. Commit, push, merge, server/container delivery and Android delivery are pending verification.
+
 ## 0.62.0 (2026-12-14): Sealed inventory, search and page creation
 
 - Add independent collection sealed inventory and optional purchase links, confirmed openings, adjustable fixed-content previews, retained sealed packs, scanned-list copying and backups. Purchase-linked pack separation preserves purchase accounting. Android sealed operations require a connection and completed inventory sync.

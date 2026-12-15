@@ -70,7 +70,7 @@ function Tags({ entry }: { entry: CollectionEntry }) {
         <span className="rowtags">
           {entry.decks!.map((deck) => (
             <button key={deck.id} type="button" className="tag badge deck" title={`${deck.quantity} in ${deck.name}`}
-              onClick={(event) => { event.stopPropagation(); void store.openDeck(deck.id, true).then(() => store.setView("deck")); }}>
+              onClick={(event) => { event.stopPropagation(); void store.openDeck(deck.id, true).then((opened) => { if (opened) store.setView("deck"); }); }}>
               {deck.name}{deck.quantity > 1 ? ` ×${deck.quantity}` : ""}</button>
           ))}
         </span>

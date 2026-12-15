@@ -263,7 +263,7 @@ test("About guide opens, navigates and closes", async ({ page }) => {
     await page.keyboard.press("Escape");
     await expect(page.locator("#view-about")).toHaveCount(0, { timeout: 500 });
   }).toPass();
-  await expect(page).toHaveURL(/\/$/);
+  await expect(page).toHaveURL(/\/app\/cards$/);
 });
 
 test("Help searches guide sections on desktop and phone", async ({ page }) => {

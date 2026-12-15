@@ -5,6 +5,7 @@ import { readMarkdownFiles, safeName } from "../notes-io";
 import { pageFromHtml, savedFrom, sourceLine, webPictures } from "../notes-html";
 import { downloadBlob, fetchFile, pickFiles, request, slugify } from "../api";
 import { setKept, useKept } from "../kept";
+import { notifyItemNavigation } from "../navigation";
 import { usePhone } from "../narrow";
 import {
   childrenOf, type ClashDetail, type Conflict, createPage, deletePage, deleteTemplate, descendantsOf, findByTitle, movePage, NOTE_CLASH, NOTES_CHANGED, openItemNotes,
@@ -795,6 +796,7 @@ function GuidePage({ page, open }: { page: PageMeta; open: (id: string) => void 
 /** Opens a page in the Wiki tab. */
 export function openWikiPage(id: string) {
   setKept("wiki:open", id);
+  notifyItemNavigation("wiki", id);
 }
 
 
@@ -807,7 +809,7 @@ export function NotesPane({ scope, view }: { scope: NotesScope; view: string }) 
   const phone = usePhone();
   const key = scope ? `${view}:notes:${scope.kind}:${scope.itemId}` : `${view}:open`;
   const [openId, setOpenId] = useKept<string | null>(key, null);
-  const [showTree, setShowTree] = useKept<boolean>(`${key}:tree`, !scope);
+  const [showTree, setShowTree] = useKept<boolean>(`${key}:tree`, !scope && !openId);
   const tree = useNotesTree();
   const { fail } = store;
   useEffect(() => {
@@ -821,10 +823,15 @@ export function NotesPane({ scope, view }: { scope: NotesScope; view: string }) 
   const known = openId && tree?.pages.some((page) => page.id === openId);
   const selected = tree?.pages.find((page) => page.id === openId);
   useEffect(() => {
-    if (tree && openId && !known && !scope) setOpenId(null);
-  }, [tree, openId, known, scope, setOpenId]);
+    if (tree && openId && !known && !scope) {
+      store.flash("This Wiki page is unavailable or you no longer have access.", "err");
+      setOpenId(null);
+      store.navigateItem("wiki", null, true);
+    }
+  }, [tree, openId, known, scope, setOpenId, store.flash, store.navigateItem]);
   const open = (id: string) => {
     setOpenId(id);
+    if (!scope) notifyItemNavigation("wiki", id);
     if (phone) setShowTree(false);
   };
   // a page opened from outside (New page... in the Wiki's header or a menu) shows on a phone too

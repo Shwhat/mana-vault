@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type MutableRefObjec
 import { csvCell, downloadText, request, slugify } from "./api";
 import { confirmDialog } from "./components/Dialog";
 import type { Prefs } from "./prefs";
+import { type AppAddress, type ItemView } from "./navigation";
 import {
   type CardDetail, type Collection, type CollectionEntry, type Condition, type Currency, type FinishCode, type Person, type PriceFields, money, priceOf, pricesOf,
 } from "./types";
@@ -32,6 +33,8 @@ export type TradeDeps = {
   pushUndo: (entry: UndoEntry) => void;
   refreshAfterChange: () => Promise<void>;
   collectionName: (id: string | null) => string;
+  recordItem: (view: ItemView, id: string | null, replace?: boolean) => void;
+  initialAddress: AppAddress | null;
 };
 
 const lineKey = (line: Pick<TradeLine, "side" | "cardId" | "foil" | "condition" | "language" | "collectionId">) =>
@@ -45,34 +48,51 @@ export const sideTotal = (trade: Trade | null, side: TradeSide, currency: Curren
 const OPEN_KEY = "mana-vault.openTrade";
 
 export function useTradeState(deps: TradeDeps) {
-  const { live, flash, fail, pushUndo, refreshAfterChange, collectionName } = deps;
+  const { live, flash, fail, pushUndo, refreshAfterChange, collectionName, recordItem, initialAddress } = deps;
   const [trades, setTrades] = useState<Trade[] | null>(null);
-  const [openTradeId, setOpenTradeId] = useState<string | null>(() => { try { return localStorage.getItem(OPEN_KEY); } catch { return null; } });
+  const [openTradeId, setOpenTradeId] = useState<string | null>(() => {
+    if (initialAddress?.view === "trade" && initialAddress.item) return initialAddress.item;
+    try { return localStorage.getItem(OPEN_KEY); } catch { return null; }
+  });
   const [matches, setMatches] = useState<{ theyHave: TradeMatch[]; theyWant: TradeMatch[] } | null>(null);
   const [shareToken, setShareToken] = useState<string | null | undefined>(undefined);
   const tradesRef = useRef(trades);
   tradesRef.current = trades;
   const openRef = useRef(openTradeId);
   openRef.current = openTradeId;
+  const unavailable = useRef<string | null>(null);
 
   const openTrade = useMemo(() => trades?.find((item) => item.id === openTradeId) ?? null, [trades, openTradeId]);
   const waiting = (trades ?? []).filter((item) => item.status === "open" && item.turn === "me").length;
 
-  const chooseTrade = useCallback((id: string | null) => {
+  const chooseTrade = useCallback((id: string | null, navigate = true) => {
+    if (id && tradesRef.current && !tradesRef.current.some((trade) => trade.id === id)) {
+      flash("This trade is unavailable or you no longer have access.", "err");
+      unavailable.current = id;
+    } else {
+      unavailable.current = null;
+    }
+    openRef.current = id;
     setOpenTradeId(id);
+    if (navigate) recordItem("trade", id);
     try { if (id) localStorage.setItem(OPEN_KEY, id); else localStorage.removeItem(OPEN_KEY); } catch { /* the choice is only kept for this visit */ }
-  }, []);
+  }, [flash, recordItem]);
 
   const reloadTrades = useCallback(async () => {
     try {
       const list = await request<Trade[]>("/api/trades");
       setTrades(list);
-      if (openRef.current && !list.some((item) => item.id === openRef.current)) chooseTrade(list.find((item) => item.status === "open")?.id ?? null);
-      if (!openRef.current && list.length) chooseTrade(list.find((item) => item.status === "open")?.id ?? null);
+      if (openRef.current && !list.some((item) => item.id === openRef.current)) {
+        if (unavailable.current !== openRef.current) flash("This trade is unavailable or you no longer have access.", "err");
+        unavailable.current = openRef.current;
+      } else {
+        unavailable.current = null;
+        if (!openRef.current && list.length) chooseTrade(list.find((item) => item.status === "open")?.id ?? null, false);
+      }
     } catch (reason) {
       fail(reason, "Could not load your trades.");
     }
-  }, [fail, chooseTrade]);
+  }, [fail, flash, chooseTrade]);
 
   useEffect(() => { void reloadTrades(); }, [reloadTrades]);
 

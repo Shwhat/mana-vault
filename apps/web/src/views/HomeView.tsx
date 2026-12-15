@@ -64,7 +64,7 @@ export function HomeView({ actions }: { actions: Record<string, Action> }) {
           <section className="homesec"><h4>Recent decks</h4>
             {!recentDecks.length && <p className="note">No decks yet</p>}
             {recentDecks.map((deck) => <div className="wsrow" key={deck.id}><span><b>{deck.name}</b> <span className="sub">{deck.card_count ?? 0} cards</span></span>
-              <button type="button" className="btn small" onClick={() => void store.openDeck(deck.id).then(() => store.setView("deck"))}>Open</button></div>)}
+              <button type="button" className="btn small" onClick={() => void store.openDeck(deck.id).then((opened) => { if (opened) store.setView("deck"); })}>Open</button></div>)}
           </section>
         </div>
         <section className="homesec">

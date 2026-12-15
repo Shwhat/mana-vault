@@ -231,7 +231,7 @@ export function DecksPanel({ actions }: { actions: Record<string, Action> }) {
             return (
               <div key={deck.id} className={selected ? "navitem colitem active" : "navitem colitem"} role="button" aria-current={selected || undefined}
                 title={[deck.commander, formatName(deck.format)].filter(Boolean).join(", ")}
-                {...pickOrOpen(`d:${deck.id}`, () => void store.targetDeck(deck.id), () => void store.openDeck(deck.id).then(() => store.setView("deck")), oneClick)} {...deckMenu(store, deck)}>
+                {...pickOrOpen(`d:${deck.id}`, () => void store.targetDeck(deck.id), () => void store.openDeck(deck.id).then((opened) => { if (opened) store.setView("deck"); }), oneClick)} {...deckMenu(store, deck)}>
                 <span className="colline">
                   <span className="nl">{deck.name}</span>
                   {selected && store.deck?.id === deck.id && <span className="target-mark strong" title="New cards are added here">Adding here</span>}
