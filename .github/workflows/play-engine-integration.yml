@@ -34,6 +34,8 @@ on:
       - "tests/e2e/play-engine.spec.ts"
       - "tests/e2e/serve.mjs"
 
+  workflow_call:
+
 permissions:
   contents: read
 
